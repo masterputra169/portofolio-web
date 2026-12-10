@@ -85,7 +85,7 @@ export const CURATED: CuratedProject[] = [
     categories: ['web3'],
     journeys: ['crypto', 'dev'],
     homepage: 'https://dollarkilat.xyz',
-    team: { en: 'Team project for Superteam Indonesia’s National Campus Hackathon, which also required every team to submit to Colosseum Frontier 2026', id: 'Proyek tim untuk National Campus Hackathon dari Superteam Indonesia, yang juga mewajibkan setiap tim submit ke Colosseum Frontier 2026' },
+    team: { en: 'Built in 14 days by two undergraduate students from different Indonesian universities, for Superteam Indonesia’s National Campus Hackathon, which also required every team to submit to Colosseum Frontier 2026', id: 'Dibangun dalam 14 hari oleh dua mahasiswa S1 dari universitas berbeda di Indonesia, untuk National Campus Hackathon dari Superteam Indonesia, yang juga mewajibkan setiap tim submit ke Colosseum Frontier 2026' },
     summary: {
       en: 'An MVP for Indonesian freelancers: USDC on Solana in, QRIS payments out. Open source, live on devnet.',
       id: 'MVP untuk freelancer Indonesia: USDC di Solana masuk, bayar QRIS keluar. Open source, live di devnet.',
@@ -96,7 +96,7 @@ export const CURATED: CuratedProject[] = [
       { value: 'MVP', label: { en: 'live on Solana devnet', id: 'live di Solana devnet' } },
       { value: 'MIT', label: { en: 'open source', id: 'open source' } },
     ],
-    stack: ['Solana', 'Next.js', 'PWA', 'QRIS', 'Vercel'],
+    stack: ['Solana', 'Next.js 16', 'PWA', 'Privy', 'Hono', 'Supabase', 'Flip Bisnis (sandbox)', 'Vercel', 'Railway'],
     gallery: [
       {
         src: '/images/work/dollarkilat/landing-desktop.webp',
@@ -145,20 +145,20 @@ export const CURATED: CuratedProject[] = [
         id: 'Freelancer Indonesia makin sering dibayar dalam USDC, tapi kehidupan sehari-hari berjalan dengan QRIS. dollarkilat menjembatani keduanya dalam satu aplikasi web mobile.',
       },
       problem: {
-        en: 'Getting from stablecoins to a coffee in Kediri usually means an exchange, a bank transfer and a wait. Every step costs fees and time.',
-        id: 'Dari stablecoin ke secangkir kopi di Kediri biasanya harus lewat exchange, transfer bank, dan menunggu. Setiap langkah memakan fee dan waktu.',
+        en: 'Spending USDC on a coffee in Kediri usually takes four steps: send it to an exchange and wait, sell it for rupiah at a 0.5–1.5% spread, withdraw to a bank, then scan QRIS with the bank app. Every step costs fees and time.',
+        id: 'Membelanjakan USDC untuk secangkir kopi di Kediri biasanya butuh empat langkah: kirim ke exchange lalu menunggu, jual ke rupiah dengan spread 0,5–1,5%, tarik ke bank, lalu scan QRIS dengan aplikasi bank. Setiap langkah memakan fee dan waktu.',
       },
       approach: {
-        en: 'A Solana-based PWA: an embedded wallet created from an email sign-up (no seed phrase, no wallet to install), USDC received on Solana, and a QRIS payment flow that converts USDC to rupiah at the moment of payment. The team’s pitch covered the business model and a Value Proposition Canvas.',
-        id: 'PWA berbasis Solana: wallet yang dibuat otomatis dari pendaftaran email (tanpa seed phrase, tanpa install wallet), USDC diterima di Solana, dan alur pembayaran QRIS yang mengonversi USDC ke rupiah saat membayar. Pitch tim mencakup model bisnis dan Value Proposition Canvas.',
+        en: 'A Solana PWA built around one flow. Signing up with email creates a non-custodial Solana wallet through Privy (no seed phrase, no wallet to install). The app pays the SOL fee for every transaction, so users never need SOL. A QRIS payload is scanned or pasted and parsed in the browser; the USDC-to-rupiah rate comes from CoinGecko; the USDC settles on Solana in about 400 ms; and the rupiah leg goes to a payment service provider (PJP) adapter, connected to Flip Bisnis in sandbox mode. The team’s pitch covered the business model and a Value Proposition Canvas.',
+        id: 'PWA Solana yang dibangun di sekitar satu alur. Daftar dengan email langsung membuat wallet Solana non-custodial lewat Privy (tanpa seed phrase, tanpa install wallet). Aplikasi membayarkan fee SOL untuk setiap transaksi, jadi pengguna tidak perlu punya SOL. Payload QRIS dipindai atau ditempel lalu diurai di browser; kurs USDC ke rupiah diambil dari CoinGecko; USDC diselesaikan di Solana dalam sekitar 400 ms; dan sisi rupiahnya dikirim ke adapter penyedia jasa pembayaran (PJP) yang terhubung ke Flip Bisnis dalam mode sandbox. Pitch tim mencakup model bisnis dan Value Proposition Canvas.',
       },
       broke: {
-        en: 'The hard part is not the chain but regulation. Real QRIS payouts need licensing and oversight from Bank Indonesia and OJK, directly or through a licensed payment service provider (PJP), and getting those licenses is a long, difficult process that a student hackathon team could not realistically complete. So the MVP does not use any OJK, Bank Indonesia or PJP licensing or services, and it does not move real money.',
-        id: 'Bagian tersulitnya bukan di chain, tapi di regulasi. Pembayaran QRIS sungguhan butuh izin dan pengawasan dari Bank Indonesia dan OJK, langsung atau lewat penyedia jasa pembayaran (PJP) berizin, dan mendapatkan izin itu adalah proses panjang dan sulit yang secara realistis tidak bisa diselesaikan tim hackathon mahasiswa. Karena itu MVP ini tidak memakai izin maupun layanan OJK, Bank Indonesia, atau PJP, dan tidak memindahkan uang sungguhan.',
+        en: 'The hard part is not the chain but regulation. Payments in Indonesia must be made in rupiah, crypto assets are supervised by OJK, and paying a QRIS merchant is a payment service that needs a Bank Indonesia PJP licence, or a licensed partner. A two-student hackathon team holds no such licence, so the MVP runs only against Flip Bisnis’s sandbox: no OJK or Bank Indonesia licence, no production PJP account, and no real money moves.',
+        id: 'Bagian tersulitnya bukan di chain, tapi di regulasi. Pembayaran di Indonesia wajib memakai rupiah, aset kripto diawasi OJK, dan membayar merchant QRIS adalah jasa pembayaran yang butuh izin PJP dari Bank Indonesia, atau mitra berizin. Tim hackathon dua mahasiswa tidak memegang izin itu, jadi MVP-nya hanya berjalan di sandbox Flip Bisnis: tanpa izin OJK atau Bank Indonesia, tanpa akun PJP produksi, dan tanpa memindahkan uang sungguhan.',
       },
       results: {
-        en: 'Shipped as an MVP for Superteam Indonesia’s National Campus Hackathon, submitted to Colosseum Frontier 2026 as the hackathon required: the full code is open source under MIT on GitHub, and the app is live at dollarkilat.xyz on Solana devnet. It was built for the hackathons, so its users so far are a small group; taking it to mainnet with real QRIS payouts would require partnering with a licensed PJP.',
-        id: 'Dirilis sebagai MVP untuk National Campus Hackathon dari Superteam Indonesia dan, sesuai syarat hackathon itu, juga di-submit ke Colosseum Frontier 2026: seluruh kodenya open source (MIT) di GitHub, dan aplikasinya live di dollarkilat.xyz di Solana devnet. Karena dibuat untuk hackathon, penggunanya sejauh ini masih sedikit; membawanya ke mainnet dengan pembayaran QRIS sungguhan butuh kerja sama dengan PJP berizin.',
+        en: 'Shipped as an open-source MVP (MIT) for Superteam Indonesia’s National Campus Hackathon and submitted to Colosseum Frontier 2026, live at dollarkilat.xyz on Solana devnet. Its users so far are a small group of testers. The README lists what mainnet would need first: Flip Bisnis’s production certification for real QRIS payouts, and a multi-signature treasury, since a single key is acceptable on devnet but not for real money.',
+        id: 'Dirilis sebagai MVP open source (MIT) untuk National Campus Hackathon dari Superteam Indonesia dan di-submit ke Colosseum Frontier 2026, live di dollarkilat.xyz di Solana devnet. Penggunanya sejauh ini sekelompok kecil penguji. README-nya mencatat apa yang dibutuhkan dulu sebelum mainnet: sertifikasi produksi Flip Bisnis untuk pembayaran QRIS sungguhan, dan treasury multi-signature, karena satu kunci masih bisa diterima di devnet tapi tidak untuk uang sungguhan.',
       },
     },
   },
@@ -288,8 +288,8 @@ export const CURATED: CuratedProject[] = [
         id: 'Webhook hilang saat container restart, dan kemenangan yang tidak pernah terdengar tampak persis sama dengan kemenangan yang notifikasinya gagal. Karena itu setiap percobaan dan kemenangan dicatat di volume, kemenangan yang notifikasi Discord-nya gagal masuk antrean yang dicoba ulang setiap siklus, dan bot menanyakan langsung ke Alphabot raffle mana yang dimenangkan saat start dan setiap beberapa jam.',
       },
       results: {
-        en: 'Runs on Railway with a health endpoint that reports entries, wins and what is blocking the rest. Every module is unit-tested with the network mocked, and GitHub Actions runs typecheck, tests and build on every push.',
-        id: 'Berjalan di Railway dengan endpoint health yang melaporkan entri, kemenangan, dan apa yang menghalangi sisanya. Setiap modul diuji unit dengan jaringan di-mock, dan GitHub Actions menjalankan typecheck, test, dan build di setiap push.',
+        en: 'Deploys to Railway from a Dockerfile, with a health endpoint that reports entries, wins and what is blocking the rest. Every module is unit-tested with the network mocked, and GitHub Actions runs typecheck, tests and build on every push.',
+        id: 'Di-deploy ke Railway dari Dockerfile, dengan endpoint health yang melaporkan entri, kemenangan, dan apa yang menghalangi sisanya. Setiap modul diuji unit dengan jaringan di-mock, dan GitHub Actions menjalankan typecheck, test, dan build di setiap push.',
       },
     },
   },
@@ -351,8 +351,8 @@ export const CURATED: CuratedProject[] = [
     stack: ['Next.js 15', 'TypeScript', 'PostgreSQL', 'Prisma', 'Auth.js', 'OpenRouter'],
     caseStudy: {
       overview: {
-        en: 'Built for a Pancasila course: a news portal that practises peace journalism, with a forum where readers argue without dehumanising each other. The methodology page maps each value of Pancasila to a feature in the code.',
-        id: 'Dibuat untuk mata kuliah Pancasila: portal berita yang menerapkan jurnalisme damai, dengan forum tempat pembaca berdebat tanpa saling merendahkan. Halaman metodologinya memetakan setiap sila ke fitur di kode.',
+        en: 'Built for a Pancasila course: a news portal that practises peace journalism, with a forum where readers argue without dehumanising each other. The project maps each of the five values of Pancasila to a concrete feature in the code.',
+        id: 'Dibuat untuk mata kuliah Pancasila: portal berita yang menerapkan jurnalisme damai, dengan forum tempat pembaca berdebat tanpa saling merendahkan. Proyek ini memetakan setiap sila Pancasila ke fitur nyata di kodenya.',
       },
       problem: {
         en: 'Comment sections reward outrage, and like buttons measure agreement rather than reasoning. A portal for peaceful discussion needs the interface itself to ask for sources and other perspectives.',
@@ -367,8 +367,8 @@ export const CURATED: CuratedProject[] = [
         id: 'Membolehkan orang membalas tanpa akun membuat forum tetap terbuka, tapi juga mengundang penyalahgunaan. Balasan disanitasi dan dibatasi frekuensinya, setiap balasan bisa dilaporkan, dan editor memproses antrean moderasi di dashboard.',
       },
       results: {
-        en: 'Live as a demo on Vercel, with NewsArticle structured data on every article, security headers and accessible defaults (visible focus, reduced motion, about 12:1 text contrast).',
-        id: 'Live sebagai demo di Vercel, dengan data terstruktur NewsArticle di setiap artikel, security header, dan aksesibilitas bawaan (fokus terlihat, reduced motion, kontras teks sekitar 12:1).',
+        en: 'Has a public demo on Vercel (linked from the README), with NewsArticle structured data on every article, security headers and accessible defaults (visible focus, reduced motion, about 12:1 text contrast).',
+        id: 'Punya demo publik di Vercel (ditautkan dari README), dengan data terstruktur NewsArticle di setiap artikel, security header, dan aksesibilitas bawaan (fokus terlihat, reduced motion, kontras teks sekitar 12:1).',
       },
     },
   },

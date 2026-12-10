@@ -20,7 +20,7 @@ export const NOTES: Note[] = [
   {
     slug: 'model-said-88-won-68',
     date: '2026-12-10',
-    draft: true,
+    draft: false,
     tags: ['machine learning', 'calibration', 'Polymarket'],
     title: {
       en: 'My model said 88%. It won 68%.',
@@ -31,13 +31,13 @@ export const NOTES: Note[] = [
       id: 'Pelajaran kalibrasi dari bot trading Polymarket: kenapa model dengan akurasi 78% kalah dari harga pasar, dan apa yang memperbaikinya.',
     },
     body: {
-      en: `I built a bot that trades Polymarket’s 15-minute “Bitcoin up or down” markets. Its first model looked excellent on paper: 78% test accuracy and an AUC of 0.87. Live, when it said it was 88% sure, it won 68% of the time.
+      en: `I built a bot that trades Polymarket’s 15-minute “Bitcoin up or down” markets. One of its earlier models looked excellent on paper: 78% test accuracy and an AUC of 0.87. On live markets, in paper trading, it was 88% sure on average about the trades it took. Those trades won 68% of the time.
 
 ## Accuracy was the wrong number
 
 A trading model does not need to be right often. It needs to know *how* right it is, because the price you pay already contains the market’s own estimate. Buying a token at 60 cents is a bet that the true probability is above 60%, plus fees. A model that says 88% when the truth is 68% keeps buying things that are only fairly priced.
 
-The number that answers this is the Brier score, compared with the market price at the same instant. On that test the first model lost: 0.147 against 0.143 for the market’s own price. It was accurate, and still worse than simply trusting the price.
+The number that answers this is the Brier score, compared with the market price at the same instant. On that test the model lost: 0.147 against 0.143 for the market’s own price. It was accurate, and still worse than simply trusting the price.
 
 ## Where the overconfidence came from
 
@@ -54,21 +54,25 @@ Each one made the past look more predictable than the present.
 - **One feature builder.** Training rows and live features now go through the same function. A model and the code that feeds it ship as a pair, with a version number.
 - **A gate against the market.** A new model is deployed only if its Brier score beats the same-instant market price on data it has not seen.
 - **Calibration.** The replacement model is less sharp but honest: where it claims 71%, it wins about 68%.
-- **Shrinking toward the market.** Bet size uses the price plus half of the model’s disagreement with it. Over 438 paper trades, the edge the first model claimed was 24 percentage points; the edge it realised was 4.3.
+- **Shrinking toward the market.** Bet size uses the price plus half of the model’s disagreement with it. Over 438 paper trades, the edge the old model claimed was 24 percentage points; the edge it realised was 4.3.
 - **The real fee.** Polymarket charges takers \`shares × 0.07 × p × (1 − p)\` per fill, win or lose. At a 60-cent entry, breakeven is 61.68%, not 60%.
+
+## What it still cannot do
+
+Measured later against fresh, per-second trade prices, even the new model does not beat the market price, in any month, including the months it was trained on. What it has is disagreement that pays: in an out-of-sample backtest on those fresh prices, the bot’s entry rule made money on both UP and DOWN trades. That is a smaller claim than “76% accurate”, and a truer one.
 
 ## The lesson
 
 A high win rate is easy to buy: pay more for favourites. What matters is the margin over breakeven, measured against the market price, on data the model has not seen. Everything else is a nice-looking chart.
 
 The bot, its model registry and its research notes are on [GitHub](https://github.com/masterputra169/polymarket-btc-15-minutes), and the [case study](/work/polymarket-btc-15-minutes/) has the current numbers.`,
-      id: `Saya membuat bot yang trading di market 15 menit “Bitcoin naik atau turun” di Polymarket. Model pertamanya terlihat sangat bagus di atas kertas: akurasi uji 78% dan AUC 0,87. Saat berjalan sungguhan, setiap kali model itu bilang 88% yakin, ia hanya menang 68% dari waktu.
+      id: `Saya membuat bot yang trading di market 15 menit “Bitcoin naik atau turun” di Polymarket. Salah satu model awalnya terlihat sangat bagus di atas kertas: akurasi uji 78% dan AUC 0,87. Di market sungguhan, dalam trading simulasi, rata-rata keyakinannya 88% untuk trade yang ia ambil. Trade-trade itu menang 68% dari waktu.
 
 ## Akurasi adalah angka yang salah
 
 Model trading tidak perlu sering benar. Ia perlu tahu *seberapa* benar dirinya, karena harga yang kita bayar sudah berisi perkiraan pasar sendiri. Membeli token di harga 60 sen berarti bertaruh bahwa peluang sebenarnya di atas 60%, ditambah fee. Model yang bilang 88% padahal kenyataannya 68% akan terus membeli sesuatu yang harganya sebenarnya sudah wajar.
 
-Angka yang menjawab ini adalah Brier score, dibandingkan dengan harga pasar di detik yang sama. Di uji itu model pertama kalah: 0,147 melawan 0,143 untuk harga pasar. Model itu akurat, tapi tetap lebih buruk daripada sekadar memercayai harga.
+Angka yang menjawab ini adalah Brier score, dibandingkan dengan harga pasar di detik yang sama. Di uji itu model tersebut kalah: 0,147 melawan 0,143 untuk harga pasar. Model itu akurat, tapi tetap lebih buruk daripada sekadar memercayai harga.
 
 ## Dari mana rasa terlalu yakin itu datang
 
@@ -85,8 +89,12 @@ Masing-masing membuat masa lalu tampak lebih mudah ditebak daripada masa kini.
 - **Satu pembuat fitur.** Baris data latih dan fitur live sekarang lewat fungsi yang sama. Model dan kode yang memberinya input dirilis berpasangan, dengan nomor versi.
 - **Gerbang terhadap pasar.** Model baru hanya di-deploy kalau Brier score-nya mengalahkan harga pasar di detik yang sama, pada data yang belum pernah dilihatnya.
 - **Kalibrasi.** Model penggantinya kurang tajam tapi jujur: saat ia mengklaim 71%, ia menang sekitar 68%.
-- **Menarik ke arah pasar.** Ukuran taruhan memakai harga ditambah separuh selisih pendapat model terhadapnya. Dalam 438 trade simulasi, edge yang diklaim model pertama 24 poin persentase; yang benar-benar terwujud 4,3.
+- **Menarik ke arah pasar.** Ukuran taruhan memakai harga ditambah separuh selisih pendapat model terhadapnya. Dalam 438 trade simulasi, edge yang diklaim model lama 24 poin persentase; yang benar-benar terwujud 4,3.
 - **Fee yang sebenarnya.** Polymarket menarik fee dari taker sebesar \`shares × 0,07 × p × (1 − p)\` per fill, menang atau kalah. Di harga masuk 60 sen, titik impasnya 61,68%, bukan 60%.
+
+## Yang masih belum bisa
+
+Saat diukur belakangan terhadap harga transaksi per detik yang segar, model baru pun tidak mengalahkan harga pasar, di bulan mana pun, termasuk bulan-bulan yang dipakai untuk melatihnya. Yang ia punya adalah perbedaan pendapat yang menghasilkan: dalam backtest out-of-sample dengan harga segar itu, aturan masuk bot tetap untung baik di trade UP maupun DOWN. Klaim itu lebih kecil daripada “akurasi 76%”, dan lebih jujur.
 
 ## Pelajarannya
 
@@ -98,73 +106,79 @@ Bot, registri model, dan catatan risetnya ada di [GitHub](https://github.com/mas
   {
     slug: 'usdc-to-qris-indonesia',
     date: '2026-12-10',
-    draft: true,
-    tags: ['Web3', 'Solana', 'payments', 'Indonesia'],
+    draft: false,
+    tags: ['Web3', 'Solana', 'payments', 'QRIS', 'Indonesia'],
     title: {
       en: 'Why paying a QRIS merchant with USDC is hard in Indonesia',
       id: 'Kenapa membayar merchant QRIS dengan USDC sulit di Indonesia',
     },
     description: {
-      en: 'Notes from dollarkilat, a hackathon MVP: turning USDC into a QRIS payment is the easy part. Licensing decides what can actually ship.',
-      id: 'Catatan dari dollarkilat, MVP hackathon: mengubah USDC jadi pembayaran QRIS itu bagian yang mudah. Perizinan yang menentukan apa yang bisa dirilis.',
+      en: 'Notes from dollarkilat, a 14-day hackathon MVP: turning USDC into a QRIS payment is the easy part. Licensing decides what can actually ship.',
+      id: 'Catatan dari dollarkilat, MVP hackathon 14 hari: mengubah USDC jadi pembayaran QRIS itu bagian mudahnya. Perizinan yang menentukan apa yang bisa dirilis.',
     },
     body: {
-      en: `Indonesian freelancers increasingly get paid in USDC, while daily life runs on QRIS, Bank Indonesia’s national QR payment standard. For Superteam Indonesia’s National Campus Hackathon, which also required every team to submit to Colosseum Frontier 2026, my team built [dollarkilat](/work/dollarkilat/) to connect the two.
+      en: `Indonesian freelancers increasingly get paid in USDC, while daily life runs on QRIS, Bank Indonesia’s national QR payment standard. Spending that USDC usually takes four steps: send it to an exchange, sell it for rupiah at a 0.5–1.5% spread, withdraw to a bank, then scan QRIS with the bank app. For Superteam Indonesia’s National Campus Hackathon, which also required every team to submit to Colosseum Frontier 2026, a teammate from another university and I built [dollarkilat](/work/dollarkilat/) in 14 days to make it one tap.
 
 ## The easy part: the code
 
-The app is a mobile web app (PWA) on Solana:
+dollarkilat is a mobile web app (PWA) on Solana:
 
-- an embedded wallet created from an email sign-up, so there is no seed phrase and no wallet to install;
-- USDC received on Solana, where transfers settle in seconds for a fraction of a cent;
-- a QRIS flow that converts USDC to rupiah at the moment of payment.
+- signing up with email creates a non-custodial Solana wallet through Privy, so there is no seed phrase and no wallet to install;
+- the app pays the SOL network fee for every transaction, so users never need SOL;
+- a QRIS code is scanned or pasted and decoded in the browser, and the USDC-to-rupiah rate comes from CoinGecko;
+- the USDC settles on Solana in about 400 ms, and the rupiah side goes to a payment service provider through an adapter connected to Flip Bisnis in sandbox mode.
 
-All of it is open source under the MIT license and runs on Solana devnet, the test network.
+It is open source under the MIT license and runs on Solana devnet, the test network.
 
 ## The hard part: the rules
 
-Payments inside Indonesia have to be made in rupiah; the Currency Law (No. 7 of 2011) requires it. Crypto assets themselves are supervised by OJK. Paying a QRIS merchant on someone’s behalf is a payment service, which in Indonesia requires a payment service provider (PJP) licence from Bank Indonesia, or a partnership with a company that holds one.
+- **Rupiah only.** Article 21 of the Currency Law (No. 7 of 2011) requires rupiah for payments in Indonesia. The user can hold USDC, but the merchant has to receive rupiah.
+- **Crypto is supervised by OJK.** Oversight of crypto assets moved from Bappebti to OJK on 10 January 2025.
+- **Paying a merchant is a payment service.** Under Bank Indonesia’s rules (PBI 23/6/PBI/2021), whoever provides it needs a payment service provider (PJP) licence, and processing QRIS transactions needs Bank Indonesia’s approval as well. The alternative is to work through a company that already has both.
 
-Getting those licences is a long process with capital, compliance and audit requirements. A student hackathon team could not realistically complete it, and pretending otherwise would have been the wrong demo.
+That is a long licensing process with the regulator, not something a two-student team can finish during a hackathon.
 
-## What we shipped instead
+## What we shipped
 
-So the MVP does not use any OJK, Bank Indonesia or PJP licence or service, and it does not move real money. It shows the experience end to end on devnet and is honest about the gap: what is built, and what a licensed partner would have to provide.
+So dollarkilat holds no OJK or Bank Indonesia licence and has no production PJP account. The rupiah leg runs only against Flip Bisnis’s sandbox, a test environment, and no real money moves. What it does show is the whole experience end to end, on devnet, and an honest list of what is missing.
 
-## What I took from it
+## What it would take
 
-In payments, the blockchain is rarely the bottleneck. The rail that touches real money, and the licence to operate it, decides what can launch. Taking dollarkilat to mainnet with real QRIS payouts would mean partnering with a licensed PJP first, and building the product around that partner’s rules.`,
-      id: `Freelancer Indonesia makin sering dibayar dalam USDC, sementara kehidupan sehari-hari berjalan dengan QRIS, standar pembayaran QR nasional dari Bank Indonesia. Untuk National Campus Hackathon dari Superteam Indonesia, yang juga mewajibkan setiap tim submit ke Colosseum Frontier 2026, tim saya membuat [dollarkilat](/id/work/dollarkilat/) untuk menghubungkan keduanya.
+The project’s README lists what has to come before mainnet: Flip Bisnis’s production certification for real QRIS payouts, and a multi-signature treasury, because a single key is fine for test money but not for real money. In payments, the blockchain is rarely the bottleneck. The rail that touches real money, and the licence to run it, decides what can launch.`,
+      id: `Freelancer Indonesia makin sering dibayar dalam USDC, sementara kehidupan sehari-hari berjalan dengan QRIS, standar pembayaran QR nasional dari Bank Indonesia. Membelanjakan USDC itu biasanya butuh empat langkah: kirim ke exchange, jual ke rupiah dengan spread 0,5–1,5%, tarik ke bank, lalu scan QRIS dengan aplikasi bank. Untuk National Campus Hackathon dari Superteam Indonesia, yang juga mewajibkan setiap tim submit ke Colosseum Frontier 2026, saya dan satu rekan dari universitas lain membangun [dollarkilat](/id/work/dollarkilat/) dalam 14 hari untuk membuatnya cukup satu ketukan.
 
 ## Bagian yang mudah: kodenya
 
-Aplikasinya berupa aplikasi web mobile (PWA) di Solana:
+dollarkilat adalah aplikasi web mobile (PWA) di Solana:
 
-- wallet yang dibuat otomatis dari pendaftaran email, jadi tanpa seed phrase dan tanpa perlu install wallet;
-- USDC diterima di Solana, tempat transfer selesai dalam hitungan detik dengan biaya sangat kecil;
-- alur QRIS yang mengonversi USDC ke rupiah saat pembayaran.
+- daftar dengan email langsung membuat wallet Solana non-custodial lewat Privy, jadi tanpa seed phrase dan tanpa perlu install wallet;
+- aplikasi membayarkan fee jaringan SOL untuk setiap transaksi, jadi pengguna tidak perlu punya SOL;
+- kode QRIS dipindai atau ditempel lalu diurai di browser, dan kurs USDC ke rupiah diambil dari CoinGecko;
+- USDC diselesaikan di Solana dalam sekitar 400 ms, dan sisi rupiahnya dikirim ke penyedia jasa pembayaran lewat adapter yang terhubung ke Flip Bisnis dalam mode sandbox.
 
-Semuanya open source dengan lisensi MIT dan berjalan di Solana devnet, jaringan uji.
+Kodenya open source dengan lisensi MIT dan berjalan di Solana devnet, jaringan uji.
 
 ## Bagian yang sulit: aturannya
 
-Pembayaran di Indonesia wajib memakai rupiah; Undang-Undang Mata Uang (No. 7 Tahun 2011) mengharuskannya. Aset kripto sendiri diawasi OJK. Membayar merchant QRIS atas nama orang lain termasuk jasa pembayaran, yang di Indonesia butuh izin penyedia jasa pembayaran (PJP) dari Bank Indonesia, atau kerja sama dengan perusahaan yang memegang izin itu.
+- **Hanya rupiah.** Pasal 21 Undang-Undang Mata Uang (No. 7 Tahun 2011) mewajibkan rupiah untuk pembayaran di Indonesia. Pengguna boleh memegang USDC, tapi merchant harus menerima rupiah.
+- **Kripto diawasi OJK.** Pengawasan aset kripto berpindah dari Bappebti ke OJK pada 10 Januari 2025.
+- **Membayar merchant adalah jasa pembayaran.** Menurut aturan Bank Indonesia (PBI 23/6/PBI/2021), penyelenggaranya butuh izin penyedia jasa pembayaran (PJP), dan memproses transaksi QRIS juga butuh persetujuan Bank Indonesia. Alternatifnya bekerja lewat perusahaan yang sudah memegang keduanya.
 
-Mendapatkan izin tersebut adalah proses panjang dengan syarat modal, kepatuhan, dan audit. Secara realistis tim hackathon mahasiswa tidak bisa menyelesaikannya, dan berpura-pura sebaliknya akan jadi demo yang salah.
+Itu proses perizinan panjang dengan regulator, bukan sesuatu yang bisa diselesaikan tim dua mahasiswa selama hackathon.
 
 ## Yang kami rilis
 
-Karena itu MVP-nya tidak memakai izin maupun layanan OJK, Bank Indonesia, atau PJP, dan tidak memindahkan uang sungguhan. Aplikasinya menunjukkan pengalaman pengguna dari awal sampai akhir di devnet dan jujur soal celahnya: apa yang sudah dibangun, dan apa yang harus disediakan mitra berizin.
+Karena itu dollarkilat tidak memegang izin OJK maupun Bank Indonesia dan tidak punya akun PJP produksi. Sisi rupiahnya hanya berjalan di sandbox Flip Bisnis, sebuah lingkungan uji, dan tidak ada uang sungguhan yang berpindah. Yang ditunjukkannya adalah pengalaman pengguna dari awal sampai akhir, di devnet, dan daftar jujur tentang apa yang belum ada.
 
-## Yang saya pelajari
+## Yang dibutuhkan
 
-Dalam pembayaran, blockchain jarang menjadi hambatannya. Jalur yang menyentuh uang sungguhan, dan izin untuk menjalankannya, yang menentukan apa yang bisa diluncurkan. Membawa dollarkilat ke mainnet dengan pembayaran QRIS sungguhan berarti bekerja sama dulu dengan PJP berizin, lalu membangun produknya mengikuti aturan mitra itu.`,
+README proyeknya mencatat apa yang harus ada sebelum mainnet: sertifikasi produksi Flip Bisnis untuk pembayaran QRIS sungguhan, dan treasury multi-signature, karena satu kunci masih wajar untuk uang uji tapi tidak untuk uang sungguhan. Dalam pembayaran, blockchain jarang menjadi hambatannya. Jalur yang menyentuh uang sungguhan, dan izin untuk menjalankannya, yang menentukan apa yang bisa diluncurkan.`,
     },
   },
   {
     slug: 'media-downloader-without-ffmpeg',
     date: '2026-12-10',
-    draft: true,
+    draft: false,
     tags: ['Rust', 'desktop', 'video', 'security'],
     title: {
       en: 'A media downloader without FFmpeg: notes from MediaVault',

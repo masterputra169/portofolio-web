@@ -23,6 +23,12 @@ The site is available in English (default) and Indonesian (under /id/).
 - [XGBoost vs LSTM, pre & post ETF](https://masterputra.tech/work/thesis-xgboost-lstm-btc/): thesis research on Bitcoin daily close prediction with technical + on-chain features
 - [All work](https://masterputra.tech/work/): every public GitHub repository
 
+## Notes
+
+- [My model said 88%. It won 68%.](https://masterputra.tech/notes/model-said-88-won-68/): calibration lessons from the Polymarket bot: why a 78%-accurate model lost to the market price, one feature builder, a deploy gate against the market, Kelly shrink, the real taker fee
+- [Why paying a QRIS merchant with USDC is hard in Indonesia](https://masterputra.tech/notes/usdc-to-qris-indonesia/): from dollarkilat: rupiah-only payments (Law 7/2011), OJK crypto supervision, Bank Indonesia PJP licensing; the MVP runs on Solana devnet and Flip Bisnis's sandbox
+- [A media downloader without FFmpeg](https://masterputra.tech/notes/media-downloader-without-ffmpeg/): how MediaVault muxes MP4 in pure Rust, streams YouTube in 4 MiB ranges, plays without stutter and blocks SSRF
+
 ## Elsewhere
 
 - X: https://x.com/masterputra6969
