@@ -50,6 +50,21 @@ npm run build    # static site in ./out
 
 Set `GITHUB_TOKEN` when building locally to avoid GitHub's unauthenticated rate limit.
 
+### Notes
+
+Articles live in `src/content/notes.ts` (Markdown, EN and ID). A note with `draft: true` is built at `/notes/<slug>/` for review but is `noindex` and kept out of the sitemap, `/notes/` and the header; set it to `false` to publish (and add it to `public/llms.txt`).
+
+### End-to-end tests
+
+`e2e/site.e2e.cjs` runs about 90 Playwright checks: every page and internal link, the terminal, pop-ups, filters, the chain, phone layouts, axe (WCAG 2.2 AA) and the draft rules for notes. CI runs it on every push against the build served by `wrangler dev`. Locally:
+
+```bash
+npm run build
+npm install --no-save playwright axe-core && npx playwright install chromium
+npx wrangler dev --port 8787 &        # serves ./out like Cloudflare does
+BASE=http://127.0.0.1:8787 npm run test:e2e
+```
+
 ## Deploy
 
 Any static host works. On Cloudflare Pages: build command `npm run build`, output directory `out`, environment variable `GITHUB_TOKEN` (a fine-grained token with public-repo read access), then point `masterputra.tech` at the project.

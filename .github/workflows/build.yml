@@ -38,3 +38,32 @@ jobs:
           echo "BUNDLE-BEGIN"
           base64 -w 2000 site.tgz
           echo "BUNDLE-END"
+
+  # Playwright checks on the exact build above, served by wrangler the way Cloudflare serves it:
+  # every page and link, the terminal, pop-ups, filters, the chain, phone layouts, axe and draft notes.
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: out
+      - run: npm install --no-save --no-audit --no-fund --no-package-lock playwright@1.63.0 axe-core@4.10.2 wrangler@4
+      - run: npx playwright install --with-deps chromium
+      - name: Serve ./out with wrangler
+        run: |
+          npx wrangler dev --port 8787 --ip 127.0.0.1 > wrangler.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:8787/ && exit 0; sleep 2; done
+          cat wrangler.log; exit 1
+      - run: node e2e/site.e2e.cjs
+        env:
+          BASE: http://127.0.0.1:8787
+
