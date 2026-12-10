@@ -5,9 +5,31 @@ import { href, t } from '@/content/i18n'
 
 export const abs = (path: string) => `${SITE.url}${path}`
 
+const BY: Record<Lang, string> = { en: 'A project by Timotius Kusuma Wardana Putra (masterputra).', id: 'Proyek Timotius Kusuma Wardana Putra (masterputra).' }
+
+/**
+ * A meta description search engines show whole: 50-160 characters (Bing flags anything outside 25-160).
+ * Too long: keep whole sentences that fit, else cut at a word and add an ellipsis. Too short (a bare
+ * GitHub description): add who made it.
+ */
+export function fitDescription(text: string, lang: Lang): string {
+  let d = text.replace(/\s+/g, ' ').trim()
+  if (d.length > 160) {
+    const sentences = d.match(/[^.!?]+[.!?]+(\s|$)/g) ?? []
+    let kept = ''
+    for (const s of sentences) {
+      if ((kept + s).trim().length > 160) break
+      kept += s
+    }
+    d = kept.trim().length >= 50 ? kept.trim() : `${d.slice(0, 157).replace(/\s+\S*$/, '').replace(/[\s,;:·–-]+$/, '')}…`
+  }
+  if (d.length < 50) d = `${d.charAt(0).toUpperCase()}${d.slice(1).replace(/[\s.]+$/, '')}. ${BY[lang]}`.slice(0, 160)
+  return d
+}
+
 /** Per-page metadata with canonical + hreflang alternates for both languages. */
 export function pageMeta({ lang, path, title, description }: { lang: Lang; path: string; title?: string; description?: string }): Metadata {
-  const desc = description ?? t(SITE.identity, lang)
+  const desc = fitDescription(description ?? t(SITE.metaDescription, lang), lang)
   const url = abs(href(lang, path))
   return {
     title: title ?? { absolute: `${SITE.name} · ${t(SITE.role, lang)}` },

@@ -16,12 +16,12 @@ const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variabl
 
 export const rootMetadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: `${SITE.name} · Web3 developer`, template: `%s · ${SITE.alias}` },
-  description: SITE.identity.en,
+  title: { default: `${SITE.name} · Full-stack & Web3 developer`, template: `%s · ${SITE.alias}` },
+  description: SITE.metaDescription.en,
   applicationName: 'masterputra.tech',
   authors: [{ name: SITE.name, url: SITE.url }],
   creator: SITE.name,
-  keywords: ['Timotius Kusuma Wardana Putra', 'masterputra', 'Web3 developer', 'Kediri', 'Indonesia', 'Solana', 'Polymarket', 'XGBoost', 'Next.js'],
+  keywords: ['Timotius Kusuma Wardana Putra', 'masterputra', 'Full-stack developer', 'Web3 developer', 'Kediri', 'Indonesia', 'Solana', 'Polymarket', 'XGBoost', 'Next.js'],
   icons: { icon: '/favicon.svg', apple: '/images/avatar.jpg' },
   robots: { index: true, follow: true },
 }

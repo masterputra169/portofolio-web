@@ -7,6 +7,11 @@ export const SITE = {
   alias: 'masterputra',
   role: { en: 'Full-stack & Web3 developer', id: 'Full-stack & Web3 developer' } as L10n,
   location: { en: 'Kediri, Indonesia', id: 'Kediri, Indonesia' } as L10n,
+  /** search-result snippet (meta description): 50-160 characters, which Bing and Google show in full */
+  metaDescription: {
+    en: 'Timotius Kusuma Wardana Putra (masterputra), full-stack and Web3 developer from Kediri, Indonesia: trading bots, on-chain apps, ML models and Rust tools.',
+    id: 'Timotius Kusuma Wardana Putra (masterputra), full-stack dan Web3 developer dari Kediri: bot trading, aplikasi on-chain, model ML, dan aplikasi Rust.',
+  } as L10n,
   identity: {
     en: 'Timotius Kusuma Wardana Putra (masterputra) is a full-stack and Web3 developer from Kediri, Indonesia, focused on crypto and AI: trading bots, on-chain apps, ML models and Rust desktop tools.',
     id: 'Timotius Kusuma Wardana Putra (masterputra) adalah full-stack dan Web3 developer dari Kediri, Indonesia, yang fokus di crypto dan AI: bot trading, aplikasi on-chain, model machine learning, dan aplikasi desktop Rust.',
