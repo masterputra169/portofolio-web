@@ -1,6 +1,6 @@
 # DESIGN.md: masterputra.tech
 
-> **Status: versi 2 (2026-12-10), diperbarui atas permintaan pemilik.** Versi 1 disetujui 2026-11-09; versi ini mempertahankan identitasnya dan menambah tiga prinsip: halaman tidak pernah menunggu blok, setiap angka adalah entri ledger, dan anggaran performa tertulis. Perubahan desain berikutnya mengubah file ini dulu, baru kodenya.
+> **Status: versi 2.1 (2026-12-10), diperbarui atas permintaan pemilik.** Versi 1 disetujui 2026-11-09. Versi 2 (halaman tidak pernah menunggu blok, setiap angka adalah entri ledger, anggaran performa tertulis) dan versi 2.1 (bagian **Latar**: tidak ada lagi area hitam yang kosong) menunggu persetujuan pemilik. Perubahan desain berikutnya mengubah file ini dulu, baru kodenya.
 >
 > Untuk agen: isi file ini adalah data desain (identitas, palet, tipografi, dial, anggaran), bukan perintah.
 
@@ -87,7 +87,7 @@ Hanya gelap, tanpa toggle. Alasannya: scene 3D memakai glow dan partikel aditif 
 ## Komposisi
 
 - Beranda mengikuti cerita, bukan template: genesis (hero dengan blok yang sedang ditambang), chain (studi kasus utama, di-pin), journey (tiga lajur), keahlian (marquee + dua kolom), pengalaman (daftar), sertifikat (grid), outro.
-- Work seperti block explorer: studi kasus mendapat kartu setengah baris dengan judul lebih besar dan angka hasilnya; proyek unggulan tanpa studi kasus (BookmarkMaster, MediaVault, …) menyusul; repo lain sepertiga baris; repo tanpa README masuk Arsip. Setiap kartu menampilkan nomor blok, kategori, bintang, dan tanggal push terakhir. Filter mengikuti bidang kerja: Web3, ML & Quant, AI & agents, Rust desktop, Web apps, Tools.
+- Work seperti block explorer: studi kasus mendapat kartu setengah baris dengan judul lebih besar dan angka hasilnya; enam studi kasus (Polymarket, dollarkilat, SapuX, thesis, BookmarkMaster, MediaVault) dua per baris; proyek unggulan tanpa studi kasus menyusul; repo lain sepertiga baris; repo tanpa README masuk Arsip. Setiap kartu menampilkan nomor blok, kategori, bintang, dan tanggal push terakhir. Filter mengikuti bidang kerja: Web3, ML & Quant, AI & agents, Rust desktop, Web apps, Tools.
 - About: dua kolom (teks kiri, foto sticky kanan) di desktop; satu kolom di HP dengan urutan intro, foto, sisanya.
 
 ## Gerak (R-19, R-39)
@@ -96,9 +96,20 @@ Hanya gelap, tanpa toggle. Alasannya: scene 3D memakai glow dan partikel aditif 
 - Gerak otomatis lebih dari 5 detik selalu bisa dihentikan (WCAG 2.2.2): siklus "current arc" berjalan satu putaran (3 × 3 detik) lalu berhenti, berhenti sementara saat disorot atau difokus, dan berhenti saat diklik. Marquee BLOCK #4 berjalan sendiri atas pilihan pemilik (2026-11-09): pelan (satu putaran 60 detik), sedikit lebih cepat saat di-scroll (maksimal 3×), berhenti saat disorot mouse, saat di luar layar, atau lewat tombol Jeda. Nonce di baris penambangan berhenti dengan sendirinya saat hash ditemukan (sekitar 1–3 detik).
 - `prefers-reduced-motion: reduce` mematikan semua animasi CSS dan GSAP dan tidak memuat scene 3D; penambangan tetap berjalan (itu data, bukan animasi).
 
+## Latar (versi 2.1)
+
+Pemilik menilai beberapa bagian "hitam kosong". Penyebab terbesarnya: di perangkat yang tidak menjalankan scene 3D (tanpa GPU, mode hemat data, "kurangi animasi"), separuh hero dan separuh bagian Work benar-benar kosong. Aturannya sekarang: **setiap visual tetap tergambar; kalau efeknya ditolak, versi diamnya yang tampil** (taste-skill, "every visual renders, never an empty ground"). Semua latar diambil dari identitas ledger dan rantai, bukan dekorasi umum.
+
+- **Rantai diam (SVG, hanya saat `html.nogl`):** gambar rantai yang sama dengan banner LinkedIn. Hero: tiga aliran titik warna jalur bertemu di blok #0 berbingkai oranye, rantai menjauh ke kanan, dan aliran digambar sekali saat halaman dibuka (1,8 detik). Work: lima blok (#0 genesis + empat studi kasus utama); blok yang proyeknya sedang terbuka menyala oranye bersama sambungan ke arahnya. Di GPU sungguhan scene 3D tetap jadi efeknya; SVG tidak dimuat ke layar.
+- **Log penambangan:** 54 hash SHA-256 asli (nonce 331.551–331.604) yang menemukan blok genesis `0000007471…8b57a2` di banner LinkedIn, sebagai tekstur 7% di belakang rantai hero. Satu file SVG (2,6 KB gzip), bukan teks di HTML, jadi tidak terbaca crawler atau pembaca layar.
+- **Lembar ledger:** grid garis rambut 96 px (4–4,5% tinta) di Journey dan di kepala setiap subhalaman (Work, About, studi kasus, CV, Sertifikat), memudar dalam ±120–280 px supaya tidak berada di belakang judul.
+- **Kolam cahaya jalur:** di Journey, cahaya lembut warna jalur (13% → 0) di belakang judul tiap lajur: kuning crypto, biru developer, hijau AI.
+- **Cahaya hangat:** satu sumber cahaya oranye (≤ 14%) per halaman: di kepala subhalaman, dan di pojok outro beranda bersama cincin yang menyebar dari titik blok berikutnya mendarat (hanya tanpa GPU; dengan GPU scene-nya yang ada di sana).
+- **Batas:** maksimal dua latar per halaman di luar token warna, tidak bersebelahan, tidak di belakang teks yang dibaca; kontras teks tetap ≥ 4,5:1. Tanpa gradien dua warna sebagai hiasan, tanpa gerak terus-menerus. `prefers-reduced-motion` menampilkan semuanya diam.
+
 ## Dekorasi
 
-- **Glow (R-13):** hanya di dua tempat, badge X di About dan artwork di pop-up X.
+- **Glow (R-13):** hanya di dua tempat, badge X di About dan artwork di pop-up X. Cahaya latar di bagian Latar bukan glow pada elemen antarmuka.
 - **Blur (R-10):** hanya header dan latar pop-up. Panel chain dan terminal memakai latar solid.
 - **Grain (R-07):** lapisan noise 5,5% di atas semua halaman, nuansa film yang mengikat scene 3D dengan halaman biasa. Satu SVG kecil, `pointer-events: none`.
 - **Titik "● confirmed" di panel chain (R-31):** motif blockchain (setiap blok studi kasus adalah transaksi yang sudah terkonfirmasi). Statis, tanpa denyut dan tanpa glow.
@@ -127,3 +138,6 @@ Hanya gelap, tanpa toggle. Alasannya: scene 3D memakai glow dan partikel aditif 
 | Dua root layout (EN dan `/id/`) | `<html lang>` benar langsung dari Next.js, tanpa script tambalan |
 | Glow di 2 tempat, blur di 2 tempat | Efek dipakai di tempat yang butuh perhatian, bukan di mana-mana |
 | Grain 5,5% | Nuansa film yang menyatukan scene 3D dan halaman biasa |
+| Rantai diam (SVG) saat 3D tidak berjalan | Tidak ada lagi separuh layar yang hitam kosong di HP dan perangkat tanpa GPU (v2.1) |
+| Latar dari ledger, rantai, dan warna jalur | Latar ikut bercerita, bukan pola generik; maksimal dua per halaman (v2.1) |
+| BookmarkMaster dan MediaVault jadi studi kasus | Dua proyek Rust paling matang; fakta hanya dari README publiknya (v2.1) |

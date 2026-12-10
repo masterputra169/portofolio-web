@@ -9,6 +9,7 @@ import type { Lang } from '@/content/types'
 import { ARCS, SITE, SOCIALS } from '@/content/site'
 import { UI, href, t } from '@/content/i18n'
 import { sha256, shortHash } from '@/lib/pow'
+import { HeroStill } from './ChainStill'
 import { mineOffThread } from '@/lib/mineOffThread'
 import { bus } from '@/scene/bus'
 import { openXProfile } from '../XProfile'
@@ -225,6 +226,7 @@ export function HeroGenesis({ lang }: { lang: Lang }) {
     <div ref={root} className="hero-wrap">
       <canvas ref={canvas} className="gl" aria-hidden="true" />
       <div className="vignette" aria-hidden="true" />
+      <HeroStill />
 
       <section className="hero" id="top">
         <div className="hero-eyebrow">{t(UI.heroEyebrow, lang)} · <b className="g-hash">{t(UI.mining.short, lang)} 0</b></div>

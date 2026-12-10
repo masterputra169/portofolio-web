@@ -29,8 +29,8 @@ export const SITE = {
   email: 'timotiusputra1@gmail.com' as string | null,
   /** What I am doing right now: shown on /about, in the contact section and on the experience entry */
   status: {
-    en: 'Currently an intern at PLN UP3 Kediri.',
-    id: 'Saat ini magang di PLN UP3 Kediri.',
+    en: 'Open to work: full-stack, Web3 and AI roles.',
+    id: 'Terbuka untuk pekerjaan: posisi full-stack, Web3, dan AI.',
   } as L10n,
   photo: '/images/timotius.webp',
   photoJpg: '/images/timotius.jpg',
@@ -93,7 +93,7 @@ export const EXPERTISE = {
 
 /** `start` (YYYY-MM) orders the list: newest first, whatever order the entries are written in. */
 export const EXPERIENCE = [
-  { start: '2026-09', org: 'PLN UP3 Kediri', role: { en: 'Intern (current)', id: 'Magang (saat ini)' }, period: { en: 'Sep – Dec 2026 · now', id: 'Sep – Des 2026 · sekarang' }, note: { en: 'Three-month internship.', id: 'Magang tiga bulan.' } },
+  { start: '2026-09', org: 'PT PLN (Persero) UP3 Kediri', role: { en: 'Web development intern', id: 'Magang pengembangan web' }, period: { en: '7 Sep – 30 Nov 2026', id: '7 Sep – 30 Nov 2026' }, note: { en: 'Built two web apps for the office: a QR-code attendance and activity platform (forms, quizzes, digital signatures, exports) and a portal for internship applications and intern management.', id: 'Membangun dua aplikasi web untuk kantor: platform presensi QR Code dan aktivitas kegiatan (formulir, kuis, tanda tangan digital, ekspor) serta portal pendaftaran dan pengelolaan peserta magang.' } },
   { start: '2026-07', org: 'Indonesia Web3 Hackathon 2026 · online workshop', role: { en: 'Workshop participant', id: 'Peserta workshop' }, period: { en: 'Jul – Aug 2026', id: 'Jul – Agu 2026' }, note: { en: 'The hackathon’s weekly online workshops: Web3 fundamentals, smart contracts in Solidity, AI × Web3. Mentored by Dev Web3 Jogja.', id: 'Workshop online mingguan dari hackathon ini: fundamental Web3, smart contract dengan Solidity, AI × Web3. Dimentori Dev Web3 Jogja.' } },
   { start: '2026-04', org: 'Superteam Indonesia · National Campus Hackathon 2026', role: { en: 'Hackathon participant (dollarkilat)', id: 'Peserta hackathon (dollarkilat)' }, period: { en: 'Apr – May 2026', id: 'Apr – Mei 2026' }, note: { en: 'Built dollarkilat, a Solana payment PWA, with a team; the hackathon also required every team to submit to Colosseum Frontier 2026.', id: 'Membangun dollarkilat, PWA pembayaran Solana, bersama tim; hackathon ini juga mewajibkan setiap tim submit ke Colosseum Frontier 2026.' } },
   { start: '2023-09', org: 'Universitas Dian Nuswantoro · PSDKU Kediri', role: { en: 'B.Sc. Informatics Engineering', id: 'S1 Teknik Informatika' }, period: { en: '2023 – present', id: '2023 – sekarang' }, note: { en: 'Final-year thesis on Bitcoin price prediction.', id: 'Tugas akhir tentang prediksi harga Bitcoin.' } },
@@ -138,8 +138,8 @@ export const FAQ: Array<{ q: L10n; a: L10n }> = [
   {
     q: { en: 'Who is Timotius Kusuma Wardana Putra?', id: 'Siapa Timotius Kusuma Wardana Putra?' },
     a: {
-      en: 'Timotius Kusuma Wardana Putra, also known as masterputra, is a full-stack and Web3 developer and Informatics Engineering student at Universitas Dian Nuswantoro in Kediri, Indonesia, currently an intern at PLN UP3 Kediri. He spent about four years in crypto as a trader, airdrop hunter and alpha hunter before becoming a builder, and now focuses on crypto and AI.',
-      id: 'Timotius Kusuma Wardana Putra, dikenal juga sebagai masterputra, adalah full-stack dan Web3 developer sekaligus mahasiswa Teknik Informatika Universitas Dian Nuswantoro di Kediri, Indonesia, yang saat ini magang di PLN UP3 Kediri. Ia menghabiskan sekitar empat tahun di crypto sebagai trader, airdrop hunter, dan alpha hunter sebelum menjadi builder, dan kini fokus di crypto dan AI.',
+      en: 'Timotius Kusuma Wardana Putra, also known as masterputra, is a full-stack and Web3 developer and Informatics Engineering student at Universitas Dian Nuswantoro in Kediri, Indonesia, who completed a web development internship at PLN UP3 Kediri (September to November 2026). He spent about four years in crypto as a trader, airdrop hunter and alpha hunter before becoming a builder, and now focuses on crypto and AI.',
+      id: 'Timotius Kusuma Wardana Putra, dikenal juga sebagai masterputra, adalah full-stack dan Web3 developer sekaligus mahasiswa Teknik Informatika Universitas Dian Nuswantoro di Kediri, Indonesia, yang telah menyelesaikan magang pengembangan web di PLN UP3 Kediri (September–November 2026). Ia menghabiskan sekitar empat tahun di crypto sebagai trader, airdrop hunter, dan alpha hunter sebelum menjadi builder, dan kini fokus di crypto dan AI.',
     },
   },
   {

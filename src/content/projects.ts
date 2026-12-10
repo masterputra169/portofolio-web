@@ -270,4 +270,84 @@ export const CURATED: CuratedProject[] = [
       },
     },
   },
+  {
+    slug: 'bookmarkmaster',
+    repo: 'BookmarkMaster',
+    title: 'BookmarkMaster',
+    categories: ['desktop', 'ai'],
+    journeys: ['dev', 'ai'],
+    summary: {
+      en: 'A local-first Windows app and stdio MCP server in pure Rust: turns saved TikTok, Instagram, X and WhatsApp bookmarks into a searchable AI library, with web fact-checking and Obsidian sync.',
+      id: 'Aplikasi Windows local-first dan server MCP stdio dalam Rust murni: mengubah bookmark TikTok, Instagram, X, dan WhatsApp jadi pustaka AI yang bisa dicari, dengan cek fakta web dan sinkronisasi Obsidian.',
+    },
+    stats: [
+      { value: '4', label: { en: 'import sources', id: 'sumber impor' } },
+      { value: '8', label: { en: 'MCP tools', id: 'tool MCP' } },
+      { value: '2', label: { en: 'native executables', id: 'file exe native' } },
+      { value: 'v0.4.0', label: { en: 'Windows release', id: 'rilis Windows' } },
+    ],
+    stack: ['Rust', 'egui / eframe', 'SQLite', 'MCP (JSON-RPC 2.0)', 'OpenRouter', 'Obsidian'],
+    caseStudy: {
+      overview: {
+        en: 'Saved posts pile up in four apps and are never seen again. BookmarkMaster imports them into one local SQLite library, downloads the media, and has a multimodal model read the actual video, audio, images and captions, so a reel’s commands, recipe or claim become searchable notes.',
+        id: 'Postingan yang disimpan menumpuk di empat aplikasi dan tidak pernah dilihat lagi. BookmarkMaster mengimpornya ke satu pustaka SQLite lokal, mengunduh medianya, lalu model multimodal membaca video, audio, gambar, dan caption aslinya, sehingga perintah, resep, atau klaim di sebuah reel menjadi catatan yang bisa dicari.',
+      },
+      problem: {
+        en: 'Bookmarks live in platform silos: links break, screenshots cannot be searched, and the useful part of a 60-second video is buried in its audio. AI agents that could use this knowledge cannot reach it, and a saved hoax is as easy to cite as a fact.',
+        id: 'Bookmark tersimpan di silo tiap platform: link mati, screenshot tidak bisa dicari, dan bagian penting video 60 detik terkubur di audionya. Agen AI yang bisa memakai pengetahuan ini tidak bisa menjangkaunya, dan hoaks yang tersimpan sama mudahnya dikutip seperti fakta.',
+      },
+      approach: {
+        en: 'Two Windows executables with no Python, Node.js, yt-dlp or WebView: a native egui desktop app and a stdio MCP server for Claude, Cursor, Windsurf and other agents. Official exports from TikTok, Instagram, X (or X API sync over OAuth 2.0 with PKCE) and WhatsApp are imported with SHA-256 deduplication; media comes through the pure-Rust engine from MediaVault. The classifier writes structured fields (summary, key points, steps, entities, transcript), escalates low-confidence items to a stronger model, and checks claims against live web sources. Spherical k-means clusters the library, hybrid search combines embeddings with keywords, and an Obsidian sync writes linked notes without overwriting the owner’s own.',
+        id: 'Dua file exe Windows tanpa Python, Node.js, yt-dlp, atau WebView: aplikasi desktop native egui dan server MCP stdio untuk Claude, Cursor, Windsurf, dan agen lain. Ekspor resmi TikTok, Instagram, X (atau sinkronisasi X API lewat OAuth 2.0 dengan PKCE), dan WhatsApp diimpor dengan deduplikasi SHA-256; media diunduh lewat engine Rust murni dari MediaVault. Classifier menulis field terstruktur (ringkasan, poin penting, langkah, entitas, transkrip), meneruskan item berkeyakinan rendah ke model yang lebih kuat, dan mengecek klaim ke sumber web. Spherical k-means mengelompokkan pustaka, pencarian hybrid menggabungkan embedding dengan kata kunci, dan sinkronisasi Obsidian menulis catatan yang saling terhubung tanpa menimpa catatan pribadi pemiliknya.',
+      },
+      broke: {
+        en: 'Giving agents a memory also gives them something to be wrong about. Debunked bookmarks are quarantined: excluded from every MCP result and kept in a separate folder in Obsidian, so an agent never cites them. Failures needed the same care: network errors, rate limits and AI errors are retried, while deleted, geo-blocked or login-only media are archived instead of retried forever.',
+        id: 'Memberi agen AI sebuah ingatan juga memberinya sesuatu untuk salah. Bookmark yang terbukti hoaks dikarantina: dikeluarkan dari setiap hasil MCP dan disimpan di folder terpisah di Obsidian, sehingga agen tidak pernah mengutipnya. Kegagalan juga perlu ditangani hati-hati: error jaringan, rate limit, dan error AI dicoba ulang, sedangkan media yang dihapus, diblokir wilayah, atau butuh login diarsipkan, bukan dicoba ulang terus-menerus.',
+      },
+      results: {
+        en: 'Released as v0.4.0 for Windows x64, open source under MIT. API keys and X tokens stay in Windows Credential Manager, never in the database; the interface switches between English and Bahasa Indonesia.',
+        id: 'Dirilis sebagai v0.4.0 untuk Windows x64, open source dengan lisensi MIT. API key dan token X disimpan di Windows Credential Manager, tidak pernah di database; antarmukanya bisa berganti antara bahasa Inggris dan Indonesia.',
+      },
+    },
+  },
+  {
+    slug: 'mediavault',
+    repo: 'MediaVault',
+    title: 'MediaVault',
+    categories: ['desktop', 'tools'],
+    journeys: ['dev'],
+    summary: {
+      en: 'A single-binary Windows downloader and media player in 100% Rust for public videos, audio and photos from seven platforms, with no yt-dlp, FFmpeg or WebView.',
+      id: 'Downloader dan pemutar media Windows satu file dalam 100% Rust untuk video, audio, dan foto publik dari tujuh platform, tanpa yt-dlp, FFmpeg, atau WebView.',
+    },
+    stats: [
+      { value: '7', label: { en: 'platforms', id: 'platform' } },
+      { value: '0', label: { en: 'external tools', id: 'tool eksternal' } },
+      { value: '6.3 MiB', label: { en: 'installer', id: 'installer' } },
+      { value: 'v0.7.0', label: { en: 'Windows release', id: 'rilis Windows' } },
+    ],
+    stack: ['Rust', 'egui / eframe', 'Tokio', 'SQLite', 'Media Foundation', 'NSIS'],
+    caseStudy: {
+      overview: {
+        en: 'Paste a public link from YouTube, TikTok, Instagram, X, Facebook, Threads or Pinterest, pick MP4, M4A, WAV or a photo album, and play it inside the app. Everything, from extraction to muxing to playback, is compiled Rust in one program.',
+        id: 'Tempel link publik dari YouTube, TikTok, Instagram, X, Facebook, Threads, atau Pinterest, pilih MP4, M4A, WAV, atau album foto, lalu putar langsung di aplikasinya. Semuanya, dari ekstraksi, muxing, sampai pemutaran, adalah Rust yang dikompilasi dalam satu program.',
+      },
+      problem: {
+        en: 'Desktop downloaders are usually a browser shell around yt-dlp, FFmpeg and a Python or Node runtime: 100 to 250 MB to install, several processes to keep updated, and hundreds of megabytes of RAM for a window that mostly waits.',
+        id: 'Downloader desktop biasanya berupa shell browser yang membungkus yt-dlp, FFmpeg, dan runtime Python atau Node: 100 sampai 250 MB untuk diinstal, beberapa proses yang harus terus diperbarui, dan ratusan megabyte RAM untuk jendela yang sebagian besar hanya menunggu.',
+      },
+      approach: {
+        en: 'A native GPU interface (egui) with no idle repaint, extractors written per platform, and an ISO-BMFF muxer of its own that joins H.264 video and AAC audio into fast-start MP4 and probes a file in under a millisecond. YouTube is streamed in 4 MiB ranged chunks to avoid throttled downloads. Preview plays video on Windows Media Foundation with audio on its own thread, so playback does not stutter.',
+        id: 'Antarmuka GPU native (egui) tanpa repaint saat diam, extractor yang ditulis per platform, dan muxer ISO-BMFF buatan sendiri yang menggabungkan video H.264 dan audio AAC menjadi MP4 fast-start serta memeriksa file dalam kurang dari satu milidetik. YouTube di-stream dalam potongan 4 MiB agar unduhan tidak diperlambat. Preview memutar video lewat Windows Media Foundation dengan audio di thread tersendiri, sehingga pemutaran tidak tersendat.',
+      },
+      broke: {
+        en: 'A downloader that fetches any pasted URL is an easy way to make a computer talk to its own network. Every request goes through allowlists per platform and a resolver that refuses private, loopback and non-global addresses at connect time, which also stops DNS rebinding. Save paths are checked the same way: no network shares, traversal, symlinks or system folders.',
+        id: 'Downloader yang mengambil URL apa pun yang ditempel bisa dengan mudah dipakai untuk membuat komputer mengakses jaringan internalnya sendiri. Setiap request melewati allowlist per platform dan resolver yang menolak alamat privat, loopback, dan non-global saat koneksi dibuat, yang juga mencegah DNS rebinding. Folder tujuan diperiksa dengan cara yang sama: tanpa network share, traversal, symlink, atau folder sistem.',
+      },
+      results: {
+        en: 'Releases through v0.7.0: a 6.3 MiB installer and a portable exe, built in public GitHub Actions and published with SHA-256 checksums. No accounts and no telemetry. Its media engine now also runs inside BookmarkMaster.',
+        id: 'Rilis hingga v0.7.0: installer 6,3 MiB dan exe portable, di-build di GitHub Actions publik dan diterbitkan dengan checksum SHA-256. Tanpa akun dan tanpa telemetri. Engine medianya kini juga dipakai di BookmarkMaster.',
+      },
+    },
+  },
 ]

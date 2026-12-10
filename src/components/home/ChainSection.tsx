@@ -8,6 +8,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type { Lang, ProjectCard } from '@/content/types'
 import { UI, href, t } from '@/content/i18n'
 import { bus } from '@/scene/bus'
+import { ChainStill } from './ChainStill'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
@@ -26,7 +27,10 @@ export function ChainSection({ lang, projects }: { lang: Lang; projects: Project
       const bars = q('.rail i b')
       const mm = gsap.matchMedia()
       // only the panel on screen takes clicks; the others sit transparent on top of it
-      const setOn = (i: number) => panels.forEach((p, k) => p.classList.toggle('on', k === i))
+      const setOn = (i: number) => {
+        panels.forEach((p, k) => p.classList.toggle('on', k === i))
+        if (root.current) root.current.dataset.active = String(i + 1)
+      }
 
       mm.add({ motion: '(prefers-reduced-motion: no-preference)', reduce: '(prefers-reduced-motion: reduce)' }, (ctx) => {
         const { motion } = ctx.conditions as { motion: boolean }
@@ -89,6 +93,7 @@ export function ChainSection({ lang, projects }: { lang: Lang; projects: Project
   return (
     <section ref={root} className="chain" id="work" aria-label={lang === 'en' ? 'Selected work' : 'Karya pilihan'}>
       <div className="chain-stage">
+        <ChainStill count={featured.length} />
         <div className="rail" aria-hidden="true">
           {featured.map((p, i) => (
             <div key={p.slug}><i><b /></i><span>#{i + 1}</span></div>

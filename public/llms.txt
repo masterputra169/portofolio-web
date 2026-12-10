@@ -1,6 +1,6 @@
 # masterputra.tech
 
-> Timotius Kusuma Wardana Putra (masterputra) is a Web3 developer from Kediri, Indonesia, building trading bots, on-chain apps and ML tools. Informatics Engineering student at Universitas Dian Nuswantoro (PSDKU Kediri), currently an intern at PLN UP3 Kediri, about four years in crypto: trader → airdrop hunter → alpha hunter → builder.
+> Timotius Kusuma Wardana Putra (masterputra) is a full-stack and Web3 developer from Kediri, Indonesia, focused on crypto and AI: trading bots, on-chain apps, ML models and Rust desktop tools. Informatics Engineering student at Universitas Dian Nuswantoro (PSDKU Kediri); web development intern at PLN UP3 Kediri from 7 September to 30 November 2026; open to full-stack, Web3 and AI roles. About four years in crypto: trader → airdrop hunter → alpha hunter → builder.
 
 The site is available in English (default) and Indonesian (under /id/).
 
@@ -12,9 +12,11 @@ The site is available in English (default) and Indonesian (under /id/).
 
 ## Featured work
 
-- [Polymarket BTC 15-min bot](https://masterputra.tech/work/polymarket-btc-15-minutes/): TypeScript bot + Python training pipeline; Platt-calibrated XGBoost + LightGBM ensemble, 79 features, 20 trade filters, Kelly-sized orders, 13 cut-loss gates, CUSUM drift detection; 800+ simulated trades and a small live pilot in October 2026
+- [Polymarket 15-min bot](https://masterputra.tech/work/polymarket-btc-15-minutes/): bots for Polymarket's 15-minute Bitcoin, Ether and Solana markets; 20 Hz TypeScript loop, calibrated XGBoost + LightGBM ensemble with 67 features, numbered trade gates, an LLM veto, Python training pipeline; 800+ simulated trades, a small live pilot in October 2026, public study portal at https://poly15-study.dollarkilat.xyz
 - [dollarkilat](https://masterputra.tech/work/dollarkilat/): open-source MVP (MIT, live on Solana devnet): a Solana PWA for Indonesian freelancers: receive USDC, spend via QRIS (Superteam Indonesia’s National Campus Hackathon, also submitted to Colosseum Frontier 2026 as that hackathon required)
 - [SapuX](https://masterputra.tech/work/sapux/): free Chrome extension that unfollows inactive X accounts, filtered by follower count
+- [BookmarkMaster](https://masterputra.tech/work/bookmarkmaster/): local-first Windows app and stdio MCP server in pure Rust that turns saved social bookmarks into a searchable AI library
+- [MediaVault](https://masterputra.tech/work/mediavault/): single-binary Windows media downloader and player in 100% Rust
 - [XGBoost vs LSTM, pre & post ETF](https://masterputra.tech/work/thesis-xgboost-lstm-btc/): thesis research on Bitcoin daily close prediction with technical + on-chain features
 - [All work](https://masterputra.tech/work/): every public GitHub repository
 

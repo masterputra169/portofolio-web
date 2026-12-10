@@ -155,6 +155,45 @@ a:hover { color: var(--acc); }
 .scroll-hint { position: absolute; right: var(--pad); bottom: 28px; writing-mode: vertical-rl; font-family: var(--mono); font-size: 11px; color: var(--mut); letter-spacing: 0.2em; display: flex; flex-direction: column; align-items: center; gap: 10px; white-space: nowrap; }
 .scroll-hint i { display: block; width: 1px; height: 48px; background: linear-gradient(var(--mut), transparent); }
 
+/* ---------- the chain in SVG: drawn where the 3D scene does not run (html.nogl) ---------- */
+.hero-wrap { position: relative; }
+.still { display: none; position: absolute; z-index: 1; pointer-events: none; }
+.nogl .still { display: block; animation: still-in 0.9s var(--ease-out) 0.1s both; }
+@keyframes still-in { from { opacity: 0; } }
+.still svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cs-l { fill: #0b0c0f; }
+.cs-r { fill: #101115; }
+.cs-t { fill: #17181c; }
+.cs-b path { stroke: var(--line-2); stroke-width: 1.25; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: stroke var(--dur-2) var(--ease), fill var(--dur-2) var(--ease); }
+.cs-b text { font-family: var(--mono); fill: var(--mut); transition: fill var(--dur-2) var(--ease); }
+.cs-gen path { stroke: var(--acc); }
+.cs-gen .cs-t { fill: #2b170c; }
+.cs-gen text { fill: var(--acc); }
+.cs-links path { fill: none; stroke: var(--line-2); stroke-width: 1.25; vector-effect: non-scaling-stroke; transition: stroke var(--dur-2) var(--ease); }
+.cs-f2 { opacity: 0.7; }
+.cs-f3 { opacity: 0.45; }
+/* three lanes as dotted streams, drawn in once on load */
+.cs-s { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 0 11; vector-effect: non-scaling-stroke; }
+.cs-s1 { stroke: var(--crypto); }
+.cs-s2 { stroke: var(--dev); }
+.cs-s3 { stroke: var(--ai); }
+.nogl .cs-streams { animation: streams-in 1.8s var(--ease-out) 0.3s both; }
+@keyframes streams-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+/* the mining log behind the hero chain: the 54 real hashes that found block #0 */
+.still-hero { right: 0; top: 8vh; width: min(64vw, 1000px); height: 68vh; }
+.still-hero svg { -webkit-mask-image: linear-gradient(90deg, transparent 12%, #000 34%); mask-image: linear-gradient(90deg, transparent 12%, #000 34%); }
+.still-hero::before { content: ''; position: absolute; inset: -6vh 0 -4vh 8%; z-index: -1; opacity: 0.07;
+  background: url(/images/mining-log.svg) right top / 620px auto repeat-y;
+  -webkit-mask-image: radial-gradient(70% 70% at 62% 45%, #000 30%, transparent 78%); mask-image: radial-gradient(70% 70% at 62% 45%, #000 30%, transparent 78%); }
+/* the chain beside the pinned panels: the open project's block lights up */
+.still-chain { left: calc(var(--pad) + 70px); right: calc(var(--pad) + min(480px, 88vw) + 48px); top: 14%; bottom: 14%; }
+.still-chain .cs-gen path { stroke: #4a4b52; }
+.still-chain .cs-gen .cs-t { fill: #17181c; }
+.chain[data-active='1'] .cs-b1 path, .chain[data-active='2'] .cs-b2 path, .chain[data-active='3'] .cs-b3 path, .chain[data-active='4'] .cs-b4 path,
+.chain[data-active='1'] .cs-ln1, .chain[data-active='2'] .cs-ln2, .chain[data-active='3'] .cs-ln3, .chain[data-active='4'] .cs-ln4 { stroke: var(--acc); }
+.chain[data-active='1'] .cs-b1 .cs-t, .chain[data-active='2'] .cs-b2 .cs-t, .chain[data-active='3'] .cs-b3 .cs-t, .chain[data-active='4'] .cs-b4 .cs-t { fill: #2b170c; }
+.chain[data-active='1'] .cs-b1 text, .chain[data-active='2'] .cs-b2 text, .chain[data-active='3'] .cs-b3 text, .chain[data-active='4'] .cs-b4 text { fill: var(--acc); }
+
 /* ---------- home: pinned chain ---------- */
 .chain { position: relative; z-index: 5; }
 .chain-stage { position: relative; height: 100vh; height: 100svh; perspective: 1200px; display: grid; align-items: center; justify-items: end; padding: 0 var(--pad); }
@@ -188,6 +227,13 @@ a:hover { color: var(--acc); }
 .sec-lead { font-size: 18px; color: var(--fg-2); max-width: 640px; margin: 0; }
 .page-head { padding-top: clamp(130px, 20vh, 200px); padding-bottom: 24px; display: flex; flex-direction: column; gap: 16px; }
 .page-head + .section { padding-top: 24px; }
+/* subpages: the head of each page sits on a ledger sheet with one warm light (DESIGN.md, Grounds) */
+.page-head::before, .about::before { content: ''; position: absolute; inset: 0 0 -60px; z-index: -1; pointer-events: none;
+  background: radial-gradient(55% 75% at 80% 30%, rgba(255, 106, 31, 0.1), rgba(255, 106, 31, 0.045) 35%, rgba(255, 106, 31, 0.015) 60%, transparent 80%),
+    linear-gradient(90deg, rgba(236, 235, 227, 0.045) 1px, transparent 1px) var(--pad) 0 / 96px 96px,
+    linear-gradient(rgba(236, 235, 227, 0.045) 1px, transparent 1px) 0 0 / 96px 96px;
+  -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
+.about::before { inset: 0 0 auto; height: 70vh; }
 
 /* journeys */
 .lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); }
@@ -198,6 +244,13 @@ a:hover { color: var(--acc); }
 .lane-svg { position: absolute; left: 0; top: 6px; width: 4px; height: calc(100% - 12px); overflow: visible; }
 .lane-track { stroke: var(--line); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .lane-line { stroke: var(--lane); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.journeys::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(236, 235, 227, 0.04) 1px, transparent 1px) var(--pad) 0 / 96px 96px,
+    linear-gradient(rgba(236, 235, 227, 0.04) 1px, transparent 1px) 0 0 / 96px 96px;
+  -webkit-mask-image: linear-gradient(transparent, #000 280px, #000 calc(100% - 160px), transparent); mask-image: linear-gradient(transparent, #000 280px, #000 calc(100% - 160px), transparent); }
+.lane { position: relative; }
+.lane::before { content: ''; position: absolute; left: -60px; top: -90px; width: 360px; height: 300px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--lane) 13%, transparent), color-mix(in oklab, var(--lane) 5%, transparent) 55%, transparent); }
 .lane ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 26px; }
 .step { position: relative; }
 .step .dot { position: absolute; left: -31px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--bg); border: 2px solid var(--lane); }
@@ -214,6 +267,8 @@ a:hover { color: var(--acc); }
   font-family: var(--mono); font-size: 12px; color: var(--mut); cursor: pointer; transition: color var(--dur-2) var(--ease); }
 .mq-ctl:hover { color: var(--acc); }
 .js .mq-ctl { display: inline-flex; }
+/* short phones: the hero text reaches the top, so the drawing would sit behind it */
+@media (max-width: 720px) and (max-height: 760px) { .still-hero { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .js .mq-ctl { display: none; } }
 .mq-track { display: flex; width: max-content; gap: 0; font-family: var(--serif); font-size: clamp(36px, 5vw, 76px); line-height: 1; will-change: transform; }
 .mq-track span { display: inline-flex; align-items: center; gap: 0.5em; padding-right: 0.5em; white-space: nowrap; }
@@ -249,6 +304,11 @@ a:hover { color: var(--acc); }
 
 /* outro */
 .outro { position: relative; z-index: 5; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--pad); background: linear-gradient(var(--bg), transparent 35%); }
+/* the close: rings spreading from where the next block lands, and a warm corner (no GPU: the scene is not behind it) */
+.nogl .outro::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: repeating-radial-gradient(circle at 86% 116%, transparent 0 95px, rgba(236, 235, 227, 0.07) 96px 97px),
+    radial-gradient(110% 120% at 100% 100%, rgba(255, 106, 31, 0.14) 0%, rgba(255, 106, 31, 0.08) 24%, rgba(255, 106, 31, 0.035) 48%, rgba(255, 106, 31, 0.01) 68%, transparent 85%);
+  -webkit-mask-image: radial-gradient(90% 100% at 86% 112%, #000 30%, transparent 82%); mask-image: radial-gradient(90% 100% at 86% 112%, #000 30%, transparent 82%); }
 .outro-title { font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 8vw, 140px); line-height: 0.9; margin: 0 0 36px; max-width: 13ch; }
 .outro-row { display: flex; gap: 12px; flex-wrap: wrap; }
 .now { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 24px; font-family: var(--mono); font-size: 14px; color: var(--fg-2); }
@@ -405,6 +465,8 @@ a:hover { color: var(--acc); }
   .wgrid > .wcard { grid-column: span 1; }
   .wgrid > .wcard.case { grid-column: 1 / -1; }
   .about-photo { position: static; max-width: 520px; }
+  .chain-stage { align-items: end; justify-items: center; padding-bottom: 24px; }
+  .still-chain { left: 4vw; right: 4vw; top: 76px; bottom: auto; height: 28svh; }
 }
 @media (max-width: 720px) {
   .site-header nav .hide-sm, .site-header nav > a.hide-sm:not(.btn) { display: none; }
@@ -412,6 +474,10 @@ a:hover { color: var(--acc); }
   .mnav-wrap { display: block; }
   .chain-stage { align-items: end; justify-items: center; padding: 0 4vw 20px; }
   .chain-panel { width: 100%; background: rgba(7, 8, 10, 0.88); padding: 18px; }
+  .still-hero { left: 0; right: 0; top: 68px; width: 100%; height: 16svh; }
+  .still-hero svg { -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 30%); mask-image: linear-gradient(90deg, transparent 4%, #000 30%); }
+  .still-hero::before { inset: -10px 0 0; opacity: 0.05; background-size: 420px auto; -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
+  .lane::before { left: -40px; width: 280px; }
   .rail { display: none; }
   .wgrid { grid-template-columns: minmax(0, 1fr); }
   .wgrid > .wcard.case { padding: 24px; min-height: 0; }
