@@ -68,6 +68,16 @@ async function getRaw(url: string): Promise<string | null> {
   }
 }
 
+/** a public file from raw.githubusercontent.com (no API headers, no rate limit) */
+async function getPublicRaw(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url, { headers: { 'User-Agent': 'masterputra-tech-build' }, cache: 'force-cache' })
+    return res.ok ? await res.text() : null
+  } catch {
+    return null
+  }
+}
+
 const CATEGORY_TOPICS: Category[] = ['web3', 'ml', 'ai', 'desktop', 'fullstack', 'tools']
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
@@ -102,12 +112,15 @@ async function load(): Promise<Project[]> {
   console.log(`[github] token: ${!process.env.GITHUB_TOKEN ? 'NOT set' : tokenRejected ? 'set but REJECTED (expired?)' : 'set'} · ${visible.length} public repos listed`)
 
   const readmeFor = async (repo: Repo) => {
-    const [en, id] = await Promise.all([
+    const base = `https://raw.githubusercontent.com/${repo.full_name}/${repo.default_branch}/`
+    const [api, id] = await Promise.all([
       getRaw(`${API}/repos/${repo.full_name}/readme`),
       getRaw(`${API}/repos/${repo.full_name}/contents/README.id.md`),
     ])
+    // raw.githubusercontent.com is outside the API rate limit: the fallback when the API refused (no token,
+    // limit used up on a shared build machine). Without it every repo fell into the archive.
+    const en = api ?? (await getPublicRaw(`${base}README.md`)) ?? (await getPublicRaw(`${base}readme.md`))
     if (!en && !id) return undefined
-    const base = `https://raw.githubusercontent.com/${repo.full_name}/${repo.default_branch}/`
     const enHtml = en ? renderReadme(en, base, repo.html_url) : ''
     const idHtml = id ? renderReadme(id, base, repo.html_url) : enHtml
     return { en: enHtml || idHtml, id: idHtml }
