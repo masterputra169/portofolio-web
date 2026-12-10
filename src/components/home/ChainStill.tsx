@@ -67,15 +67,18 @@ export function HeroStill() {
 
 /** The chain beside the pinned project panels: the block whose project is open lights up. */
 export function ChainStill({ count }: { count: number }) {
-  const B = Array.from({ length: count + 1 }, (_, i) => ({ cx: 150 + i * 175, cy: 430 - i * 62, s: 68 }))
+  // genesis + one block per project, on a rising diagonal that always spans the same width
+  const step = 800 / Math.max(count, 1)
+  const size = Math.min(68, step * 0.42)
+  const B = Array.from({ length: count + 1 }, (_, i) => ({ cx: 100 + i * step, cy: 450 - i * (300 / Math.max(count, 1)), s: size }))
   return (
     <div className="still still-chain" aria-hidden="true">
       <svg viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet">
         <g className="cs-links">
-          {B.slice(1).map((b, i) => <path key={i} className={`cs-ln cs-ln${i + 1}`} d={link(B[i], b)} />)}
+          {B.slice(1).map((b, i) => <path key={i} className="cs-ln" d={link(B[i], b)} />)}
         </g>
         {B.map((b, i) => (
-          <Cube key={i} {...b} label={`#${i}`} className={i === 0 ? 'cs-b cs-gen' : `cs-b cs-p cs-b${i}`} />
+          <Cube key={i} {...b} label={`#${i}`} className={i === 0 ? 'cs-b cs-gen' : 'cs-b cs-p'} />
         ))}
       </svg>
     </div>

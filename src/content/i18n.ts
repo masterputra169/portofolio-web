@@ -5,7 +5,7 @@ export const href = (lang: Lang, path: string) => (lang === 'id' ? `/id${path ==
 export const otherLang = (lang: Lang): Lang => (lang === 'en' ? 'id' : 'en')
 
 export const UI = {
-  nav: { work: { en: 'work', id: 'karya' }, journey: { en: 'journey', id: 'perjalanan' }, about: { en: 'about', id: 'tentang' }, certificates: { en: 'certificates', id: 'sertifikat' }, cv: { en: 'cv', id: 'cv' } },
+  nav: { notes: { en: 'notes', id: 'catatan' }, work: { en: 'work', id: 'karya' }, journey: { en: 'journey', id: 'perjalanan' }, about: { en: 'about', id: 'tentang' }, certificates: { en: 'certificates', id: 'sertifikat' }, cv: { en: 'cv', id: 'cv' } },
   langSwitch: { en: 'Bahasa Indonesia', id: 'English' },
   mining: { short: { en: 'mining · nonce', id: 'menambang · nonce' } },
   heroEyebrow: { en: 'BLOCK #0 · GENESIS', id: 'BLOK #0 · GENESIS' },
@@ -66,6 +66,12 @@ export const UI = {
   fullReadme: { en: 'The full technical README on GitHub', id: 'README teknis lengkap di GitHub' },
   stack: { en: 'Stack', id: 'Stack' },
   next: { en: 'Next block', id: 'Blok berikutnya' },
+  notesTitle: { en: 'Notes', id: 'Catatan' },
+  notesLead: { en: 'Short write-ups of what building these projects taught me: what broke, what the numbers said, what I changed.', id: 'Tulisan pendek tentang pelajaran dari membangun proyek-proyek ini: apa yang rusak, apa kata angkanya, dan apa yang saya ubah.' },
+  notesEmpty: { en: 'The first notes are being reviewed and will appear here soon.', id: 'Catatan pertama sedang ditinjau dan akan segera muncul di sini.' },
+  noteDraft: { en: 'Draft, awaiting the author’s review. Not listed or indexed yet.', id: 'Draf, menunggu ditinjau penulis. Belum ditampilkan di daftar atau diindeks.' },
+  minRead: { en: 'min read', id: 'menit baca' },
+  allNotes: { en: 'All notes', id: 'Semua catatan' },
   aboutTitle: { en: 'About', id: 'Tentang' },
   faqTitle: { en: 'Quick answers', id: 'Jawaban singkat' },
   latestBlock: { en: 'latest block', id: 'blok terakhir' },

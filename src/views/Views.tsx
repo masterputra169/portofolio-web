@@ -4,7 +4,9 @@ import type { Lang, Project } from '@/content/types'
 import { ABOUT, FAQ, SITE, SOCIALS } from '@/content/site'
 import { UI, href, t } from '@/content/i18n'
 import { getProjects, getPublicRepoCount, toCard } from '@/lib/github'
-import { JsonLd, faqJsonLd, profilePageJsonLd, projectJsonLd } from '@/lib/seo'
+import { JsonLd, faqJsonLd, noteJsonLd, profilePageJsonLd, projectJsonLd } from '@/lib/seo'
+import { NOTES, getNote, publishedNotes } from '@/content/notes'
+import { marked } from 'marked'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { XProfileBadge, XProfileDialog } from '@/components/XProfile'
@@ -20,7 +22,7 @@ function Page({ lang, children, home = false }: { lang: Lang; children: ReactNod
   return (
     <div lang={lang} className={home ? 'page page-home' : 'page'}>
       <a className="skip" href="#main">{lang === 'en' ? 'Skip to content' : 'Langsung ke konten'}</a>
-      <Header lang={lang} hidden={home} />
+      <Header lang={lang} hidden={home} notes={publishedNotes().length > 0} />
       <main id="main">{children}</main>
       <Footer lang={lang} />
       <XProfileDialog lang={lang} />
@@ -257,3 +259,63 @@ export function CertificatesView({ lang }: { lang: Lang }) {
     </Page>
   )
 }
+
+const readMinutes = (md: string) => Math.max(1, Math.round(md.split(/\s+/).length / 220))
+const fmtDate = (d: string, lang: Lang) => new Date(`${d}T00:00:00Z`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+export function NotesView({ lang }: { lang: Lang }) {
+  const notes = publishedNotes()
+  return (
+    <Page lang={lang}>
+      <section className="section page-head">
+        <span className="eyebrow">/notes</span>
+        <RevealText as="h1" className="page-title">{t(UI.notesTitle, lang)}</RevealText>
+        <p className="sec-lead">{t(UI.notesLead, lang)}</p>
+      </section>
+      <section className="section notes-list">
+        {notes.length ? (
+          <ol>
+            {notes.map((n) => (
+              <li key={n.slug}>
+                <Link prefetch={false} href={href(lang, `/notes/${n.slug}/`)}>
+                  <time dateTime={n.date}>{fmtDate(n.date, lang)}</time>
+                  <b>{t(n.title, lang)}</b>
+                  <span>{t(n.description, lang)}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="sec-lead">{t(UI.notesEmpty, lang)}</p>
+        )}
+      </section>
+    </Page>
+  )
+}
+
+export function NoteView({ lang, slug }: { lang: Lang; slug: string }) {
+  const n = getNote(slug)
+  if (!n) return null
+  const md = t(n.body, lang)
+  const html = marked.parse(md, { async: false, gfm: true }) as string
+  return (
+    <Page lang={lang}>
+      <JsonLd data={noteJsonLd(n, lang)} />
+      <article className="note">
+        <header className="section page-head">
+          <span className="eyebrow">/notes · <time dateTime={n.date}>{fmtDate(n.date, lang)}</time> · {readMinutes(md)} {t(UI.minRead, lang)}</span>
+          {n.draft ? <p className="note-draft" role="note">{t(UI.noteDraft, lang)}</p> : null}
+          <RevealText as="h1" className="page-title">{t(n.title, lang)}</RevealText>
+          <p className="sec-lead">{t(n.description, lang)}</p>
+        </header>
+        <div className="section note-body">
+          <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+          {publishedNotes().length ? <p className="note-more"><Link prefetch={false} href={href(lang, '/notes/')}>{t(UI.allNotes, lang)}</Link></p> : null}
+        </div>
+      </article>
+    </Page>
+  )
+}
+
+export const noteSlugs = () => NOTES.map((n) => ({ slug: n.slug }))
+

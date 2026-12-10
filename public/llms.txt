@@ -17,6 +17,9 @@ The site is available in English (default) and Indonesian (under /id/).
 - [SapuX](https://masterputra.tech/work/sapux/): free Chrome extension that unfollows inactive X accounts, filtered by follower count
 - [BookmarkMaster](https://masterputra.tech/work/bookmarkmaster/): local-first Windows app and stdio MCP server in pure Rust that turns saved social bookmarks into a searchable AI library
 - [MediaVault](https://masterputra.tech/work/mediavault/): single-binary Windows media downloader and player in 100% Rust
+- [Alphabot Auto Entry](https://masterputra.tech/work/alphabot-auto-entry/): service that enters Alphabot NFT raffles for its owner through the official API, with webhooks, a rate-limited poller, Discord OAuth2 matching, phishing checks and a research dashboard
+- [RobinHood Arbitrage Bot](https://masterputra.tech/work/robinhood-arbitrage-bot/): atomic arbitrage on Robinhood Chain between a RobinFun bonding curve and Uniswap V4, through an executor contract that reverts unless the trade pays
+- [Anyaman](https://masterputra.tech/work/jurnalisme-damai/): peace-journalism news portal and discussion forum in Next.js 15 with PostgreSQL, Auth.js and LLM-sorted RSS imports
 - [XGBoost vs LSTM, pre & post ETF](https://masterputra.tech/work/thesis-xgboost-lstm-btc/): thesis research on Bitcoin daily close prediction with technical + on-chain features
 - [All work](https://masterputra.tech/work/): every public GitHub repository
 

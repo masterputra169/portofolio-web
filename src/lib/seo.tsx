@@ -28,7 +28,7 @@ export function fitDescription(text: string, lang: Lang): string {
 }
 
 /** Per-page metadata with canonical + hreflang alternates for both languages. */
-export function pageMeta({ lang, path, title, description }: { lang: Lang; path: string; title?: string; description?: string }): Metadata {
+export function pageMeta({ lang, path, title, description, noindex = false, type = 'profile' }: { lang: Lang; path: string; title?: string; description?: string; noindex?: boolean; type?: 'profile' | 'article' }): Metadata {
   const desc = fitDescription(description ?? t(SITE.metaDescription, lang), lang)
   const url = abs(href(lang, path))
   return {
@@ -38,8 +38,9 @@ export function pageMeta({ lang, path, title, description }: { lang: Lang; path:
       canonical: url,
       languages: { en: abs(href('en', path)), id: abs(href('id', path)), 'x-default': abs(href('en', path)) },
     },
+    ...(noindex ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
-      type: 'profile',
+      type,
       url,
       title: title ?? `${SITE.name} (${SITE.alias})`,
       description: desc,
@@ -124,6 +125,24 @@ export function projectJsonLd(p: Project, lang: Lang) {
     ...(p.language ? { programmingLanguage: p.language } : {}),
     keywords: p.stack.join(', '),
     inLanguage: lang,
+  }
+}
+
+export function noteJsonLd(n: { slug: string; date: string; title: Record<Lang, string>; description: Record<Lang, string>; tags: string[] }, lang: Lang) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: n.title[lang],
+    description: n.description[lang],
+    datePublished: n.date,
+    dateModified: n.date,
+    inLanguage: lang,
+    keywords: n.tags.join(', '),
+    url: abs(href(lang, `/notes/${n.slug}/`)),
+    mainEntityOfPage: abs(href(lang, `/notes/${n.slug}/`)),
+    author: { '@id': abs('/#person') },
+    publisher: { '@id': abs('/#person') },
+    image: abs('/og.jpg'),
   }
 }
 

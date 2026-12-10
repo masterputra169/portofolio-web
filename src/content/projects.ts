@@ -163,6 +163,216 @@ export const CURATED: CuratedProject[] = [
     },
   },
   {
+    slug: 'bookmarkmaster',
+    repo: 'BookmarkMaster',
+    title: 'BookmarkMaster',
+    categories: ['desktop', 'ai'],
+    journeys: ['dev', 'ai'],
+    summary: {
+      en: 'A local-first Windows app and stdio MCP server in pure Rust: turns saved TikTok, Instagram, X and WhatsApp bookmarks into a searchable AI library, with web fact-checking and Obsidian sync.',
+      id: 'Aplikasi Windows local-first dan server MCP stdio dalam Rust murni: mengubah bookmark TikTok, Instagram, X, dan WhatsApp jadi pustaka AI yang bisa dicari, dengan cek fakta web dan sinkronisasi Obsidian.',
+    },
+    stats: [
+      { value: '4', label: { en: 'import sources', id: 'sumber impor' } },
+      { value: '8', label: { en: 'MCP tools', id: 'tool MCP' } },
+      { value: '2', label: { en: 'native executables', id: 'file exe native' } },
+      { value: 'v0.4.0', label: { en: 'Windows release', id: 'rilis Windows' } },
+    ],
+    stack: ['Rust', 'egui / eframe', 'SQLite', 'MCP (JSON-RPC 2.0)', 'OpenRouter', 'Obsidian'],
+    caseStudy: {
+      overview: {
+        en: 'Saved posts pile up in four apps and are never seen again. BookmarkMaster imports them into one local SQLite library, downloads the media, and has a multimodal model read the actual video, audio, images and captions, so a reel’s commands, recipe or claim become searchable notes.',
+        id: 'Postingan yang disimpan menumpuk di empat aplikasi dan tidak pernah dilihat lagi. BookmarkMaster mengimpornya ke satu pustaka SQLite lokal, mengunduh medianya, lalu model multimodal membaca video, audio, gambar, dan caption aslinya, sehingga perintah, resep, atau klaim di sebuah reel menjadi catatan yang bisa dicari.',
+      },
+      problem: {
+        en: 'Bookmarks live in platform silos: links break, screenshots cannot be searched, and the useful part of a 60-second video is buried in its audio. AI agents that could use this knowledge cannot reach it, and a saved hoax is as easy to cite as a fact.',
+        id: 'Bookmark tersimpan di silo tiap platform: link mati, screenshot tidak bisa dicari, dan bagian penting video 60 detik terkubur di audionya. Agen AI yang bisa memakai pengetahuan ini tidak bisa menjangkaunya, dan hoaks yang tersimpan sama mudahnya dikutip seperti fakta.',
+      },
+      approach: {
+        en: 'Two Windows executables with no Python, Node.js, yt-dlp or WebView: a native egui desktop app and a stdio MCP server for Claude, Cursor, Windsurf and other agents. Official exports from TikTok, Instagram, X (or X API sync over OAuth 2.0 with PKCE) and WhatsApp are imported with SHA-256 deduplication; media comes through the pure-Rust engine from MediaVault. The classifier writes structured fields (summary, key points, steps, entities, transcript), escalates low-confidence items to a stronger model, and checks claims against live web sources. Spherical k-means clusters the library, hybrid search combines embeddings with keywords, and an Obsidian sync writes linked notes without overwriting the owner’s own.',
+        id: 'Dua file exe Windows tanpa Python, Node.js, yt-dlp, atau WebView: aplikasi desktop native egui dan server MCP stdio untuk Claude, Cursor, Windsurf, dan agen lain. Ekspor resmi TikTok, Instagram, X (atau sinkronisasi X API lewat OAuth 2.0 dengan PKCE), dan WhatsApp diimpor dengan deduplikasi SHA-256; media diunduh lewat engine Rust murni dari MediaVault. Classifier menulis field terstruktur (ringkasan, poin penting, langkah, entitas, transkrip), meneruskan item berkeyakinan rendah ke model yang lebih kuat, dan mengecek klaim ke sumber web. Spherical k-means mengelompokkan pustaka, pencarian hybrid menggabungkan embedding dengan kata kunci, dan sinkronisasi Obsidian menulis catatan yang saling terhubung tanpa menimpa catatan pribadi pemiliknya.',
+      },
+      broke: {
+        en: 'Giving agents a memory also gives them something to be wrong about. Debunked bookmarks are quarantined: excluded from every MCP result and kept in a separate folder in Obsidian, so an agent never cites them. Failures needed the same care: network errors, rate limits and AI errors are retried, while deleted, geo-blocked or login-only media are archived instead of retried forever.',
+        id: 'Memberi agen AI sebuah ingatan juga memberinya sesuatu untuk salah. Bookmark yang terbukti hoaks dikarantina: dikeluarkan dari setiap hasil MCP dan disimpan di folder terpisah di Obsidian, sehingga agen tidak pernah mengutipnya. Kegagalan juga perlu ditangani hati-hati: error jaringan, rate limit, dan error AI dicoba ulang, sedangkan media yang dihapus, diblokir wilayah, atau butuh login diarsipkan, bukan dicoba ulang terus-menerus.',
+      },
+      results: {
+        en: 'Released as v0.4.0 for Windows x64, open source under MIT. API keys and X tokens stay in Windows Credential Manager, never in the database; the interface switches between English and Bahasa Indonesia.',
+        id: 'Dirilis sebagai v0.4.0 untuk Windows x64, open source dengan lisensi MIT. API key dan token X disimpan di Windows Credential Manager, tidak pernah di database; antarmukanya bisa berganti antara bahasa Inggris dan Indonesia.',
+      },
+    },
+  },
+  {
+    slug: 'mediavault',
+    repo: 'MediaVault',
+    title: 'MediaVault',
+    categories: ['desktop', 'tools'],
+    journeys: ['dev'],
+    summary: {
+      en: 'A single-binary Windows downloader and media player in 100% Rust for public videos, audio and photos from seven platforms, with no yt-dlp, FFmpeg or WebView.',
+      id: 'Downloader dan pemutar media Windows satu file dalam 100% Rust untuk video, audio, dan foto publik dari tujuh platform, tanpa yt-dlp, FFmpeg, atau WebView.',
+    },
+    stats: [
+      { value: '7', label: { en: 'platforms', id: 'platform' } },
+      { value: '0', label: { en: 'external tools', id: 'tool eksternal' } },
+      { value: '6.3 MiB', label: { en: 'installer', id: 'installer' } },
+      { value: 'v0.7.0', label: { en: 'Windows release', id: 'rilis Windows' } },
+    ],
+    stack: ['Rust', 'egui / eframe', 'Tokio', 'SQLite', 'Media Foundation', 'NSIS'],
+    caseStudy: {
+      overview: {
+        en: 'Paste a public link from YouTube, TikTok, Instagram, X, Facebook, Threads or Pinterest, pick MP4, M4A, WAV or a photo album, and play it inside the app. Everything, from extraction to muxing to playback, is compiled Rust in one program.',
+        id: 'Tempel link publik dari YouTube, TikTok, Instagram, X, Facebook, Threads, atau Pinterest, pilih MP4, M4A, WAV, atau album foto, lalu putar langsung di aplikasinya. Semuanya, dari ekstraksi, muxing, sampai pemutaran, adalah Rust yang dikompilasi dalam satu program.',
+      },
+      problem: {
+        en: 'Desktop downloaders are usually a browser shell around yt-dlp, FFmpeg and a Python or Node runtime: 100 to 250 MB to install, several processes to keep updated, and hundreds of megabytes of RAM for a window that mostly waits.',
+        id: 'Downloader desktop biasanya berupa shell browser yang membungkus yt-dlp, FFmpeg, dan runtime Python atau Node: 100 sampai 250 MB untuk diinstal, beberapa proses yang harus terus diperbarui, dan ratusan megabyte RAM untuk jendela yang sebagian besar hanya menunggu.',
+      },
+      approach: {
+        en: 'A native GPU interface (egui) with no idle repaint, extractors written per platform, and an ISO-BMFF muxer of its own that joins H.264 video and AAC audio into fast-start MP4 and probes a file in under a millisecond. YouTube is streamed in 4 MiB ranged chunks to avoid throttled downloads. Preview plays video on Windows Media Foundation with audio on its own thread, so playback does not stutter.',
+        id: 'Antarmuka GPU native (egui) tanpa repaint saat diam, extractor yang ditulis per platform, dan muxer ISO-BMFF buatan sendiri yang menggabungkan video H.264 dan audio AAC menjadi MP4 fast-start serta memeriksa file dalam kurang dari satu milidetik. YouTube di-stream dalam potongan 4 MiB agar unduhan tidak diperlambat. Preview memutar video lewat Windows Media Foundation dengan audio di thread tersendiri, sehingga pemutaran tidak tersendat.',
+      },
+      broke: {
+        en: 'A downloader that fetches any pasted URL is an easy way to make a computer talk to its own network. Every request goes through allowlists per platform and a resolver that refuses private, loopback and non-global addresses at connect time, which also stops DNS rebinding. Save paths are checked the same way: no network shares, traversal, symlinks or system folders.',
+        id: 'Downloader yang mengambil URL apa pun yang ditempel bisa dengan mudah dipakai untuk membuat komputer mengakses jaringan internalnya sendiri. Setiap request melewati allowlist per platform dan resolver yang menolak alamat privat, loopback, dan non-global saat koneksi dibuat, yang juga mencegah DNS rebinding. Folder tujuan diperiksa dengan cara yang sama: tanpa network share, traversal, symlink, atau folder sistem.',
+      },
+      results: {
+        en: 'Releases through v0.7.0: a 6.3 MiB installer and a portable exe, built in public GitHub Actions and published with SHA-256 checksums. No accounts and no telemetry. Its media engine now also runs inside BookmarkMaster.',
+        id: 'Rilis hingga v0.7.0: installer 6,3 MiB dan exe portable, di-build di GitHub Actions publik dan diterbitkan dengan checksum SHA-256. Tanpa akun dan tanpa telemetri. Engine medianya kini juga dipakai di BookmarkMaster.',
+      },
+    },
+  },
+  {
+    slug: 'alphabot-auto-entry',
+    repo: 'alphabot-auto-entry',
+    title: 'Alphabot Auto Entry',
+    categories: ['web3', 'ai', 'tools'],
+    journeys: ['crypto', 'dev', 'ai'],
+    summary: {
+      en: 'Enters Alphabot NFT raffles for its owner within seconds of a webhook, through the official API, with a research dashboard, anti-phishing checks and Discord alerts.',
+      id: 'Mendaftarkan pemiliknya ke raffle NFT Alphabot dalam hitungan detik setelah webhook masuk, lewat API resmi, dengan dashboard riset, cek anti-phishing, dan notifikasi Discord.',
+    },
+    stats: [
+      { value: '30', label: { en: 'unit-test files', id: 'file unit test' } },
+      { value: '28/h', label: { en: 'API reads, of the 30 allowed', id: 'baca API, dari 30 yang diizinkan' } },
+      { value: '700 ms', label: { en: 'pacing between entries', id: 'jeda antar entri' } },
+    ],
+    stack: ['TypeScript', 'Node.js', 'Zod', 'Vitest', 'Discord OAuth2', 'Railway'],
+    gallery: [
+      {
+        src: '/images/work/alphabot/research-dashboard.webp',
+        width: 1280,
+        height: 720,
+        alt: { en: 'Alphabot Research dashboard: a list of NFT projects with mint price, supply, demand per slot, social reach and a verdict score', id: 'Dashboard Alphabot Research: daftar proyek NFT dengan harga mint, supply, permintaan per slot, jangkauan sosial, dan skor verdict' },
+        caption: {
+          en: 'The research and Alpha Radar console, from the repository’s README.',
+          id: 'Konsol riset dan Alpha Radar, dari README repositorinya.',
+        },
+      },
+    ],
+    caseStudy: {
+      overview: {
+        en: 'Alphabot runs whitelist raffles for NFT launches. This service enters them for one account, its owner’s, using Alphabot’s official public API, and adds a research console that scores projects before mint day.',
+        id: 'Alphabot menjalankan raffle whitelist untuk peluncuran NFT. Layanan ini mendaftarkan satu akun, milik pemiliknya sendiri, lewat API publik resmi Alphabot, dan menambahkan konsol riset yang menilai proyek sebelum hari mint.',
+      },
+      problem: {
+        en: 'First-come raffles fill in minutes, and many are gated on Discord servers and roles. Entering by hand means watching all day; the API allows only 30 list reads an hour; and some raffle links lead to wallet drainers.',
+        id: 'Raffle yang siapa cepat dia dapat penuh dalam hitungan menit, dan banyak yang mensyaratkan server serta role Discord tertentu. Mendaftar manual berarti memantau seharian; API hanya mengizinkan 30 kali baca daftar per jam; dan sebagian link raffle mengarah ke wallet drainer.',
+      },
+      approach: {
+        en: 'Webhooks are the trigger: each raffle:active payload is verified with HMAC, answered at once, and queued with deduplication and 700 ms pacing. A poller every 10 minutes is the safety net and spends at most 28 of the 30 hourly reads. Discord requirements are matched against the servers the owner has really joined, read through OAuth2 (no user token, no self-bot). Links are checked against MetaMask’s phishing list before any entry, and a daily digest names the Discord servers that would unblock the most raffles.',
+        id: 'Webhook menjadi pemicu: setiap payload raffle:active diverifikasi dengan HMAC, langsung dijawab, lalu masuk antrean dengan deduplikasi dan jeda 700 ms. Poller setiap 10 menit menjadi jaring pengaman dan memakai paling banyak 28 dari 30 kali baca per jam. Syarat Discord dicocokkan dengan server yang benar-benar diikuti pemiliknya, dibaca lewat OAuth2 (tanpa token user, tanpa self-bot). Link dicek ke daftar phishing MetaMask sebelum mendaftar, dan ringkasan harian menyebut server Discord yang paling banyak membuka raffle.',
+      },
+      broke: {
+        en: 'Webhooks are lost while the container restarts, and a win nobody heard about looks exactly like a win whose alert failed. So every attempt and every win is recorded on a volume, a win whose Discord alert failed stays on a backlog that retries each cycle, and the bot asks Alphabot directly which raffles it has won at startup and every few hours.',
+        id: 'Webhook hilang saat container restart, dan kemenangan yang tidak pernah terdengar tampak persis sama dengan kemenangan yang notifikasinya gagal. Karena itu setiap percobaan dan kemenangan dicatat di volume, kemenangan yang notifikasi Discord-nya gagal masuk antrean yang dicoba ulang setiap siklus, dan bot menanyakan langsung ke Alphabot raffle mana yang dimenangkan saat start dan setiap beberapa jam.',
+      },
+      results: {
+        en: 'Runs on Railway with a health endpoint that reports entries, wins and what is blocking the rest. Every module is unit-tested with the network mocked, and GitHub Actions runs typecheck, tests and build on every push.',
+        id: 'Berjalan di Railway dengan endpoint health yang melaporkan entri, kemenangan, dan apa yang menghalangi sisanya. Setiap modul diuji unit dengan jaringan di-mock, dan GitHub Actions menjalankan typecheck, test, dan build di setiap push.',
+      },
+    },
+  },
+  {
+    slug: 'robinhood-arbitrage-bot',
+    repo: 'RobinHood-Arbitrage-Bot',
+    title: 'RobinHood Arbitrage Bot',
+    categories: ['web3'],
+    journeys: ['crypto', 'dev'],
+    summary: {
+      en: 'Atomic arbitrage on Robinhood Chain between a RobinFun bonding curve and Uniswap V4, through an executor contract that reverts unless the trade pays.',
+      id: 'Arbitrase atomik di Robinhood Chain antara bonding curve RobinFun dan Uniswap V4, lewat kontrak executor yang membatalkan transaksi kecuali trade-nya untung.',
+    },
+    stats: [
+      { value: '1', label: { en: 'transaction for both legs', id: 'transaksi untuk kedua leg' } },
+      { value: '2', label: { en: 'directions quoted', id: 'arah yang dihitung' } },
+      { value: '0', label: { en: 'pools allowed by default', id: 'pool diizinkan secara default' } },
+    ],
+    stack: ['Solidity', 'Node.js', 'Uniswap V4', 'ethers', 'PM2', 'Telegram'],
+    caseStudy: {
+      overview: {
+        en: 'A token on RobinFun trades on its bonding curve and, once a pool exists, on Uniswap V4 too. When the two prices drift apart, the bot buys on one and sells on the other, in either direction.',
+        id: 'Token di RobinFun diperdagangkan di bonding curve-nya dan, begitu pool-nya ada, juga di Uniswap V4. Saat kedua harga berselisih, bot membeli di satu tempat dan menjual di tempat lain, ke dua arah.',
+      },
+      problem: {
+        en: 'Two separate transactions can leave you holding the token when the second leg fails or the price moves first. Gas, slippage and fees can also turn a quoted spread into a loss.',
+        id: 'Dua transaksi terpisah bisa membuatmu tertahan memegang token saat leg kedua gagal atau harga bergerak lebih dulu. Gas, slippage, dan fee juga bisa mengubah selisih harga yang terlihat menjadi rugi.',
+      },
+      approach: {
+        en: 'Both legs run in one transaction through an ArbExecutor contract, which reverts unless its ETH balance grows by the profit floor (gas reserve included). The unsafe two-transaction path is disabled. A read-only scanner finds eligible pools incrementally; none can be traded until it is allowlisted on-chain by hand.',
+        id: 'Kedua leg berjalan dalam satu transaksi lewat kontrak ArbExecutor, yang membatalkan transaksi kecuali saldo ETH-nya bertambah sebesar batas minimum profit (termasuk cadangan gas). Jalur dua transaksi yang tidak aman dimatikan. Scanner read-only mencari pool yang memenuhi syarat secara bertahap; tidak ada yang bisa ditradingkan sebelum dimasukkan ke allowlist on-chain secara manual.',
+      },
+      broke: {
+        en: 'The bot is designed to say no. The executor caps trade size, rejects hook-enabled pools, uses balance deltas, safe ERC-20 calls, a reentrancy guard, two-step ownership and a pause switch; scans and trades are serialized to avoid nonce races. It does not promise profit, only that an unprofitable trade does not settle.',
+        id: 'Bot ini dirancang untuk menolak. Executor membatasi ukuran trade, menolak pool dengan hook, memakai selisih saldo, pemanggilan ERC-20 yang aman, reentrancy guard, kepemilikan dua langkah, dan tombol jeda; scan dan trade dijalankan berurutan agar tidak terjadi nonce race. Tidak ada janji profit, hanya jaminan bahwa trade yang rugi tidak akan tereksekusi.',
+      },
+      results: {
+        en: 'Runs as two PM2 processes, a trader and a scanner every 30 minutes, with Telegram alerts, dry-run modes and an emergency pause. Contract and risk logic have their own tests.',
+        id: 'Berjalan sebagai dua proses PM2, trader dan scanner setiap 30 menit, dengan notifikasi Telegram, mode dry-run, dan jeda darurat. Logika kontrak dan risikonya punya test tersendiri.',
+      },
+    },
+  },
+  {
+    slug: 'jurnalisme-damai',
+    repo: 'jurnalisme-damai',
+    title: 'Anyaman',
+    categories: ['fullstack', 'ai'],
+    journeys: ['dev', 'ai'],
+    homepage: 'https://jurnalisme-damai.vercel.app',
+    summary: {
+      en: 'A peace-journalism news portal and discussion forum in Next.js 15: balanced viewpoints, argument-based reactions instead of likes, moderation, and RSS imports sorted by an LLM.',
+      id: 'Portal berita jurnalisme damai dan forum diskusi dengan Next.js 15: sudut pandang berimbang, reaksi berbasis argumen sebagai pengganti like, moderasi, dan impor RSS yang dikategorikan LLM.',
+    },
+    stats: [
+      { value: '18', label: { en: 'news categories', id: 'kategori berita' } },
+      { value: '3', label: { en: 'reaction types, no likes', id: 'jenis reaksi, tanpa like' } },
+      { value: '3', label: { en: 'RSS sources imported', id: 'sumber RSS diimpor' } },
+    ],
+    stack: ['Next.js 15', 'TypeScript', 'PostgreSQL', 'Prisma', 'Auth.js', 'OpenRouter'],
+    caseStudy: {
+      overview: {
+        en: 'Built for a Pancasila course: a news portal that practises peace journalism, with a forum where readers argue without dehumanising each other. The methodology page maps each value of Pancasila to a feature in the code.',
+        id: 'Dibuat untuk mata kuliah Pancasila: portal berita yang menerapkan jurnalisme damai, dengan forum tempat pembaca berdebat tanpa saling merendahkan. Halaman metodologinya memetakan setiap sila ke fitur di kode.',
+      },
+      problem: {
+        en: 'Comment sections reward outrage, and like buttons measure agreement rather than reasoning. A portal for peaceful discussion needs the interface itself to ask for sources and other perspectives.',
+        id: 'Kolom komentar memberi panggung pada kemarahan, dan tombol like mengukur rasa setuju, bukan nalar. Portal untuk diskusi yang damai butuh antarmuka yang sendiri meminta sumber dan sudut pandang lain.',
+      },
+      approach: {
+        en: 'Next.js 15 with server components and ISR, PostgreSQL on Supabase through Prisma, Auth.js and Zod. Controversial articles must carry a balanced-viewpoint box with at least two entries. Forum reactions are “strong argument”, “needs a source” and “another perspective”. A Vercel cron imports RSS from ANTARA, Republika and CNN Indonesia, and an LLM categorises and rewrites the items.',
+        id: 'Next.js 15 dengan server component dan ISR, PostgreSQL di Supabase lewat Prisma, Auth.js, dan Zod. Artikel kontroversial wajib memuat kotak sudut pandang berimbang dengan minimal dua isi. Reaksi forum berupa “argumen kuat”, “butuh sumber”, dan “sudut pandang lain”. Cron Vercel mengimpor RSS dari ANTARA, Republika, dan CNN Indonesia, lalu LLM mengategorikan dan menulis ulang isinya.',
+      },
+      broke: {
+        en: 'Letting people reply without an account keeps the forum open but invites abuse. Replies are sanitised and rate-limited, any reply can be reported, and editors work through a moderation queue in the dashboard.',
+        id: 'Membolehkan orang membalas tanpa akun membuat forum tetap terbuka, tapi juga mengundang penyalahgunaan. Balasan disanitasi dan dibatasi frekuensinya, setiap balasan bisa dilaporkan, dan editor memproses antrean moderasi di dashboard.',
+      },
+      results: {
+        en: 'Live as a demo on Vercel, with NewsArticle structured data on every article, security headers and accessible defaults (visible focus, reduced motion, about 12:1 text contrast).',
+        id: 'Live sebagai demo di Vercel, dengan data terstruktur NewsArticle di setiap artikel, security header, dan aksesibilitas bawaan (fokus terlihat, reduced motion, kontras teks sekitar 12:1).',
+      },
+    },
+  },
+  {
     slug: 'sapux',
     repo: 'sapuX',
     title: 'SapuX',
@@ -267,86 +477,6 @@ export const CURATED: CuratedProject[] = [
       results: {
         en: 'In progress; a journal version is being prepared.',
         id: 'Sedang berjalan; versi jurnal sedang disiapkan.',
-      },
-    },
-  },
-  {
-    slug: 'bookmarkmaster',
-    repo: 'BookmarkMaster',
-    title: 'BookmarkMaster',
-    categories: ['desktop', 'ai'],
-    journeys: ['dev', 'ai'],
-    summary: {
-      en: 'A local-first Windows app and stdio MCP server in pure Rust: turns saved TikTok, Instagram, X and WhatsApp bookmarks into a searchable AI library, with web fact-checking and Obsidian sync.',
-      id: 'Aplikasi Windows local-first dan server MCP stdio dalam Rust murni: mengubah bookmark TikTok, Instagram, X, dan WhatsApp jadi pustaka AI yang bisa dicari, dengan cek fakta web dan sinkronisasi Obsidian.',
-    },
-    stats: [
-      { value: '4', label: { en: 'import sources', id: 'sumber impor' } },
-      { value: '8', label: { en: 'MCP tools', id: 'tool MCP' } },
-      { value: '2', label: { en: 'native executables', id: 'file exe native' } },
-      { value: 'v0.4.0', label: { en: 'Windows release', id: 'rilis Windows' } },
-    ],
-    stack: ['Rust', 'egui / eframe', 'SQLite', 'MCP (JSON-RPC 2.0)', 'OpenRouter', 'Obsidian'],
-    caseStudy: {
-      overview: {
-        en: 'Saved posts pile up in four apps and are never seen again. BookmarkMaster imports them into one local SQLite library, downloads the media, and has a multimodal model read the actual video, audio, images and captions, so a reel’s commands, recipe or claim become searchable notes.',
-        id: 'Postingan yang disimpan menumpuk di empat aplikasi dan tidak pernah dilihat lagi. BookmarkMaster mengimpornya ke satu pustaka SQLite lokal, mengunduh medianya, lalu model multimodal membaca video, audio, gambar, dan caption aslinya, sehingga perintah, resep, atau klaim di sebuah reel menjadi catatan yang bisa dicari.',
-      },
-      problem: {
-        en: 'Bookmarks live in platform silos: links break, screenshots cannot be searched, and the useful part of a 60-second video is buried in its audio. AI agents that could use this knowledge cannot reach it, and a saved hoax is as easy to cite as a fact.',
-        id: 'Bookmark tersimpan di silo tiap platform: link mati, screenshot tidak bisa dicari, dan bagian penting video 60 detik terkubur di audionya. Agen AI yang bisa memakai pengetahuan ini tidak bisa menjangkaunya, dan hoaks yang tersimpan sama mudahnya dikutip seperti fakta.',
-      },
-      approach: {
-        en: 'Two Windows executables with no Python, Node.js, yt-dlp or WebView: a native egui desktop app and a stdio MCP server for Claude, Cursor, Windsurf and other agents. Official exports from TikTok, Instagram, X (or X API sync over OAuth 2.0 with PKCE) and WhatsApp are imported with SHA-256 deduplication; media comes through the pure-Rust engine from MediaVault. The classifier writes structured fields (summary, key points, steps, entities, transcript), escalates low-confidence items to a stronger model, and checks claims against live web sources. Spherical k-means clusters the library, hybrid search combines embeddings with keywords, and an Obsidian sync writes linked notes without overwriting the owner’s own.',
-        id: 'Dua file exe Windows tanpa Python, Node.js, yt-dlp, atau WebView: aplikasi desktop native egui dan server MCP stdio untuk Claude, Cursor, Windsurf, dan agen lain. Ekspor resmi TikTok, Instagram, X (atau sinkronisasi X API lewat OAuth 2.0 dengan PKCE), dan WhatsApp diimpor dengan deduplikasi SHA-256; media diunduh lewat engine Rust murni dari MediaVault. Classifier menulis field terstruktur (ringkasan, poin penting, langkah, entitas, transkrip), meneruskan item berkeyakinan rendah ke model yang lebih kuat, dan mengecek klaim ke sumber web. Spherical k-means mengelompokkan pustaka, pencarian hybrid menggabungkan embedding dengan kata kunci, dan sinkronisasi Obsidian menulis catatan yang saling terhubung tanpa menimpa catatan pribadi pemiliknya.',
-      },
-      broke: {
-        en: 'Giving agents a memory also gives them something to be wrong about. Debunked bookmarks are quarantined: excluded from every MCP result and kept in a separate folder in Obsidian, so an agent never cites them. Failures needed the same care: network errors, rate limits and AI errors are retried, while deleted, geo-blocked or login-only media are archived instead of retried forever.',
-        id: 'Memberi agen AI sebuah ingatan juga memberinya sesuatu untuk salah. Bookmark yang terbukti hoaks dikarantina: dikeluarkan dari setiap hasil MCP dan disimpan di folder terpisah di Obsidian, sehingga agen tidak pernah mengutipnya. Kegagalan juga perlu ditangani hati-hati: error jaringan, rate limit, dan error AI dicoba ulang, sedangkan media yang dihapus, diblokir wilayah, atau butuh login diarsipkan, bukan dicoba ulang terus-menerus.',
-      },
-      results: {
-        en: 'Released as v0.4.0 for Windows x64, open source under MIT. API keys and X tokens stay in Windows Credential Manager, never in the database; the interface switches between English and Bahasa Indonesia.',
-        id: 'Dirilis sebagai v0.4.0 untuk Windows x64, open source dengan lisensi MIT. API key dan token X disimpan di Windows Credential Manager, tidak pernah di database; antarmukanya bisa berganti antara bahasa Inggris dan Indonesia.',
-      },
-    },
-  },
-  {
-    slug: 'mediavault',
-    repo: 'MediaVault',
-    title: 'MediaVault',
-    categories: ['desktop', 'tools'],
-    journeys: ['dev'],
-    summary: {
-      en: 'A single-binary Windows downloader and media player in 100% Rust for public videos, audio and photos from seven platforms, with no yt-dlp, FFmpeg or WebView.',
-      id: 'Downloader dan pemutar media Windows satu file dalam 100% Rust untuk video, audio, dan foto publik dari tujuh platform, tanpa yt-dlp, FFmpeg, atau WebView.',
-    },
-    stats: [
-      { value: '7', label: { en: 'platforms', id: 'platform' } },
-      { value: '0', label: { en: 'external tools', id: 'tool eksternal' } },
-      { value: '6.3 MiB', label: { en: 'installer', id: 'installer' } },
-      { value: 'v0.7.0', label: { en: 'Windows release', id: 'rilis Windows' } },
-    ],
-    stack: ['Rust', 'egui / eframe', 'Tokio', 'SQLite', 'Media Foundation', 'NSIS'],
-    caseStudy: {
-      overview: {
-        en: 'Paste a public link from YouTube, TikTok, Instagram, X, Facebook, Threads or Pinterest, pick MP4, M4A, WAV or a photo album, and play it inside the app. Everything, from extraction to muxing to playback, is compiled Rust in one program.',
-        id: 'Tempel link publik dari YouTube, TikTok, Instagram, X, Facebook, Threads, atau Pinterest, pilih MP4, M4A, WAV, atau album foto, lalu putar langsung di aplikasinya. Semuanya, dari ekstraksi, muxing, sampai pemutaran, adalah Rust yang dikompilasi dalam satu program.',
-      },
-      problem: {
-        en: 'Desktop downloaders are usually a browser shell around yt-dlp, FFmpeg and a Python or Node runtime: 100 to 250 MB to install, several processes to keep updated, and hundreds of megabytes of RAM for a window that mostly waits.',
-        id: 'Downloader desktop biasanya berupa shell browser yang membungkus yt-dlp, FFmpeg, dan runtime Python atau Node: 100 sampai 250 MB untuk diinstal, beberapa proses yang harus terus diperbarui, dan ratusan megabyte RAM untuk jendela yang sebagian besar hanya menunggu.',
-      },
-      approach: {
-        en: 'A native GPU interface (egui) with no idle repaint, extractors written per platform, and an ISO-BMFF muxer of its own that joins H.264 video and AAC audio into fast-start MP4 and probes a file in under a millisecond. YouTube is streamed in 4 MiB ranged chunks to avoid throttled downloads. Preview plays video on Windows Media Foundation with audio on its own thread, so playback does not stutter.',
-        id: 'Antarmuka GPU native (egui) tanpa repaint saat diam, extractor yang ditulis per platform, dan muxer ISO-BMFF buatan sendiri yang menggabungkan video H.264 dan audio AAC menjadi MP4 fast-start serta memeriksa file dalam kurang dari satu milidetik. YouTube di-stream dalam potongan 4 MiB agar unduhan tidak diperlambat. Preview memutar video lewat Windows Media Foundation dengan audio di thread tersendiri, sehingga pemutaran tidak tersendat.',
-      },
-      broke: {
-        en: 'A downloader that fetches any pasted URL is an easy way to make a computer talk to its own network. Every request goes through allowlists per platform and a resolver that refuses private, loopback and non-global addresses at connect time, which also stops DNS rebinding. Save paths are checked the same way: no network shares, traversal, symlinks or system folders.',
-        id: 'Downloader yang mengambil URL apa pun yang ditempel bisa dengan mudah dipakai untuk membuat komputer mengakses jaringan internalnya sendiri. Setiap request melewati allowlist per platform dan resolver yang menolak alamat privat, loopback, dan non-global saat koneksi dibuat, yang juga mencegah DNS rebinding. Folder tujuan diperiksa dengan cara yang sama: tanpa network share, traversal, symlink, atau folder sistem.',
-      },
-      results: {
-        en: 'Releases through v0.7.0: a 6.3 MiB installer and a portable exe, built in public GitHub Actions and published with SHA-256 checksums. No accounts and no telemetry. Its media engine now also runs inside BookmarkMaster.',
-        id: 'Rilis hingga v0.7.0: installer 6,3 MiB dan exe portable, di-build di GitHub Actions publik dan diterbitkan dengan checksum SHA-256. Tanpa akun dan tanpa telemetri. Engine medianya kini juga dipakai di BookmarkMaster.',
       },
     },
   },

@@ -15,7 +15,7 @@ function counterpart(pathname: string, lang: Lang) {
   return `/id${pathname === '/' ? '/' : pathname}`
 }
 
-export function Header({ lang, hidden = false }: { lang: Lang; hidden?: boolean }) {
+export function Header({ lang, hidden = false, notes = false }: { lang: Lang; hidden?: boolean; notes?: boolean }) {
   const pathname = usePathname() || '/'
   const nav = UI.nav
   const [open, setOpen] = useState(false)
@@ -37,6 +37,7 @@ export function Header({ lang, hidden = false }: { lang: Lang; hidden?: boolean 
 
   const links = [
     { key: 'work', label: t(nav.work, lang), path: '/work/' },
+    ...(notes ? [{ key: 'notes', label: t(nav.notes, lang), path: '/notes/' }] : []),
     { key: 'journey', label: t(nav.journey, lang), path: '/journey/' },
     { key: 'about', label: t(nav.about, lang), path: '/about/' },
   ]

@@ -13,22 +13,33 @@ import { ChainStill } from './ChainStill'
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const CAT_COLOR: Record<string, string> = { web3: 'var(--crypto)', ml: 'var(--ai)', ai: 'var(--ai)', desktop: 'var(--dev)', tools: 'var(--dev)', research: 'var(--ai)', fullstack: 'var(--dev)', other: 'var(--mut)' }
-const TX = ['0x3fa1…9c2', '0x40d8…a07', '0x428f…b5c', '0x4446…c11']
+/** A short, stable tx-style id per project (FNV-1a of the slug); a label, not an on-chain transaction. */
+const txId = (slug: string) => {
+  let h = 0x811c9dc5
+  for (const ch of slug) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0
+  const x = h.toString(16).padStart(8, '0')
+  return `0x${x.slice(0, 4)}…${x.slice(5)}`
+}
 
 /** Pinned scroll narrative: the camera flies along the chain and each block opens into a project. */
 export function ChainSection({ lang, projects }: { lang: Lang; projects: ProjectCard[] }) {
   const root = useRef<HTMLElement>(null)
-  const featured = projects.slice(0, 4)
+  // every curated case study, in the order of CURATED; the 3D chain has room for nine
+  const featured = projects.filter((p) => p.hasCase).slice(0, 9)
 
   useGSAP(
     () => {
       const q = gsap.utils.selector(root)
       const panels = q('.chain-panel')
       const bars = q('.rail i b')
+      const stillBlocks = q('.cs-p')
+      const stillLinks = q('.cs-ln')
       const mm = gsap.matchMedia()
       // only the panel on screen takes clicks; the others sit transparent on top of it
       const setOn = (i: number) => {
         panels.forEach((p, k) => p.classList.toggle('on', k === i))
+        stillBlocks.forEach((b, k) => b.classList.toggle('on', k === i))
+        stillLinks.forEach((l, k) => l.classList.toggle('on', k === i))
         if (root.current) root.current.dataset.active = String(i + 1)
       }
 
@@ -101,7 +112,7 @@ export function ChainSection({ lang, projects }: { lang: Lang; projects: Project
         </div>
         {featured.map((p, i) => (
           <article key={p.slug} className="chain-panel" aria-labelledby={`cp-${p.slug}`}>
-            <div className="cp-item cp-tx"><span>block #{i + 1} · tx {TX[i]}</span><b>● {t(UI.confirmed, lang)}</b></div>
+            <div className="cp-item cp-tx"><span>block #{i + 1} · tx {txId(p.slug)}</span><b>● {t(UI.confirmed, lang)}</b></div>
             <div className="cp-item cp-cat" style={{ color: CAT_COLOR[p.categories[0]] ?? 'var(--mut)' }}>
               {p.categories.map((c) => t(UI.categories[c], lang)).join(' · ')}
             </div>

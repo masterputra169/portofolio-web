@@ -87,7 +87,9 @@ Hanya gelap, tanpa toggle. Alasannya: scene 3D memakai glow dan partikel aditif 
 ## Komposisi
 
 - Beranda mengikuti cerita, bukan template: genesis (hero dengan blok yang sedang ditambang), chain (studi kasus utama, di-pin), journey (tiga lajur), keahlian (marquee + dua kolom), pengalaman (daftar), sertifikat (grid), outro.
-- Work seperti block explorer: studi kasus mendapat kartu setengah baris dengan judul lebih besar dan angka hasilnya; enam studi kasus (Polymarket, dollarkilat, SapuX, thesis, BookmarkMaster, MediaVault) dua per baris; proyek unggulan tanpa studi kasus menyusul; repo lain sepertiga baris; repo tanpa README masuk Arsip. Setiap kartu menampilkan nomor blok, kategori, bintang, dan tanggal push terakhir. Filter mengikuti bidang kerja: Web3, ML & Quant, AI & agents, Rust desktop, Web apps, Tools.
+- Work seperti block explorer: studi kasus mendapat kartu setengah baris dengan judul lebih besar dan angka hasilnya; sembilan studi kasus (Polymarket, dollarkilat, BookmarkMaster, MediaVault, Alphabot Auto Entry, RobinHood Arbitrage Bot, Anyaman, SapuX, thesis) dua per baris; proyek unggulan tanpa studi kasus menyusul; repo lain sepertiga baris; repo tanpa README masuk Arsip. Setiap kartu menampilkan nomor blok, kategori, bintang, dan tanggal push terakhir. Filter mengikuti bidang kerja: Web3, ML & Quant, AI & agents, Rust desktop, Web apps, Tools.
+- Rantai beranda memuat semua studi kasus (maksimal sembilan; scene 3D punya sepuluh blok), urut dari yang paling matang. Hanya repo dengan README sungguhan, test atau rilis, dan kode milik sendiri yang dijadikan studi kasus; repo template tetap di `/work/`.
+- Notes: tulisan pendek dengan fakta dari repo sendiri, EN dan ID. Draf bisa dibuka lewat URL untuk ditinjau, tapi `noindex`, tidak di sitemap, `llms.txt`, daftar, maupun header sampai pemilik menyetujuinya.
 - About: dua kolom (teks kiri, foto sticky kanan) di desktop; satu kolom di HP dengan urutan intro, foto, sisanya.
 
 ## Gerak (R-19, R-39)
@@ -141,3 +143,5 @@ Pemilik menilai beberapa bagian "hitam kosong". Penyebab terbesarnya: di perangk
 | Rantai diam (SVG) saat 3D tidak berjalan | Tidak ada lagi separuh layar yang hitam kosong di HP dan perangkat tanpa GPU (v2.1) |
 | Latar dari ledger, rantai, dan warna jalur | Latar ikut bercerita, bukan pola generik; maksimal dua per halaman (v2.1) |
 | BookmarkMaster dan MediaVault jadi studi kasus | Dua proyek Rust paling matang; fakta hanya dari README publiknya (v2.1) |
+| Notes sebagai draf sampai disetujui | Tulisan atas nama pemilik tidak diterbitkan tanpa ia membacanya (v2.1) |
+| Uji Playwright di setiap push | 91 cek pada build yang sama dengan produksi; dua masalah nyata (h1 ganda, preload) ditemukan dengan cara ini (v2.1) |

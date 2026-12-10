@@ -88,7 +88,7 @@ export function Terminal({ startOpen = false }: { startOpen?: boolean }) {
     if (!c) return
     switch (c) {
       case 'help': return print(HELP)
-      case 'whoami': return print(`${SITE.name} <span class="m">(${SITE.alias})</span>\nWeb3 developer · Informatics @ UDINUS Kediri · ~4 years in crypto\ntrader → airdrop hunter → alpha hunter → <span class="c">builder</span>\n<span class="m">now:</span> ${esc(SITE.status.en)}`)
+      case 'whoami': return print(`${SITE.name} <span class="m">(${SITE.alias})</span>\n${esc(SITE.role.en)} · Informatics @ UDINUS Kediri · ~4 years in crypto\ntrader → airdrop hunter → alpha hunter → <span class="c">builder</span>\n<span class="m">now:</span> ${esc(SITE.status.en)}`)
       case 'ls': return print(CURATED.map((p) => `<span class="c">${p.slug}</span>`).join('   ') + `\n<span class="m">…plus every public repo on github.com/${SITE.githubUser}</span>`)
       case 'cat': {
         const q = (args[0] ?? '').toLowerCase()
@@ -110,7 +110,7 @@ export function Terminal({ startOpen = false }: { startOpen?: boolean }) {
         const z = r.hash.match(/^0*/)?.[0].length ?? 0
         return print(`block found · nonce ${r.nonce.toLocaleString('en-US')} · ${(r.ms / 1000).toFixed(2)}s\nprev  ${shortHash(prev)}\nhash  <span class="c">${r.hash.slice(0, z)}</span>${r.hash.slice(z)}\n<span class="m">real SHA-256 work, done by your machine.</span>`)
       }
-      case 'gpu': return print(`3d scene  ${esc(bus.gl)}\n<span class="m">full = GPU · lite = no hardware acceleration (fewer particles, no glow) · off = static background</span>`)
+      case 'gpu': return print(`3d scene  ${esc(bus.gl)}\n<span class="m">full = drawn in 3D on your GPU · off = drawn as a still SVG chain instead (no hardware GPU, Save-Data, low memory or reduced motion)</span>`)
       case 'intro': {
         const fallback = document.documentElement.hasAttribute('data-js-fallback')
         return print([

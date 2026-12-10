@@ -13,12 +13,9 @@ export const REPO_NOTES: Record<string, RepoNote> = {
   // the GitHub profile README, not a project
   masterputra169: { categories: ['other'], hide: true },
 
-  'alphabot-auto-entry': { categories: ['web3', 'ai', 'tools'], featured: true },
   'polymarket-hybrid-bot': { categories: ['ml', 'web3'] },
-  'robinhood-arbitrage-bot': { categories: ['web3', 'ml'] },
   'simple-web3-web': { categories: ['web3', 'fullstack'] },
   'portofolio-web': { categories: ['fullstack'] },
-  'jurnalisme-damai': { categories: ['fullstack'] },
   'crypto-suite': { categories: ['fullstack', 'tools'] },
   'cryptography-website': { categories: ['fullstack', 'tools'] },
   'financial-management': { categories: ['fullstack'] },
