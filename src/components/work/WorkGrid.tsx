@@ -1,7 +1,6 @@
 'use client'
 
 import { useMemo, useRef, useState } from 'react'
-import Link from 'next/link'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { Flip } from 'gsap/Flip'
@@ -80,10 +79,11 @@ export function WorkGrid({ lang, projects }: { lang: Lang; projects: ProjectCard
       </div>
       <div className="wgrid">
         {withCase.map((p, i) => (
-          <Link prefetch={false} key={p.slug} href={href(lang, `/work/${p.slug}/`)} className={`wcard${p.hasCase ? ' case' : ''}`} data-flip-id={p.slug} hidden={!shown(p)}>
+          // plain <a>: a full navigation lets the browser morph the card title into the page title (view transition)
+          <a key={p.slug} href={href(lang, `/work/${p.slug}/`)} className={`wcard${p.hasCase ? ' case' : ''}`} data-flip-id={p.slug} hidden={!shown(p)}>
             <span className="w-tx">block #{i + 1}{p.hasCase ? ` · ${t(UI.caseLabel, lang)}` : ''}{p.stars ? ` · ★ ${p.stars}` : ''}{pushed(p.pushedAt, lang)}</span>
             <span className="w-cat">{p.categories.map((c) => t(UI.categories[c], lang)).join(' · ')}</span>
-            <h2>{p.title}</h2>
+            <h2 style={{ viewTransitionName: `t-${p.slug}` }}>{p.title}</h2>
             {t(p.summary, lang) ? <p>{t(p.summary, lang)}</p> : null}
             {p.hasCase && p.stats.length ? (
               <span className="w-stats">
@@ -93,7 +93,7 @@ export function WorkGrid({ lang, projects }: { lang: Lang; projects: ProjectCard
               </span>
             ) : null}
             <span className="w-stack">{p.stack.slice(0, 4).join(' · ')}</span>
-          </Link>
+          </a>
         ))}
       </div>
       {archive.length ? (

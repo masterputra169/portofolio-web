@@ -17,6 +17,7 @@ import { Certificates, Experience, Expertise } from '@/components/home/Sections'
 import { Outro } from '@/components/home/Outro'
 import { RevealGroup, RevealText } from '@/components/motion/Reveal'
 import { WorkGrid } from '@/components/work/WorkGrid'
+import { Ambient } from '@/components/motion/Ambient'
 
 function Page({ lang, children, home = false }: { lang: Lang; children: ReactNode; home?: boolean }) {
   return (
@@ -26,6 +27,7 @@ function Page({ lang, children, home = false }: { lang: Lang; children: ReactNod
       <main id="main">{children}</main>
       <Footer lang={lang} />
       <XProfileDialog lang={lang} />
+      <Ambient />
     </div>
   )
 }
@@ -76,7 +78,7 @@ export async function CaseStudyView({ lang, slug }: { lang: Lang; slug: string }
       <article className="case">
         <header className="section case-head">
           <span className="eyebrow">block #{idx + 1} · {p.categories.map((c) => t(UI.categories[c], lang)).join(' · ')}{p.fork ? ` · ${t(UI.fork, lang)}` : ''}</span>
-          <RevealText as="h1" className="page-title">{p.title}</RevealText>
+          <RevealText as="h1" className="page-title" style={{ viewTransitionName: `t-${p.slug}` }}>{p.title}</RevealText>
           {t(p.summary, lang) ? <p className="sec-lead">{t(p.summary, lang)}</p> : null}
           {p.team ? <p className="case-team">{t(p.team, lang)}</p> : null}
           <div className="case-links">
@@ -126,10 +128,11 @@ export async function CaseStudyView({ lang, slug }: { lang: Lang; slug: string }
           </section>
         ) : null}
         {next && next.slug !== p.slug ? (
-          <Link prefetch={false} className="next-block" href={href(lang, `/work/${next.slug}/`)}>
+          // a plain link: a full navigation, so the browser can morph this title into the next page's (view transition)
+          <a className="next-block" href={href(lang, `/work/${next.slug}/`)}>
             <span>{t(UI.next, lang)}</span>
-            <b>{next.title}</b>
-          </Link>
+            <b style={{ viewTransitionName: `t-${next.slug}` }}>{next.title}</b>
+          </a>
         ) : null}
       </article>
     </Page>

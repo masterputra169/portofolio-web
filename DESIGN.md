@@ -96,6 +96,10 @@ Hanya gelap, tanpa toggle. Alasannya: scene 3D memakai glow dan partikel aditif 
 
 - Koreografi yang punya tujuan: scene genesis (blok menyala, rantai memanjang), chain yang di-pin, lajur Journey, filter Work. Di beranda, kartu di bawah lipatan naik saat discroll; yang sudah terlihat saat halaman dibuka tidak dianimasikan.
 - Gerak otomatis lebih dari 5 detik selalu bisa dihentikan (WCAG 2.2.2): siklus "current arc" berjalan satu putaran (3 × 3 detik) lalu berhenti, berhenti sementara saat disorot atau difokus, dan berhenti saat diklik. Marquee BLOCK #4 berjalan sendiri atas pilihan pemilik (2026-11-09): pelan (satu putaran 60 detik), sedikit lebih cepat saat di-scroll (maksimal 3×), berhenti saat disorot mouse, saat di luar layar, atau lewat tombol Jeda. Nonce di baris penambangan berhenti dengan sendirinya saat hash ditemukan (sekitar 1–3 detik).
+- **Tiga efek baru (v2.1), dipilih karena cocok dengan identitas, bukan karena sedang tren:**
+  - *Dekode hash:* label bagian (`.eyebrow`) dan ID transaksi di panel rantai berubah dari karakter heksadesimal menjadi teks, sekali saat terlihat (GSAP ScrambleText, dimuat setelah halaman siap). Teks aslinya ada di `aria-label` selama animasi.
+  - *View transition:* navigasi penuh memudar silang, dan judul proyek terbang dari kartu `/work/` atau panel rantai menjadi judul halaman studi kasus (nama transisi yang sama di kedua halaman). Chrome/Edge 126+ dan Safari 18.2+; peramban lain berpindah biasa. Link ke studi kasus sengaja `<a>` biasa supaya ini terjadi.
+  - *Cahaya kursor:* kartu `/work/` punya cahaya oranye yang mengikuti pointer, di dalam kartu dan di tepinya. Hanya di perangkat dengan hover; satu listener untuk semua kartu.
 - `prefers-reduced-motion: reduce` mematikan semua animasi CSS dan GSAP dan tidak memuat scene 3D; penambangan tetap berjalan (itu data, bukan animasi).
 
 ## Latar (versi 2.1)
@@ -145,3 +149,4 @@ Pemilik menilai beberapa bagian "hitam kosong". Penyebab terbesarnya: di perangk
 | BookmarkMaster dan MediaVault jadi studi kasus | Dua proyek Rust paling matang; fakta hanya dari README publiknya (v2.1) |
 | Notes sebagai draf sampai disetujui | Tulisan atas nama pemilik tidak diterbitkan tanpa ia membacanya (v2.1) |
 | Uji Playwright di setiap push | 91 cek pada build yang sama dengan produksi; dua masalah nyata (h1 ganda, preload) ditemukan dengan cara ini (v2.1) |
+| Dekode hash, view transition, cahaya kursor | Gerak yang menceritakan blok dan rantai; murah (tanpa library baru, ScrambleText dimuat terlambat) dan mati total dengan "kurangi animasi" (v2.1) |

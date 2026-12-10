@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, type ElementType, type ReactNode } from 'react'
+import { useRef, type CSSProperties, type ElementType, type ReactNode } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -18,7 +18,7 @@ const EASE = 'expo.out'
 const onHome = (el: Element | null) => !!el?.closest('.page-home')
 
 /** Masked word-by-word headline reveal on scroll (home only). Text stays visible without JS or with reduced motion. */
-export function RevealText({ as: Tag = 'h2', className, children }: { as?: ElementType; className?: string; children: ReactNode }) {
+export function RevealText({ as: Tag = 'h2', className, style, children }: { as?: ElementType; className?: string; style?: CSSProperties; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null)
   useGSAP(
     () => {
@@ -42,7 +42,7 @@ export function RevealText({ as: Tag = 'h2', className, children }: { as?: Eleme
     { scope: ref },
   )
   return (
-    <Tag ref={ref} className={className}>
+    <Tag ref={ref} className={className} style={style}>
       {children}
     </Tag>
   )

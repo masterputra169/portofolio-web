@@ -1,16 +1,16 @@
 'use client'
 
 import { useRef } from 'react'
-import Link from 'next/link'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin'
 import type { Lang, ProjectCard } from '@/content/types'
 import { UI, href, t } from '@/content/i18n'
 import { bus } from '@/scene/bus'
 import { ChainStill } from './ChainStill'
 
-gsap.registerPlugin(useGSAP, ScrollTrigger)
+gsap.registerPlugin(useGSAP, ScrollTrigger, ScrambleTextPlugin)
 
 const CAT_COLOR: Record<string, string> = { web3: 'var(--crypto)', ml: 'var(--ai)', ai: 'var(--ai)', desktop: 'var(--dev)', tools: 'var(--dev)', research: 'var(--ai)', fullstack: 'var(--dev)', other: 'var(--mut)' }
 /** A short, stable tx-style id per project (FNV-1a of the slug); a label, not an on-chain transaction. */
@@ -36,7 +36,16 @@ export function ChainSection({ lang, projects }: { lang: Lang; projects: Project
       const stillLinks = q('.cs-ln')
       const mm = gsap.matchMedia()
       // only the panel on screen takes clicks; the others sit transparent on top of it
+      let last = -1
+      const decodeTx = (i: number) => {
+        const el = panels[i]?.querySelector<HTMLElement>('.cp-tx span')
+        if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        const text = el.dataset.text ?? (el.dataset.text = el.textContent ?? '')
+        gsap.to(el, { duration: 0.7, ease: 'none', overwrite: true, scrambleText: { text, chars: '0123456789abcdef', speed: 0.7, revealDelay: 0.15 } })
+      }
       const setOn = (i: number) => {
+        if (i !== last && i >= 0) decodeTx(i)
+        last = i
         panels.forEach((p, k) => p.classList.toggle('on', k === i))
         stillBlocks.forEach((b, k) => b.classList.toggle('on', k === i))
         stillLinks.forEach((l, k) => l.classList.toggle('on', k === i))
@@ -116,7 +125,7 @@ export function ChainSection({ lang, projects }: { lang: Lang; projects: Project
             <div className="cp-item cp-cat" style={{ color: CAT_COLOR[p.categories[0]] ?? 'var(--mut)' }}>
               {p.categories.map((c) => t(UI.categories[c], lang)).join(' · ')}
             </div>
-            <h2 className="cp-item" id={`cp-${p.slug}`}>{p.title}</h2>
+            <h2 className="cp-item" id={`cp-${p.slug}`} style={{ viewTransitionName: `t-${p.slug}` }}>{p.title}</h2>
             <p className="cp-item">{t(p.summary, lang)}</p>
             {p.stats.length ? (
               <div className="cp-item stats">
@@ -126,7 +135,7 @@ export function ChainSection({ lang, projects }: { lang: Lang; projects: Project
               </div>
             ) : null}
             <div className="cp-item cp-links">
-              <Link prefetch={false} href={href(lang, `/work/${p.slug}/`)}>{t(UI.readCase, lang)}</Link>
+              <a href={href(lang, `/work/${p.slug}/`)}>{t(UI.readCase, lang)}</a>
               {p.repoUrl ? <a href={p.repoUrl} target="_blank" rel="noopener">{t(UI.onGithub, lang)} ↗</a> : null}
             </div>
           </article>

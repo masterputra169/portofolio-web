@@ -195,6 +195,28 @@ const ok = (name, pass, info = '') => { results.push({ name, pass, info }); cons
     await p.close()
   }
 
+  // ---------- 8b. motion: pointer light on cards, view transition from card to case study ----------
+  {
+    const c = await b.newContext({ viewport: { width: 1366, height: 800 } })
+    await c.addInitScript(() => addEventListener('pagereveal', (e) => sessionStorage.setItem('vt', String(!!e.viewTransition))))
+    const p = await c.newPage()
+    await p.goto(BASE + '/work/', { waitUntil: 'networkidle' })
+    const card = p.locator('a.wcard.case').first()
+    const box = await card.boundingBox()
+    await p.mouse.move(box.x + 50, box.y + 30)
+    await p.waitForTimeout(400)
+    ok('card light follows the pointer', await card.evaluate((el) => getComputedStyle(el).getPropertyValue('--mx').trim() === '50px' && getComputedStyle(el, '::after').opacity === '1'))
+    const slug = (await card.getAttribute('href')).split('/').filter(Boolean).pop()
+    // the new page reports on its first frame (pagereveal), a moment after the URL changes: clear the old value and wait for it
+    await p.evaluate(() => sessionStorage.removeItem('vt'))
+    await card.click()
+    await p.waitForURL(`**/work/${slug}/`)
+    await p.waitForFunction(() => sessionStorage.getItem('vt') !== null, null, { timeout: 5000 }).catch(() => {})
+    ok('card → case study runs a view transition', (await p.evaluate(() => sessionStorage.getItem('vt'))) === 'true')
+    ok('card title and page title share a transition name', (await p.evaluate(() => getComputedStyle(document.querySelector('h1')).viewTransitionName)) === `t-${slug}`)
+    await c.close()
+  }
+
   // ---------- 9. home: marquee, chain panels, drawing where 3D does not run ----------
   {
     const p = await ctx.newPage()
