@@ -81,7 +81,7 @@ export function Journeys({ lang, showTitle = true }: { lang: Lang; showTitle?: b
                     {s.when ? <span className="step-when">{t(s.when, lang)}</span> : null}
                     <StepH>{t(s.title, lang)}</StepH>
                     <p>{t(s.body, lang)}</p>
-                    {s.project ? <Link className="step-link" href={href(lang, `/work/${s.project}/`)}>{t(UI.readCase, lang)}</Link> : null}
+                    {s.project ? <Link prefetch={false} className="step-link" href={href(lang, `/work/${s.project}/`)}>{t(UI.readCase, lang)}</Link> : null}
                   </li>
                 ))}
               </ol>

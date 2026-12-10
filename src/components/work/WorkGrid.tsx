@@ -80,7 +80,7 @@ export function WorkGrid({ lang, projects }: { lang: Lang; projects: ProjectCard
       </div>
       <div className="wgrid">
         {withCase.map((p, i) => (
-          <Link key={p.slug} href={href(lang, `/work/${p.slug}/`)} className={`wcard${p.hasCase ? ' case' : ''}`} data-flip-id={p.slug} hidden={!shown(p)}>
+          <Link prefetch={false} key={p.slug} href={href(lang, `/work/${p.slug}/`)} className={`wcard${p.hasCase ? ' case' : ''}`} data-flip-id={p.slug} hidden={!shown(p)}>
             <span className="w-tx">block #{i + 1}{p.hasCase ? ` · ${t(UI.caseLabel, lang)}` : ''}{p.stars ? ` · ★ ${p.stars}` : ''}{pushed(p.pushedAt, lang)}</span>
             <span className="w-cat">{p.categories.map((c) => t(UI.categories[c], lang)).join(' · ')}</span>
             <h2>{p.title}</h2>

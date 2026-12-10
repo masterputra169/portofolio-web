@@ -81,7 +81,7 @@ export function Certificates({ lang, all = false }: { lang: Lang; all?: boolean 
           </TiltCard>
         ))}
       </RevealGroup>
-      {!all ? <Link className="more" href={href(lang, '/certificates/')}>{t(UI.allCerts, lang)}</Link> : null}
+      {!all ? <Link prefetch={false} className="more" href={href(lang, '/certificates/')}>{t(UI.allCerts, lang)}</Link> : null}
     </section>
   )
 }

@@ -124,7 +124,7 @@ export async function CaseStudyView({ lang, slug }: { lang: Lang; slug: string }
           </section>
         ) : null}
         {next && next.slug !== p.slug ? (
-          <Link className="next-block" href={href(lang, `/work/${next.slug}/`)}>
+          <Link prefetch={false} className="next-block" href={href(lang, `/work/${next.slug}/`)}>
             <span>{t(UI.next, lang)}</span>
             <b>{next.title}</b>
           </Link>
@@ -163,7 +163,7 @@ export async function AboutView({ lang }: { lang: Lang }) {
           <p>{t(ABOUT.story, lang)}</p>
           <div className="about-actions">
             {SITE.email ? <a className="cta p" href={`mailto:${SITE.email}`}>{t(UI.emailMe, lang)} ↗</a> : null}
-            {SITE.cv ? <Link className="cta" href={href(lang, '/cv/')}>{t(UI.cv, lang)}</Link> : null}
+            {SITE.cv ? <Link prefetch={false} className="cta" href={href(lang, '/cv/')}>{t(UI.cv, lang)}</Link> : null}
           </div>
           <dl className="glance" aria-label={t(UI.atAGlance, lang)}>
             {glance.map((g) => (
@@ -224,7 +224,7 @@ export function CvView({ lang }: { lang: Lang }) {
         <div className="case-links">
           <a className="cta p" href={mine.url} target="_blank" rel="noopener" type="application/pdf">{t(UI.openPdf, lang)} ↗</a>
           <a className="cta" href={mine.url} download={mine.file}>{t(UI.downloadPdf, lang)} ↓</a>
-          <Link className="cta" href={href(other, '/cv/')} hrefLang={other} lang={other}>{t(UI.cvOther, lang)}</Link>
+          <Link prefetch={false} className="cta" href={href(other, '/cv/')} hrefLang={other} lang={other}>{t(UI.cvOther, lang)}</Link>
         </div>
       </section>
       <section className="section cv-pages" aria-label={t(UI.cvTitle, lang)}>
