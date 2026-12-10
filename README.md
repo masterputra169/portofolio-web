@@ -6,7 +6,7 @@ Static Next.js site: every page is exported to plain HTML at build time.
 
 ## What's inside
 
-- **Genesis intro**: the visitor's browser mines a real SHA-256 block (target `0000…`) before the page opens. Every visitor gets a different genesis hash, which is then shown in the hero and footer.
+- **Genesis block**: the visitor's browser mines a real SHA-256 block (target `00000…`) in a Web Worker while the page is already readable; the hero shows the nonce counting up, then the hash. Every visitor gets a different genesis hash, also shown in the footer. The 3D scene loads after idle, only on devices with hardware WebGL (see `DESIGN.md`, performance budget).
 - **three.js scene** (`src/scene/genesis.ts`): three GPU particle streams (crypto / developer / AI) braid into a chain of blocks. Blocks carry their real chained hashes on their faces and open up to reveal a glowing core as you scroll past their project. Bloom, RGB shift and particle turbulence react to scroll velocity.
 - **GSAP**: a single intro timeline, a pinned ScrollTrigger narrative through the featured projects, SplitText headline reveals, DrawSVG journey lanes, a velocity-skewed stack marquee, and Flip-animated filters on `/work`. Smooth scrolling with Lenis.
 - **Terminal**: press `` ` `` (or the `>_ terminal` button). Try `help`, `whoami`, `ls`, `cat sapux`, `mine`.

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import type { Lang, Project } from '@/content/types'
 import { ABOUT, FAQ, SITE, SOCIALS } from '@/content/site'
 import { UI, href, t } from '@/content/i18n'
-import { getProjects } from '@/lib/github'
+import { getProjects, getPublicRepoCount, toCard } from '@/lib/github'
 import { JsonLd, faqJsonLd, profilePageJsonLd, projectJsonLd } from '@/lib/seo'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
@@ -33,7 +33,7 @@ export async function HomeView({ lang }: { lang: Lang }) {
   return (
     <Page lang={lang} home>
       <HeroGenesis lang={lang} />
-      <ChainSection lang={lang} projects={projects.filter((p) => p.caseStudy)} />
+      <ChainSection lang={lang} projects={projects.filter((p) => p.caseStudy).map(toCard)} />
       <div className="solid">
         <Journeys lang={lang} />
         <Expertise lang={lang} />
@@ -54,7 +54,7 @@ export async function WorkView({ lang }: { lang: Lang }) {
         <RevealText as="h1" className="page-title">{t(UI.workTitle, lang)}</RevealText>
         <p className="sec-lead">{t(UI.workLead, lang)}</p>
       </section>
-      <WorkGrid lang={lang} projects={projects} />
+      <WorkGrid lang={lang} projects={projects.map(toCard)} />
     </Page>
   )
 }
@@ -111,10 +111,16 @@ export async function CaseStudyView({ lang, slug }: { lang: Lang; slug: string }
             ))}
           </RevealGroup>
         ) : null}
-        {p.readme ? (
+        {/* a written case study replaces the README (which can be 100 KB of HTML): it stays one click away on GitHub */}
+        {p.readme && !cs ? (
           <section className="section readme">
             <h2 className="readme-title">{t(UI.fromReadme, lang)}</h2>
             <div className="prose" dangerouslySetInnerHTML={{ __html: t(p.readme, lang) }} />
+          </section>
+        ) : null}
+        {p.readme && cs && p.repoUrl ? (
+          <section className="section readme">
+            <p className="readme-title"><a href={`${p.repoUrl}#readme`} target="_blank" rel="noopener">{t(UI.fullReadme, lang)} ↗</a></p>
           </section>
         ) : null}
         {next && next.slug !== p.slug ? (
@@ -128,7 +134,10 @@ export async function CaseStudyView({ lang, slug }: { lang: Lang; slug: string }
   )
 }
 
-export function AboutView({ lang }: { lang: Lang }) {
+export async function AboutView({ lang }: { lang: Lang }) {
+  // 'repos' in ABOUT.glance is the live count of public, non-fork repos (dropped if GitHub was unreachable at build)
+  const repoCount = await getPublicRepoCount()
+  const glance = ABOUT.glance.filter((g) => g.value !== 'repos' || repoCount > 0)
   return (
     <Page lang={lang}>
       <JsonLd data={profilePageJsonLd(lang)} />
@@ -157,9 +166,9 @@ export function AboutView({ lang }: { lang: Lang }) {
             {SITE.cv ? <Link className="cta" href={href(lang, '/cv/')}>{t(UI.cv, lang)}</Link> : null}
           </div>
           <dl className="glance" aria-label={t(UI.atAGlance, lang)}>
-            {ABOUT.glance.map((g) => (
+            {glance.map((g) => (
               <div key={g.label.en}>
-                <dt>{typeof g.value === 'string' ? g.value : t(g.value, lang)}</dt>
+                <dt>{g.value === 'repos' ? repoCount : typeof g.value === 'string' ? g.value : t(g.value, lang)}</dt>
                 <dd>{t(g.label, lang)}</dd>
               </div>
             ))}

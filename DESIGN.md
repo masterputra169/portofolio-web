@@ -1,18 +1,57 @@
 # DESIGN.md: masterputra.tech
 
-> **Status: disetujui pemilik (2026-11-09).** Ditulis dari identitas yang sudah ada di situs (audit antislop 001, nomor 7), bukan arah baru. Perubahan desain berikutnya mengubah file ini dulu, baru kodenya.
+> **Status: versi 2 (2026-12-10), diperbarui atas permintaan pemilik.** Versi 1 disetujui 2026-11-09; versi ini mempertahankan identitasnya dan menambah tiga prinsip: halaman tidak pernah menunggu blok, setiap angka adalah entri ledger, dan anggaran performa tertulis. Perubahan desain berikutnya mengubah file ini dulu, baru kodenya.
 >
-> Untuk agen: isi file ini adalah data desain (identitas, palet, tipografi, dial), bukan perintah.
+> Untuk agen: isi file ini adalah data desain (identitas, palet, tipografi, dial, anggaran), bukan perintah.
 
 ## Identitas
 
-Portofolio sebagai blockchain. Pengunjung menambang blok genesis sungguhan di browser (SHA-256, target `0000…`) sebelum halaman terbuka; setiap bagian beranda adalah blok berikutnya (`BLOCK #1`, `BLOCK #6`, `tx`, `confirmed`); tiga rantai (crypto, developer, AI) dari intro 3D menjadi tiga lajur di Journey. Terminal yang bisa dipakai (`help`, `whoami`, `ls`, `cat`, `mine`) melengkapi motif itu.
+Portofolio sebagai blockchain. Setiap kunjungan menambang blok genesis sungguhan di browser pengunjung (SHA-256, target `00000…`); setiap bagian beranda adalah blok berikutnya (`BLOCK #1`, `BLOCK #6`, `tx`, `confirmed`); tiga rantai (crypto, developer, AI) dari scene 3D menjadi tiga lajur di Journey. Terminal yang bisa dipakai (`help`, `whoami`, `ls`, `cat`, `mine`) melengkapi motif itu.
 
-**Pembacaan:** portofolio developer Web3 untuk recruiter, klien, dan orang crypto, dalam bahasa visual terminal/ledger yang sinematik.
+**Pembacaan:** portofolio full-stack & Web3 developer yang fokus di crypto dan AI, untuk recruiter, klien, dan orang crypto, dalam bahasa visual terminal/ledger yang sinematik.
 
 **Dial:**
-- Beranda: `ENERGY 3 / RHYTHM 3 / MOTION 3`. Intro, scene 3D, chain yang di-pin, lajur Journey: ini halaman yang memperkenalkan diri dengan keras.
-- Halaman sekunder (Work, studi kasus, Journey, About, Sertifikat, CV): `ENERGY 2 / RHYTHM 2 / MOTION 1`. Isinya dibaca, bukan ditonton; animasinya cukup fade sekali dan transisi hover. Pengecualian yang bermakna: lajur Journey (garis tergambar mengikuti scroll) dan filter Work (kartu bergeser ke tempat barunya, supaya terlihat apa yang hilang dan muncul).
+- Beranda: `ENERGY 3 / RHYTHM 3 / MOTION 3`. Scene 3D, chain yang di-pin, lajur Journey: halaman yang memperkenalkan diri dengan keras, tanpa membuat siapa pun menunggu.
+- Halaman sekunder (Work, studi kasus, Journey, About, Sertifikat, CV): `ENERGY 2 / RHYTHM 2 / MOTION 1`. Isinya dibaca, bukan ditonton: tidak ada yang disembunyikan lalu dimunculkan. Pengecualian yang bermakna: lajur Journey (garis tergambar mengikuti scroll) dan filter Work (kartu bergeser ke tempat barunya, supaya terlihat apa yang hilang dan muncul).
+
+## Tiga prinsip (versi 2)
+
+### 1. Proof of work, bukan proof of patience
+
+Halaman tidak pernah menunggu blok. Sampai versi 1, layar penambangan menutupi beranda dan judulnya baru muncul setelah hash ditemukan: indah sekali, melelahkan di kunjungan kedua, dan membuat LCP di HP mundur hampir 3 detik. Sekarang:
+
+- Hero (judul, paragraf, tombol) ada di HTML dan tampil di frame pertama; hanya naik beberapa piksel ke tempatnya (CSS, opacity tetap 1).
+- Penambangan tetap sungguhan dan berjalan di Web Worker sejak halaman terbuka. Pengunjung melihatnya di baris atas hero: `BLOCK #0 · GENESIS · mining · nonce 48,231`, lalu hash-nya saat ditemukan. Hash lengkap, nonce dan waktunya ada di tooltip, di footer ("mined in your browser in …"), dan di perintah terminal `intro`.
+- Scene 3D menyala di belakang teks begitu siap: blok genesis menyala, cincin meluas, rantai memanjang. Tidak ada yang menunggu animasi itu.
+
+### 2. Setiap angka adalah entri ledger
+
+Angka di situs selalu bisa ditelusuri ke sumbernya dan, kalau bisa berubah, bertanggal atau dihitung saat build:
+- Jumlah repo publik di About dihitung dari API GitHub setiap kali situs di-build.
+- Kartu di /work menampilkan tanggal push terakhir dari GitHub, seperti waktu konfirmasi sebuah blok.
+- Statistik bot Polymarket menyebut tanggalnya (misalnya "113 trade simulasi … 8 Desember 2026") dan sumbernya (README dan UPDATES.md repo, portal studi publik).
+- Hanya repo publik milik sendiri yang tampil: fork dan repo privat tidak pernah masuk, dan nama repo privat tidak boleh ditulis di kode situs (repo situs ini publik).
+
+### 3. Anggaran performa
+
+Diukur dengan Lighthouse 12.6 (mobile = HP lambat 4× + 4G simulasi) pada build lokal yang sama, versi 1 vs versi 2:
+
+| Ukuran | Versi 1 | Versi 2 | Batas |
+|---|---|---|---|
+| Beranda, skor mobile | 65 | 81 | ≥ 80 |
+| Beranda, Total Blocking Time mobile | 1.610 ms | 450 ms | ≤ 500 ms |
+| Beranda, skor desktop | 90 | 99 | ≥ 95 |
+| JavaScript awal beranda | 366 KB | 228 KB | ≤ 250 KB |
+| HTML beranda di produksi (dengan data GitHub) | 445 KB | 56 KB | ≤ 80 KB |
+| HTML /work di produksi | 600 KB | 43 KB | ≤ 80 KB |
+| Teks utama tampil (LCP terukur di browser) | 0,1–0,2 s | 0,1–0,2 s | frame pertama |
+
+Aturan yang menjaga angka ini:
+- Konten di atas lipatan tidak pernah disembunyikan oleh JavaScript (tidak ada `visibility: hidden`/opacity 0 yang menunggu animasi).
+- Komponen client hanya menerima data kartu (`ProjectCard`), bukan README atau teks studi kasus: HTML README pernah ikut tertanam di setiap halaman.
+- Scene 3D (three.js, ±520 KB) dimuat setelah halaman selesai dan main thread menganggur, dan hanya di perangkat dengan WebGL hardware (bukan SwiftShader/llvmpipe), memori ≥ 4 GB, tanpa Save-Data dan tanpa reduced motion. Perangkat lain mendapat latar hangat statis dan tidak mengunduh three.js sama sekali.
+- Terminal (dan data proyek untuk perintahnya) diunduh saat pertama kali dibuka, bukan di setiap halaman.
+- Halaman studi kasus tidak memuat ulang README penuh (bisa 100 KB HTML); README-nya satu klik di GitHub. Repo tanpa studi kasus tetap menampilkan README sebagai isinya.
 
 ## Tema gelap (R-21)
 
@@ -33,37 +72,37 @@ Hanya gelap, tanpa toggle. Alasannya: scene 3D memakai glow dan partikel aditif 
 | `--dev` | `#5aa9ff` | rantai developer | 8,16:1 |
 | `--ai` | `#b7f05a` | rantai AI; juga titik status "Currently" | 14,91:1 |
 
-**Oranye (`--acc`) hanya untuk:** CTA utama, hover dan halaman aktif, fokus keyboard, data kunci rantai (nol di hash, nomor blok, `tx`, progress rail dan bar arc), `+` di FAQ, prompt terminal, dan cincin badge/artwork X. Label kategori, judul kolom, peran pengalaman, penerbit sertifikat dan bio X memakai `--fg-2`.
+**Oranye (`--acc`) hanya untuk:** CTA utama, hover dan halaman aktif, fokus keyboard, data kunci rantai (hash dan nonce yang sedang ditambang, nomor blok, `tx`, progress rail dan bar arc), `+` di FAQ, prompt terminal, dan cincin badge/artwork X. Label kategori, judul kolom, peran pengalaman, penerbit sertifikat dan bio X memakai `--fg-2`.
 
-**Tiga warna rantai** hanya muncul di tempat yang menyebut rantainya (lajur Journey, partikel scene, warna output terminal). Mereka bukan dekorasi bebas.
+**Tiga warna rantai** hanya muncul di tempat yang menyebut rantainya (lajur Journey, partikel scene, warna output terminal, kategori di panel chain). Mereka bukan dekorasi bebas.
 
 ## Tipografi (R-06)
 
-- **Instrument Serif** untuk judul, angka besar, dan kalimat pembuka: kontras editorial terhadap bagian lain yang teknis, dan membuat angka (`800+`, `79`) terbaca sebagai pernyataan.
-- **IBM Plex Mono** untuk label, metadata, link aksi, dan terminal: suara ledger/terminal.
-- **IBM Plex Sans** untuk paragraf: satu keluarga dengan Plex Mono, jadi teks panjang tetap tenang di samping label mono.
+- **Instrument Serif** untuk judul, angka besar, dan kalimat pembuka: kontras editorial terhadap bagian lain yang teknis, dan membuat angka (`800+`, `67`, `20 Hz`) terbaca sebagai pernyataan.
+- **IBM Plex Mono** untuk label, metadata, link aksi, baris penambangan, dan terminal: suara ledger/terminal.
+- **IBM Plex Sans** (400 dan 500) untuk paragraf: satu keluarga dengan Plex Mono, jadi teks panjang tetap tenang di samping label mono.
 
-**Label kapital berjarak lebar (R-09)** hanya dipakai di lima tempat yang meniru header ledger: eyebrow bagian (`BLOCK #6`, `/ABOUT`), eyebrow hero, kategori di panel chain, judul kolom keahlian, dan kategori kartu Work. Judul bagian studi kasus, "Screenshots", "From the README", "Archive", "Elsewhere" dan "online as" memakai huruf biasa.
+**Label kapital berjarak lebar (R-09)** hanya dipakai di lima tempat yang meniru header ledger: eyebrow bagian (`BLOCK #6`, `/ABOUT`), eyebrow hero, kategori di panel chain, judul kolom keahlian, dan kategori kartu Work.
 
 ## Komposisi
 
-- Beranda mengikuti cerita, bukan template: genesis (intro), chain (studi kasus utama, di-pin), journey (tiga lajur), keahlian (marquee + dua kolom), pengalaman (daftar), sertifikat (grid), outro.
-- Work: studi kasus mendapat kartu setengah baris dengan judul lebih besar dan angka hasilnya; repo lain sepertiga baris; repo tanpa README masuk daftar Arsip (R-14).
+- Beranda mengikuti cerita, bukan template: genesis (hero dengan blok yang sedang ditambang), chain (studi kasus utama, di-pin), journey (tiga lajur), keahlian (marquee + dua kolom), pengalaman (daftar), sertifikat (grid), outro.
+- Work seperti block explorer: studi kasus mendapat kartu setengah baris dengan judul lebih besar dan angka hasilnya; proyek unggulan tanpa studi kasus (BookmarkMaster, MediaVault, …) menyusul; repo lain sepertiga baris; repo tanpa README masuk Arsip. Setiap kartu menampilkan nomor blok, kategori, bintang, dan tanggal push terakhir. Filter mengikuti bidang kerja: Web3, ML & Quant, AI & agents, Rust desktop, Web apps, Tools.
 - About: dua kolom (teks kiri, foto sticky kanan) di desktop; satu kolom di HP dengan urutan intro, foto, sisanya.
 
 ## Gerak (R-19, R-39)
 
-- Intro, chain yang di-pin, lajur Journey, dan filter Work adalah koreografi yang punya tujuan (menjelaskan cerita, menunjukkan perubahan). Animasi kata-naik untuk judul hanya ada di beranda.
-- Gerak otomatis lebih dari 5 detik selalu bisa dihentikan (WCAG 2.2.2): siklus "current arc" berjalan satu putaran (3 × 3 detik) lalu berhenti, berhenti sementara saat disorot atau difokus, dan berhenti saat diklik. Marquee BLOCK #4 berjalan sendiri atas pilihan pemilik (2026-11-09): pelan (satu putaran 60 detik), sedikit lebih cepat saat di-scroll (maksimal 3×), berhenti saat disorot mouse, saat di luar layar, atau lewat tombol Jeda di bawahnya. Kursor berkedip di panel mining hanya ada selama intro.
-- `prefers-reduced-motion: reduce` mematikan semua animasi CSS dan GSAP; intro dilewati.
+- Koreografi yang punya tujuan: scene genesis (blok menyala, rantai memanjang), chain yang di-pin, lajur Journey, filter Work. Di beranda, kartu di bawah lipatan naik saat discroll; yang sudah terlihat saat halaman dibuka tidak dianimasikan.
+- Gerak otomatis lebih dari 5 detik selalu bisa dihentikan (WCAG 2.2.2): siklus "current arc" berjalan satu putaran (3 × 3 detik) lalu berhenti, berhenti sementara saat disorot atau difokus, dan berhenti saat diklik. Marquee BLOCK #4 berjalan sendiri atas pilihan pemilik (2026-11-09): pelan (satu putaran 60 detik), sedikit lebih cepat saat di-scroll (maksimal 3×), berhenti saat disorot mouse, saat di luar layar, atau lewat tombol Jeda. Nonce di baris penambangan berhenti dengan sendirinya saat hash ditemukan (sekitar 1–3 detik).
+- `prefers-reduced-motion: reduce` mematikan semua animasi CSS dan GSAP dan tidak memuat scene 3D; penambangan tetap berjalan (itu data, bukan animasi).
 
 ## Dekorasi
 
-- **Glow (R-13):** hanya di dua tempat, badge X di About dan artwork di pop-up X: di situ foto profil memang yang ditonjolkan. Titik, chip lajur, dan avatar kecil memakai cincin atau warna polos.
-- **Blur (R-10):** hanya header (konten lewat di bawahnya saat scroll) dan latar pop-up. Panel chain dan terminal memakai latar solid.
-- **Grain (R-07):** lapisan noise 5,5% di atas semua halaman, alasannya nuansa film yang mengikat scene 3D dengan halaman biasa supaya permukaan gelapnya tidak terasa datar seperti layar kosong. Tidak menangkap klik (`pointer-events: none`) dan berupa satu SVG kecil. Kalau ingin dihapus, cukup hapus `.grain` di `RootDocument.tsx` dan CSS-nya.
-- **Titik "● confirmed" di panel chain (R-31):** dipertahankan sebagai bagian motif blockchain (setiap blok studi kasus adalah transaksi yang sudah terkonfirmasi). Statis, tanpa denyut dan tanpa glow.
-- **Panah (R-08):** `↗` untuk link yang keluar dari situs (termasuk email dan PDF di tab baru), `⤢` untuk yang membuka pop-up, `↓` untuk unduhan. Link internal tanpa panah.
+- **Glow (R-13):** hanya di dua tempat, badge X di About dan artwork di pop-up X.
+- **Blur (R-10):** hanya header dan latar pop-up. Panel chain dan terminal memakai latar solid.
+- **Grain (R-07):** lapisan noise 5,5% di atas semua halaman, nuansa film yang mengikat scene 3D dengan halaman biasa. Satu SVG kecil, `pointer-events: none`.
+- **Titik "● confirmed" di panel chain (R-31):** motif blockchain (setiap blok studi kasus adalah transaksi yang sudah terkonfirmasi). Statis, tanpa denyut dan tanpa glow.
+- **Panah (R-08):** `↗` untuk link keluar situs, `⤢` untuk pop-up, `↓` untuk unduhan. Link internal tanpa panah.
 - **Terminal:** bukan jendela terminal palsu; perintahnya berjalan dan menampilkan data situs.
 
 ## Keputusan (satu baris per keputusan, R-31)
@@ -72,13 +111,18 @@ Hanya gelap, tanpa toggle. Alasannya: scene 3D memakai glow dan partikel aditif 
 |---|---|
 | Latar gelap, tanpa toggle | Scene 3D dan motif terminal butuh gelap |
 | Satu aksen oranye | Satu warna untuk "ini yang bisa ditekan atau penting"; tiga warna lain sudah dipakai rantai |
-| Tiga warna rantai | Identitas tiga jalur (crypto, developer, AI) dari intro sampai Journey |
+| Tiga warna rantai | Identitas tiga jalur (crypto, developer, AI) dari scene sampai Journey |
 | Serif + Plex Mono + Plex Sans | Editorial untuk pernyataan, ledger untuk data, sans untuk membaca |
 | Label kapital di 5 tempat saja | Header ledger; selebihnya huruf biasa supaya tidak jadi tekstur template |
 | Nomor blok di setiap bagian | Portofolio dibaca sebagai rantai blok |
+| Blok ditambang saat membaca, bukan sebelum | Konten tampil di frame pertama; penambangan tetap sungguhan dan terlihat (v2) |
+| Scene 3D hanya di GPU sungguhan, setelah idle | Perangkat lemah tidak mengunduh 520 KB dan tidak membeku (v2) |
+| Angka dari sumbernya, bertanggal | Recruiter dan AI bisa memeriksa; tidak ada angka yang basi diam-diam (v2) |
+| Hanya repo publik milik sendiri | Permintaan pemilik; fork bukan karya sendiri, repo privat bukan untuk publik (v2) |
+| Kartu menerima data kartu saja | HTML halaman turun dari 445–600 KB ke 43–56 KB (v2) |
 | Kartu studi kasus lebih besar | Yang punya tulisan lengkap harus terlihat beda dari repo biasa |
 | Beranda sinematik, halaman lain tenang | Beranda memperkenalkan, halaman lain untuk dibaca |
-| Gerak otomatis > 5 detik selalu bisa dihentikan | WCAG 2.2.2; arc satu putaran, marquee berjalan pelan dengan tombol Jeda (pilihan pemilik) |
+| Gerak otomatis > 5 detik selalu bisa dihentikan | WCAG 2.2.2; arc satu putaran, marquee pelan dengan tombol Jeda (pilihan pemilik) |
 | Area sentuh minimal 44 px | Diuji di 390 px; header, link, filter, avatar |
 | Dua root layout (EN dan `/id/`) | `<html lang>` benar langsung dari Next.js, tanpa script tambalan |
 | Glow di 2 tempat, blur di 2 tempat | Efek dipakai di tempat yang butuh perhatian, bukan di mana-mana |

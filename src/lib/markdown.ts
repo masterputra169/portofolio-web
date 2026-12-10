@@ -8,6 +8,8 @@ export function renderReadme(md: string, rawBase: string, repoUrl: string): stri
   return html
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/\son\w+="[^"]*"/gi, '')
+    // code blocks scroll sideways: focusable, so keyboard users can scroll them too (axe scrollable-region-focusable)
+    .replace(/<pre>/g, '<pre tabindex="0">')
     .replace(/(<img[^>]+src=")([^"]+)"/gi, (_m, pre: string, src: string) => `${pre}${ABS.test(src) || src.startsWith('data:') ? src : rawBase + src.replace(/^\.?\//, '')}" loading="lazy"`)
     .replace(/(<a[^>]+href=")([^"#][^"]*)"/gi, (_m, pre: string, url: string) =>
       `${pre}${ABS.test(url) || url.startsWith('mailto:') ? url : `${repoUrl}/blob/HEAD/${url.replace(/^\.?\//, '')}`}"`,

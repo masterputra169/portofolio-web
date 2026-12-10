@@ -5,25 +5,36 @@ import Link from 'next/link'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { Flip } from 'gsap/Flip'
-import type { Category, Lang, Project } from '@/content/types'
+import type { Category, Lang, ProjectCard } from '@/content/types'
 import { UI, href, t } from '@/content/i18n'
 
 gsap.registerPlugin(useGSAP, Flip)
 
-const ORDER: Category[] = ['web3', 'ml', 'fullstack', 'tools', 'research', 'other']
+const MONTHS: Record<Lang, string[]> = {
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  id: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+}
+/** last push from GitHub, as a block's confirmation time; fixed format (UTC) so server and browser render the same text */
+const pushed = (iso: string | undefined, lang: Lang) => {
+  if (!iso) return ''
+  const d = new Date(iso)
+  return ` · ${t(UI.lastPush, lang)} ${d.getUTCDate()} ${MONTHS[lang][d.getUTCMonth()]} ${d.getUTCFullYear()}`
+}
+
+const ORDER: Category[] = ['web3', 'ml', 'ai', 'desktop', 'fullstack', 'tools', 'research', 'other']
 /** everything that moves when the filter changes; the archive heading too, or it jumps while the rows glide */
 const FLIP_TARGETS = '.wcard, .archive-title'
 
 /** Filterable project grid; filtering animates with GSAP Flip so cards glide to their new places. */
-export function WorkGrid({ lang, projects }: { lang: Lang; projects: Project[] }) {
+export function WorkGrid({ lang, projects }: { lang: Lang; projects: ProjectCard[] }) {
   const root = useRef<HTMLDivElement>(null)
   const [filter, setFilter] = useState<Category | 'all'>('all')
   const flipState = useRef<ReturnType<typeof Flip.getState> | null>(null)
 
   const cats = useMemo(() => ORDER.filter((c) => projects.some((p) => p.categories.includes(c))), [projects])
-  const withCase = projects.filter((p) => p.caseStudy || p.readme)
-  const archive = projects.filter((p) => !p.caseStudy && !p.readme)
-  const shown = (p: Project) => filter === 'all' || p.categories.includes(filter)
+  const withCase = projects.filter((p) => p.hasCase || p.hasReadme)
+  const archive = projects.filter((p) => !p.hasCase && !p.hasReadme)
+  const shown = (p: ProjectCard) => filter === 'all' || p.categories.includes(filter)
 
   const { contextSafe } = useGSAP({ scope: root })
 
@@ -69,12 +80,12 @@ export function WorkGrid({ lang, projects }: { lang: Lang; projects: Project[] }
       </div>
       <div className="wgrid">
         {withCase.map((p, i) => (
-          <Link key={p.slug} href={href(lang, `/work/${p.slug}/`)} className={`wcard${p.caseStudy ? ' case' : ''}`} data-flip-id={p.slug} hidden={!shown(p)}>
-            <span className="w-tx">block #{i + 1}{p.caseStudy ? ` · ${t(UI.caseLabel, lang)}` : ''}{p.fork ? ` · ${t(UI.fork, lang)}` : ''}{p.stars ? ` · ★ ${p.stars}` : ''}</span>
+          <Link key={p.slug} href={href(lang, `/work/${p.slug}/`)} className={`wcard${p.hasCase ? ' case' : ''}`} data-flip-id={p.slug} hidden={!shown(p)}>
+            <span className="w-tx">block #{i + 1}{p.hasCase ? ` · ${t(UI.caseLabel, lang)}` : ''}{p.stars ? ` · ★ ${p.stars}` : ''}{pushed(p.pushedAt, lang)}</span>
             <span className="w-cat">{p.categories.map((c) => t(UI.categories[c], lang)).join(' · ')}</span>
             <h2>{p.title}</h2>
             {t(p.summary, lang) ? <p>{t(p.summary, lang)}</p> : null}
-            {p.caseStudy && p.stats.length ? (
+            {p.hasCase && p.stats.length ? (
               <span className="w-stats">
                 {p.stats.slice(0, 3).map((s) => (
                   <span key={s.value}><b>{s.value}</b>{t(s.label, lang)}</span>

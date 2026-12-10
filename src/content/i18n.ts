@@ -7,7 +7,7 @@ export const otherLang = (lang: Lang): Lang => (lang === 'en' ? 'id' : 'en')
 export const UI = {
   nav: { work: { en: 'work', id: 'karya' }, journey: { en: 'journey', id: 'perjalanan' }, about: { en: 'about', id: 'tentang' }, certificates: { en: 'certificates', id: 'sertifikat' }, cv: { en: 'cv', id: 'cv' } },
   langSwitch: { en: 'Bahasa Indonesia', id: 'English' },
-  mining: { task: { en: 'mining genesis block · masterputra.tech', id: 'mining genesis block · masterputra.tech' }, found: { en: 'block found', id: 'blok ditemukan' }, searching: { en: 'searching', id: 'mencari' } },
+  mining: { short: { en: 'mining · nonce', id: 'menambang · nonce' } },
   heroEyebrow: { en: 'BLOCK #0 · GENESIS', id: 'BLOK #0 · GENESIS' },
   currentArc: { en: 'current arc:', id: 'current arc:' },
   scroll: { en: 'SCROLL TO TRAVERSE THE CHAIN', id: 'SCROLL UNTUK MENJELAJAHI RANTAI' },
@@ -62,6 +62,7 @@ export const UI = {
   broke: { en: 'What broke', id: 'Yang salah' },
   results: { en: 'Results', id: 'Hasil' },
   fromReadme: { en: 'From the README', id: 'Dari README' },
+  fullReadme: { en: 'The full technical README on GitHub', id: 'README teknis lengkap di GitHub' },
   stack: { en: 'Stack', id: 'Stack' },
   next: { en: 'Next block', id: 'Blok berikutnya' },
   aboutTitle: { en: 'About', id: 'Tentang' },
@@ -70,9 +71,11 @@ export const UI = {
   minedIn: { en: 'mined in your browser in', id: 'di-mining di browser-mu dalam' },
   built: { en: 'build', id: 'build' },
   updated: { en: 'updated', id: 'diperbarui' },
+  lastPush: { en: 'last push', id: 'push terakhir' },
   stars: { en: 'stars', id: 'bintang' },
   categories: {
-    web3: { en: 'Web3', id: 'Web3' }, ml: { en: 'ML & Quant', id: 'ML & Quant' }, fullstack: { en: 'Fullstack', id: 'Fullstack' },
+    web3: { en: 'Web3', id: 'Web3' }, ml: { en: 'ML & Quant', id: 'ML & Quant' }, ai: { en: 'AI & agents', id: 'AI & agent' },
+    desktop: { en: 'Rust desktop', id: 'Desktop Rust' }, fullstack: { en: 'Web apps', id: 'Aplikasi web' },
     tools: { en: 'Tools', id: 'Tools' }, research: { en: 'Research', id: 'Riset' }, other: { en: 'Other', id: 'Lainnya' },
   },
 } as const

@@ -72,23 +72,13 @@ a:hover { color: var(--acc); }
 .site-footer b { color: var(--fg); font-weight: 500; }
 
 /* ---------- home: canvas + intro ---------- */
-.gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
+.gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; opacity: 0; transition: opacity 1.2s var(--ease-out); }
+.gl.on { opacity: 1; }
+/* before the scene (or without it) the hero sits on the same warm dark it fades into; fixed, like the canvas */
+.page-home::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(80% 60% at 70% 40%, #1a0f08, var(--bg)); }
 .nogl .gl { display: none; }
-.nogl .page-home { background: radial-gradient(80% 60% at 70% 40%, #1a0f08, var(--bg)); }
 .vignette { position: fixed; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(120% 90% at 60% 45%, transparent 55%, rgba(0, 0, 0, 0.6)); }
 .page-home main { position: relative; }
-.miner { position: fixed; inset: 0; z-index: 25; display: none; align-items: center; padding: 0 7vw; pointer-events: none; font-family: var(--mono); font-size: clamp(12px, 1.05vw, 14px); }
-.js .miner { display: flex; }
-.m-row { display: grid; grid-template-columns: 110px 1fr; gap: 12px; line-height: 1.95; white-space: nowrap; }
-.m-row > span:first-child { color: var(--mut); }
-.m-hash { overflow: hidden; text-overflow: ellipsis; max-width: 60vw; font-variant-numeric: tabular-nums; }
-.m-nonce, .m-rate { font-variant-numeric: tabular-nums; }
-.m-hash .z { color: var(--acc); }
-.m-bar { margin-top: 14px; width: min(420px, 70vw); height: 1px; background: var(--line); overflow: hidden; }
-.m-bar i { display: block; height: 100%; width: 100%; background: var(--acc); transform-origin: left; transform: scaleX(0); }
-.m-status { margin-top: 18px; color: var(--acc); }
-.blink::after { content: '▍'; animation: blink 1s steps(1) infinite; margin-left: 2px; }
-@keyframes blink { 50% { opacity: 0; } }
 
 .hero { position: relative; z-index: 5; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 104px var(--pad) max(8vh, 56px); pointer-events: none; }
 .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -96,11 +86,13 @@ a:hover { color: var(--acc); }
 .hero-eyebrow { font-family: var(--mono); font-size: 12px; color: var(--fg-2); letter-spacing: 0.1em; text-transform: uppercase; }
 .hero-eyebrow::before { content: ''; display: inline-block; vertical-align: middle; width: 28px; height: 1px; margin-right: 10px; background: var(--acc); }
 .hero-eyebrow b { color: var(--acc); font-weight: 500; font-variant-numeric: tabular-nums; }
+/* the hero is in the HTML and visible from the first paint; it only rises a few pixels into place */
+@keyframes rise { from { transform: translateY(14px); } }
+.hero-eyebrow, .hero-title, .hero-sub { animation: rise 0.9s var(--ease-out) both; }
+.hero-title { animation-delay: 0.05s; }
+.hero-sub { animation-delay: 0.12s; }
 .hero-title { font-family: var(--serif); font-weight: 400; font-size: clamp(46px, min(7.6vw, 13.5vh), 150px); line-height: 0.9; letter-spacing: -0.02em; margin: 0.22em 0 0.3em; max-width: 12.5ch; }
 .hero-title.long { font-size: clamp(40px, min(5.8vw, 10.5vh), 112px); max-width: 15ch; }
-.js .page-home .hero-title:not(.ready) { visibility: hidden; }
-/* hidden until the intro reveals them (GSAP sets inline visibility); without this they flash over the miner while scripts load */
-.js .page-home #site-header[data-intro-hidden='true'], .js .page-home .hero-eyebrow, .js .page-home .hero-sub, .js .page-home .scroll-hint { visibility: hidden; }
 .hero-sub { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; pointer-events: auto; }
 .hero-lede { margin: 0; max-width: 34em; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.55; color: var(--fg); }
 .hero-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: stretch; }
@@ -289,7 +281,8 @@ a:hover { color: var(--acc); }
 .archive-title { font-family: var(--mono); font-weight: 400; font-size: 14px; color: var(--mut); margin: 64px 0 12px; }
 .archive { list-style: none; margin: 0; padding: 0; }
 .arow { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr auto; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); background: none; border-left: 0; border-right: 0; border-bottom: 0; min-height: 0; }
-.arow a { text-decoration: none; display: flex; gap: 10px; align-items: baseline; }
+.arow a { text-decoration: none; display: flex; gap: 10px; align-items: center; min-height: 44px; }
+.readme-title a { display: inline-flex; align-items: center; min-height: 44px; }
 .arow em { font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--mut); border: 1px solid var(--line); padding: 1px 6px; }
 .arow span { color: var(--fg-2); font-size: 15px; }
 .a-meta { font-family: var(--mono); font-size: 12px; color: var(--mut) !important; }
@@ -435,9 +428,7 @@ a:hover { color: var(--acc); }
   .hero-eyebrow { font-size: 11px; letter-spacing: 0.06em; }
   .hero-eyebrow::before { display: none; }
   .soc { gap: 0 18px; }
-  .m-row { grid-template-columns: 80px 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .js .page-home .hero-title:not(.ready) { visibility: visible; }
 }

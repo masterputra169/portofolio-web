@@ -8,20 +8,21 @@ export const CURATED: CuratedProject[] = [
   {
     slug: 'polymarket-btc-15-minutes',
     repo: 'polymarket-btc-15-minutes',
-    title: 'Polymarket BTC 15-min bot',
+    title: 'Polymarket 15-min bot',
     categories: ['ml', 'web3'],
     journeys: ['crypto', 'dev', 'ai'],
     summary: {
-      en: 'Trades Polymarket’s 15-minute Bitcoin markets with a Platt-calibrated XGBoost + LightGBM ensemble, twenty trade filters and Kelly-sized orders. More than 800 paper trades and a small live pilot in October 2026.',
-      id: 'Trading di market Bitcoin 15 menit Polymarket dengan ensemble XGBoost + LightGBM terkalibrasi Platt, dua puluh filter trade, dan order berukuran Kelly. Lebih dari 800 trade simulasi dan pilot live kecil pada Oktober 2026.',
+      en: 'Trades Polymarket’s 15-minute Bitcoin, Ether and Solana markets from a 20 Hz TypeScript loop: a calibrated XGBoost + LightGBM ensemble, numbered trade gates and an LLM veto. More than 800 paper trades, a small live pilot in October 2026, and a public research portal.',
+      id: 'Trading di market 15 menit Bitcoin, Ether, dan Solana di Polymarket dari loop TypeScript 20 Hz: ensemble XGBoost + LightGBM terkalibrasi, gate trade bernomor, dan veto LLM. Lebih dari 800 trade simulasi, pilot live kecil pada Oktober 2026, dan portal riset publik.',
     },
     stats: [
-      { value: '79', label: { en: 'features', id: 'fitur' } },
-      { value: '20', label: { en: 'trade filters', id: 'filter trade' } },
-      { value: '13', label: { en: 'cut-loss gates', id: 'gate cut-loss' } },
+      { value: '67', label: { en: 'model features', id: 'fitur model' } },
+      { value: '20 Hz', label: { en: 'decision loop', id: 'loop keputusan' } },
+      { value: '3', label: { en: 'markets: BTC, ETH, SOL', id: 'market: BTC, ETH, SOL' } },
       { value: '800+', label: { en: 'simulated trades', id: 'trade simulasi' } },
     ],
     stack: ['TypeScript', 'Node.js', 'Python', 'XGBoost', 'LightGBM', 'WebSocket', 'Polymarket CLOB', 'Chainlink', 'React 19'],
+    homepage: 'https://poly15-study.dollarkilat.xyz',
     gallery: [
       {
         src: '/images/work/polymarket/dashboard-overview.webp',
@@ -39,8 +40,8 @@ export const CURATED: CuratedProject[] = [
         height: 662,
         alt: { en: 'Dashboard panels: TA matrix, ML engine, JEV LLM layer, positions, session and bet sizing', id: 'Panel dashboard: matriks TA, ML engine, layer LLM JEV, posisi, sesi, dan bet sizing' },
         caption: {
-          en: 'Signal internals: indicators, the ML ensemble blended with the rules, the LLM advisor in shadow mode, and Kelly sizing.',
-          id: 'Isi sinyal: indikator, ensemble ML yang dipadukan dengan rule, advisor LLM dalam mode shadow, dan Kelly sizing.',
+          en: 'Signal internals: indicators, the ML ensemble blended with the rules, the LLM advisor (still in shadow mode when this was taken), and Kelly sizing.',
+          id: 'Isi sinyal: indikator, ensemble ML yang dipadukan dengan rule, advisor LLM (masih mode shadow saat diambil), dan Kelly sizing.',
         },
       },
       {
@@ -56,24 +57,24 @@ export const CURATED: CuratedProject[] = [
     ],
     caseStudy: {
       overview: {
-        en: 'A trading system for Polymarket’s 15-minute Bitcoin markets: a TypeScript bot with a Python training pipeline. Live market feeds become 79 features on every poll; a Platt-calibrated XGBoost + LightGBM ensemble turns them into a probability; twenty trade filters and Kelly sizing decide whether and how much to bet. It has run more than 800 simulated trades, plus a small live pilot with real funds in October 2026.',
-        id: 'Sistem trading untuk market Bitcoin 15 menit di Polymarket: bot TypeScript dengan pipeline training Python. Data pasar live diolah jadi 79 fitur di setiap polling; ensemble XGBoost + LightGBM terkalibrasi Platt mengubahnya jadi probabilitas; dua puluh filter trade dan Kelly sizing memutuskan apakah dan seberapa besar bertaruh. Bot ini sudah menjalankan lebih dari 800 trade simulasi, ditambah pilot live kecil dengan dana sungguhan pada Oktober 2026.',
+        en: 'A trading system for Polymarket’s 15-minute crypto markets, now running one bot each for Bitcoin, Ether and Solana. A TypeScript loop polls every 50 ms (20 Hz) and spends 3 to 4 ms per poll; live feeds become 67 features for a calibrated XGBoost + LightGBM ensemble, and a Python pipeline trains, gates and registers every model per asset. A 5-desk React terminal shows the bots live, and a public study portal publishes the evaluation, including a 1-million-path Monte Carlo of the bankroll. It has run more than 800 simulated trades, plus a small live pilot with real funds in October 2026.',
+        id: 'Sistem trading untuk market crypto 15 menit di Polymarket, kini dengan satu bot masing-masing untuk Bitcoin, Ether, dan Solana. Loop TypeScript melakukan polling setiap 50 ms (20 Hz) dan hanya butuh 3–4 ms per polling; data live diolah jadi 67 fitur untuk ensemble XGBoost + LightGBM terkalibrasi, dan pipeline Python melatih, menguji, dan mencatat setiap model per aset. Terminal React 5 desk menampilkan bot secara live, dan portal studi publik menerbitkan evaluasinya, termasuk simulasi Monte Carlo 1 juta jalur untuk bankroll. Bot ini sudah menjalankan lebih dari 800 trade simulasi, ditambah pilot live kecil dengan dana sungguhan pada Oktober 2026.',
       },
       problem: {
         en: 'Fifteen minutes is short enough that noise dominates and long enough that fees and slippage matter. The market price is already a strong forecast, so a model has to beat it, not just be accurate. And a raw classifier score is not a probability: betting on an uncalibrated score is how accounts go to zero.',
         id: 'Lima belas menit cukup singkat sehingga noise mendominasi, tapi cukup lama sehingga fee dan slippage berpengaruh. Harga pasar sendiri sudah merupakan prediksi yang kuat, jadi model harus mengalahkannya, bukan sekadar akurat. Dan skor classifier mentah bukan probabilitas: bertaruh dengan skor yang tidak terkalibrasi adalah cara cepat menghabiskan modal.',
       },
       approach: {
-        en: 'Platt calibration on the ensemble output; Kelly sizing shrunk toward the market price; twenty numbered trade filters and thirteen cut-loss gates; CUSUM drift detection against the deployed model’s baseline. Every model is registered with its data and metrics, and a deploy gate rejects any model that does not beat the same-instant market price. An LLM advisor runs in shadow mode: it records a view on every market but cannot place or block a trade.',
-        id: 'Kalibrasi Platt pada output ensemble; Kelly sizing yang ditarik ke arah harga pasar; dua puluh filter trade bernomor dan tiga belas gate cut-loss; deteksi drift CUSUM terhadap baseline model yang sedang dipakai. Setiap model dicatat bersama data dan metriknya, dan gate deploy menolak model yang tidak mengalahkan harga pasar di detik yang sama. Advisor LLM berjalan dalam mode shadow: mencatat pandangannya di setiap market, tapi tidak bisa membuka atau memblokir trade.',
+        en: 'Calibrated probabilities instead of raw scores, with online calibration that guards itself on a rolling Brier score; Kelly sizing shrunk toward the market price; more than twenty numbered trade gates, including toxicity checks (VPIN, order-book imbalance, a Kalman velocity tracker) that cancel resting orders before they get picked off. Positions are held to expiry, because early exits lost to spread and fees. Every model is registered per asset with its data and metrics, and a deploy gate rejects any model that does not beat the same-instant market price. An LLM layer can veto a trade it disagrees with, but never place one.',
+        id: 'Probabilitas terkalibrasi, bukan skor mentah, dengan kalibrasi online yang menjaga dirinya lewat skor Brier bergulir; Kelly sizing yang ditarik ke arah harga pasar; lebih dari dua puluh gate trade bernomor, termasuk pemeriksaan toksisitas (VPIN, ketidakseimbangan order book, pelacak kecepatan Kalman) yang membatalkan order sebelum dimakan pihak lain. Posisi ditahan sampai expiry, karena keluar lebih awal kalah oleh spread dan fee. Setiap model dicatat per aset bersama data dan metriknya, dan gate deploy menolak model yang tidak mengalahkan harga pasar di detik yang sama. Layer LLM bisa memveto trade yang tidak ia setujui, tapi tidak pernah membuka trade sendiri.',
       },
       broke: {
         en: 'Three things looked fine until they were measured. The first model claimed about 88% confidence in paper trading and won 68%: its training data had a 60-second look-ahead and a fake price-to-beat, so training and live features were rebuilt through one shared builder. The bot compared Bitcoin with the wrong reference: Polymarket settles on Chainlink’s 60-second TWAP, not the spot price, and matched 0 of 130 markets exactly until it read the TWAP tick. And the fee model charged about a quarter of the real taker fee, which put breakeven one to 1.3 points too low.',
         id: 'Tiga hal terlihat baik-baik saja sampai diukur. Model pertama mengklaim keyakinan sekitar 88% di paper trading tapi hanya menang 68%: data latihnya punya look-ahead 60 detik dan price-to-beat palsu, sehingga fitur training dan live dibangun ulang lewat satu builder yang sama. Bot membandingkan Bitcoin dengan acuan yang salah: Polymarket menyelesaikan market dengan TWAP 60 detik Chainlink, bukan harga spot, dan tidak ada satu pun dari 130 market yang cocok persis sampai bot membaca tick TWAP. Dan model fee hanya menghitung sekitar seperempat dari taker fee sebenarnya, sehingga titik impas 1–1,3 poin terlalu rendah.',
       },
       results: {
-        en: 'After more than 800 simulated trades, a small live pilot ran from 26 October 2026. One of its trades entered against the model’s own direction, so a consensus gate now blocks that, and the bot is back in dry run while the stricter filters are evaluated. The LLM advisor stays in shadow because its calibrated forecast (Brier 0.233 over 617 markets) still trails the market’s own (0.228). Results are shown as architecture and lessons, not profit claims.',
-        id: 'Setelah lebih dari 800 trade simulasi, pilot live kecil berjalan sejak 26 Oktober 2026. Salah satu trade-nya masuk berlawanan dengan arah model sendiri, jadi sekarang ada gate konsensus yang memblokirnya, dan bot kembali ke dry run selama filter yang lebih ketat dievaluasi. Advisor LLM tetap di mode shadow karena prediksinya yang sudah dikalibrasi (Brier 0,233 dari 617 market) masih kalah dari harga pasar (0,228). Hasil ditampilkan sebagai arsitektur dan pelajaran, bukan klaim profit.',
+        en: 'After more than 800 simulated trades, a small live pilot ran from 26 October 2026; one trade entered against the model’s own direction, so a consensus gate now blocks that, and all bots are back in dry run. In the clean Bitcoin evaluation that followed, the bot settled 113 paper trades with a 66.4% win rate and took a $100 paper bankroll to $116.54 (8 December 2026); the Ether and Solana bots started their own clean evaluations that day. Going live again needs a statistically verified margin over the fee-adjusted breakeven, not a win rate. Results are shown as architecture, evidence and lessons, not profit claims.',
+        id: 'Setelah lebih dari 800 trade simulasi, pilot live kecil berjalan sejak 26 Oktober 2026; satu trade masuk berlawanan dengan arah model sendiri, jadi sekarang gate konsensus memblokirnya, dan semua bot kembali ke dry run. Dalam evaluasi Bitcoin yang bersih setelahnya, bot menyelesaikan 113 trade simulasi dengan win rate 66,4% dan membawa bankroll simulasi $100 menjadi $116,54 (8 Desember 2026); bot Ether dan Solana memulai evaluasi bersihnya sendiri pada hari yang sama. Kembali live butuh margin yang terbukti secara statistik di atas titik impas setelah fee, bukan sekadar win rate. Hasil ditampilkan sebagai arsitektur, bukti, dan pelajaran, bukan klaim profit.',
       },
     },
   },
@@ -84,7 +85,7 @@ export const CURATED: CuratedProject[] = [
     categories: ['web3'],
     journeys: ['crypto', 'dev'],
     homepage: 'https://dollarkilat.xyz',
-    team: { en: 'Team project for Colosseum Frontier 2026 and Superteam Indonesia’s National Campus Hackathon', id: 'Proyek tim untuk Colosseum Frontier 2026 dan Indonesia National Campus Hackathon dari Superteam Indonesia' },
+    team: { en: 'Team project for Superteam Indonesia’s National Campus Hackathon, which also required every team to submit to Colosseum Frontier 2026', id: 'Proyek tim untuk National Campus Hackathon dari Superteam Indonesia, yang juga mewajibkan setiap tim submit ke Colosseum Frontier 2026' },
     summary: {
       en: 'An MVP for Indonesian freelancers: USDC on Solana in, QRIS payments out. Open source, live on devnet.',
       id: 'MVP untuk freelancer Indonesia: USDC di Solana masuk, bayar QRIS keluar. Open source, live di devnet.',
@@ -156,8 +157,8 @@ export const CURATED: CuratedProject[] = [
         id: 'Bagian tersulitnya bukan di chain, tapi di regulasi. Pembayaran QRIS sungguhan butuh izin dan pengawasan dari Bank Indonesia dan OJK, langsung atau lewat penyedia jasa pembayaran (PJP) berizin, dan mendapatkan izin itu adalah proses panjang dan sulit yang secara realistis tidak bisa diselesaikan tim hackathon mahasiswa. Karena itu MVP ini tidak memakai izin maupun layanan OJK, Bank Indonesia, atau PJP, dan tidak memindahkan uang sungguhan.',
       },
       results: {
-        en: 'Shipped as an MVP for Colosseum Frontier 2026 and Superteam Indonesia’s National Campus Hackathon: the full code is open source under MIT on GitHub, and the app is live at dollarkilat.xyz on Solana devnet. It was built for the hackathons, so its users so far are a small group; taking it to mainnet with real QRIS payouts would require partnering with a licensed PJP.',
-        id: 'Dirilis sebagai MVP untuk Colosseum Frontier 2026 dan Indonesia National Campus Hackathon dari Superteam Indonesia: seluruh kodenya open source (MIT) di GitHub, dan aplikasinya live di dollarkilat.xyz di Solana devnet. Karena dibuat untuk hackathon, penggunanya sejauh ini masih sedikit; membawanya ke mainnet dengan pembayaran QRIS sungguhan butuh kerja sama dengan PJP berizin.',
+        en: 'Shipped as an MVP for Superteam Indonesia’s National Campus Hackathon, submitted to Colosseum Frontier 2026 as the hackathon required: the full code is open source under MIT on GitHub, and the app is live at dollarkilat.xyz on Solana devnet. It was built for the hackathons, so its users so far are a small group; taking it to mainnet with real QRIS payouts would require partnering with a licensed PJP.',
+        id: 'Dirilis sebagai MVP untuk National Campus Hackathon dari Superteam Indonesia dan, sesuai syarat hackathon itu, juga di-submit ke Colosseum Frontier 2026: seluruh kodenya open source (MIT) di GitHub, dan aplikasinya live di dollarkilat.xyz di Solana devnet. Karena dibuat untuk hackathon, penggunanya sejauh ini masih sedikit; membawanya ke mainnet dengan pembayaran QRIS sungguhan butuh kerja sama dengan PJP berizin.',
       },
     },
   },

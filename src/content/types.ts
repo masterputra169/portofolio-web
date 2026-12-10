@@ -1,7 +1,7 @@
 export type Lang = 'en' | 'id'
 export type L10n = Record<Lang, string>
 
-export type Category = 'web3' | 'ml' | 'fullstack' | 'tools' | 'research' | 'other'
+export type Category = 'web3' | 'ml' | 'ai' | 'desktop' | 'fullstack' | 'tools' | 'research' | 'other'
 
 export type Stat = { value: string; label: L10n }
 
@@ -52,3 +52,10 @@ export type Project = {
   caseStudy?: CaseStudy
   readme?: L10n
 }
+
+/**
+ * What a project card needs (home chain, /work grid). Client components get this, never the full Project:
+ * the README HTML and case-study text would otherwise be shipped inside every page's data (it was 445 KB of
+ * HTML on the home page and 600 KB on /work).
+ */
+export type ProjectCard = Omit<Project, 'readme' | 'caseStudy' | 'gallery' | 'team'> & { hasCase: boolean; hasReadme: boolean }

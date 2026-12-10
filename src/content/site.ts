@@ -5,11 +5,11 @@ export const SITE = {
   name: 'Timotius Kusuma Wardana Putra',
   shortName: 'Timotius',
   alias: 'masterputra',
-  role: { en: 'Web3 developer', id: 'Web3 developer' } as L10n,
+  role: { en: 'Full-stack & Web3 developer', id: 'Full-stack & Web3 developer' } as L10n,
   location: { en: 'Kediri, Indonesia', id: 'Kediri, Indonesia' } as L10n,
   identity: {
-    en: 'Timotius Kusuma Wardana Putra (masterputra) is a Web3 developer from Kediri, Indonesia, building trading bots, on-chain apps and ML tools.',
-    id: 'Timotius Kusuma Wardana Putra (masterputra) adalah Web3 developer dari Kediri, Indonesia, yang membangun bot trading, aplikasi on-chain, dan tools machine learning.',
+    en: 'Timotius Kusuma Wardana Putra (masterputra) is a full-stack and Web3 developer from Kediri, Indonesia, focused on crypto and AI: trading bots, on-chain apps, ML models and Rust desktop tools.',
+    id: 'Timotius Kusuma Wardana Putra (masterputra) adalah full-stack dan Web3 developer dari Kediri, Indonesia, yang fokus di crypto dan AI: bot trading, aplikasi on-chain, model machine learning, dan aplikasi desktop Rust.',
   } as L10n,
   tagline: {
     en: 'I used to trade the market. Now I build for it.',
@@ -50,8 +50,8 @@ export const SITE = {
 /** /about: the opening line under the name (the name itself is the heading, so it is not repeated) */
 export const ABOUT = {
   lead: {
-    en: 'Web3 developer from Kediri, Indonesia, building trading bots, on-chain apps and ML tools.',
-    id: 'Web3 developer dari Kediri, Indonesia, yang membangun bot trading, aplikasi on-chain, dan tools machine learning.',
+    en: 'Full-stack and Web3 developer from Kediri, Indonesia, focused on crypto and AI: trading bots, on-chain apps, ML models and Rust desktop tools.',
+    id: 'Full-stack dan Web3 developer dari Kediri, Indonesia, yang fokus di crypto dan AI: bot trading, aplikasi on-chain, model machine learning, dan aplikasi desktop Rust.',
   } as L10n,
   story: {
     en: 'I came to code through markets. Four years of trading, airdrop hunting and alpha hunting taught me risk, patience and how protocols feel from the user’s side. Now I build the tools I wished I had: bots that know when to stop, payment rails for freelancers like me, and models I can explain.',
@@ -61,7 +61,7 @@ export const ABOUT = {
   glance: [
     { value: '4+', label: { en: 'years in crypto', id: 'tahun di crypto' } },
     { value: '800+', label: { en: 'paper trades by my bot', id: 'trade simulasi bot saya' } },
-    { value: '2', label: { en: 'hackathons', id: 'hackathon' } },
+    { value: 'repos', label: { en: 'public repositories on GitHub', id: 'repositori publik di GitHub' } },
     { value: { en: '1,791', id: '1.791' }, label: { en: 'followers on X', id: 'follower di X' } },
   ] as Array<{ value: string | L10n; label: L10n }>,
 }
@@ -81,7 +81,7 @@ export const ARCS = [
 ] as const
 
 export const EXPERTISE = {
-  shipping: ['React', 'Next.js', 'TypeScript', 'Node.js', 'Python', 'Laravel', 'Firebase', 'XGBoost', 'LightGBM', 'Solana', 'EVM / Base', 'Vercel', 'Cloudflare', 'Railway', 'VPS'],
+  shipping: ['React', 'Next.js', 'TypeScript', 'Node.js', 'Python', 'Rust', 'Laravel', 'Filament', 'Firebase', 'XGBoost', 'LightGBM', 'Solana', 'EVM / Base', 'MCP servers', 'Cloudflare', 'VPS'],
   obsessed: [
     { en: 'Game theory', id: 'Game theory' },
     { en: 'Quant finance: Monte Carlo, copulas, Brier score', id: 'Quant finance: Monte Carlo, copula, Brier score' },
@@ -95,7 +95,7 @@ export const EXPERTISE = {
 export const EXPERIENCE = [
   { start: '2026-09', org: 'PLN UP3 Kediri', role: { en: 'Intern (current)', id: 'Magang (saat ini)' }, period: { en: 'Sep – Dec 2026 · now', id: 'Sep – Des 2026 · sekarang' }, note: { en: 'Three-month internship.', id: 'Magang tiga bulan.' } },
   { start: '2026-07', org: 'Indonesia Web3 Hackathon 2026 · online workshop', role: { en: 'Workshop participant', id: 'Peserta workshop' }, period: { en: 'Jul – Aug 2026', id: 'Jul – Agu 2026' }, note: { en: 'The hackathon’s weekly online workshops: Web3 fundamentals, smart contracts in Solidity, AI × Web3. Mentored by Dev Web3 Jogja.', id: 'Workshop online mingguan dari hackathon ini: fundamental Web3, smart contract dengan Solidity, AI × Web3. Dimentori Dev Web3 Jogja.' } },
-  { start: '2026-04', org: 'Colosseum Frontier 2026 · Indonesia National Campus Hackathon', role: { en: 'Hackathon participant (dollarkilat)', id: 'Peserta hackathon (dollarkilat)' }, period: { en: 'Apr – May 2026', id: 'Apr – Mei 2026' }, note: { en: 'Built a Solana payment PWA with a team and entered it in both: Colosseum Frontier 2026 and Superteam Indonesia’s National Campus Hackathon.', id: 'Membangun PWA pembayaran Solana bersama tim dan mengikutkannya di keduanya: Colosseum Frontier 2026 dan Indonesia National Campus Hackathon dari Superteam Indonesia.' } },
+  { start: '2026-04', org: 'Superteam Indonesia · National Campus Hackathon 2026', role: { en: 'Hackathon participant (dollarkilat)', id: 'Peserta hackathon (dollarkilat)' }, period: { en: 'Apr – May 2026', id: 'Apr – Mei 2026' }, note: { en: 'Built dollarkilat, a Solana payment PWA, with a team; the hackathon also required every team to submit to Colosseum Frontier 2026.', id: 'Membangun dollarkilat, PWA pembayaran Solana, bersama tim; hackathon ini juga mewajibkan setiap tim submit ke Colosseum Frontier 2026.' } },
   { start: '2023-09', org: 'Universitas Dian Nuswantoro · PSDKU Kediri', role: { en: 'B.Sc. Informatics Engineering', id: 'S1 Teknik Informatika' }, period: { en: '2023 – present', id: '2023 – sekarang' }, note: { en: 'Final-year thesis on Bitcoin price prediction.', id: 'Tugas akhir tentang prediksi harga Bitcoin.' } },
 ] as const
 
@@ -138,22 +138,29 @@ export const FAQ: Array<{ q: L10n; a: L10n }> = [
   {
     q: { en: 'Who is Timotius Kusuma Wardana Putra?', id: 'Siapa Timotius Kusuma Wardana Putra?' },
     a: {
-      en: 'Timotius Kusuma Wardana Putra, also known as masterputra, is a Web3 developer and Informatics Engineering student at Universitas Dian Nuswantoro in Kediri, Indonesia. He spent about four years in crypto as a trader, airdrop hunter and alpha hunter before becoming a builder.',
-      id: 'Timotius Kusuma Wardana Putra, dikenal juga sebagai masterputra, adalah Web3 developer dan mahasiswa Teknik Informatika Universitas Dian Nuswantoro di Kediri, Indonesia. Ia menghabiskan sekitar empat tahun di crypto sebagai trader, airdrop hunter, dan alpha hunter sebelum menjadi builder.',
+      en: 'Timotius Kusuma Wardana Putra, also known as masterputra, is a full-stack and Web3 developer and Informatics Engineering student at Universitas Dian Nuswantoro in Kediri, Indonesia, currently an intern at PLN UP3 Kediri. He spent about four years in crypto as a trader, airdrop hunter and alpha hunter before becoming a builder, and now focuses on crypto and AI.',
+      id: 'Timotius Kusuma Wardana Putra, dikenal juga sebagai masterputra, adalah full-stack dan Web3 developer sekaligus mahasiswa Teknik Informatika Universitas Dian Nuswantoro di Kediri, Indonesia, yang saat ini magang di PLN UP3 Kediri. Ia menghabiskan sekitar empat tahun di crypto sebagai trader, airdrop hunter, dan alpha hunter sebelum menjadi builder, dan kini fokus di crypto dan AI.',
     },
   },
   {
     q: { en: 'What has masterputra built?', id: 'Apa saja yang sudah dibangun masterputra?' },
     a: {
-      en: 'A Polymarket BTC 15-minute prediction bot with a calibrated XGBoost + LightGBM ensemble, dollarkilat (an open-source MVP of a Solana payment PWA for Indonesian freelancers), SapuX (a Chrome extension that unfollows inactive X accounts), and thesis research comparing XGBoost and LSTM for Bitcoin price prediction.',
-      id: 'Bot prediksi Polymarket BTC 15 menit dengan ensemble XGBoost + LightGBM terkalibrasi, dollarkilat (MVP open source berupa PWA pembayaran Solana untuk freelancer Indonesia), SapuX (Chrome extension untuk unfollow akun X yang tidak aktif), dan riset tugas akhir yang membandingkan XGBoost dan LSTM untuk prediksi harga Bitcoin.',
+      en: 'A Polymarket 15-minute trading bot for Bitcoin, Ether and Solana with a calibrated XGBoost + LightGBM ensemble and a public research portal; dollarkilat, an open-source MVP of a Solana payment PWA for Indonesian freelancers; BookmarkMaster and MediaVault, local-first Windows desktop apps written in pure Rust; SapuX, a Chrome extension that unfollows inactive X accounts; and thesis research comparing XGBoost and LSTM for Bitcoin price prediction.',
+      id: 'Bot trading Polymarket 15 menit untuk Bitcoin, Ether, dan Solana dengan ensemble XGBoost + LightGBM terkalibrasi dan portal riset publik; dollarkilat, MVP open source berupa PWA pembayaran Solana untuk freelancer Indonesia; BookmarkMaster dan MediaVault, aplikasi desktop Windows local-first yang ditulis murni dengan Rust; SapuX, Chrome extension untuk unfollow akun X yang tidak aktif; dan riset tugas akhir yang membandingkan XGBoost dan LSTM untuk prediksi harga Bitcoin.',
     },
   },
   {
     q: { en: 'What technologies does he use?', id: 'Teknologi apa yang ia pakai?' },
     a: {
-      en: 'React, Next.js and TypeScript on the frontend; Node.js, Python, Laravel and Firebase on the backend; XGBoost, LightGBM and LSTM for machine learning; Solana and EVM chains such as Base for Web3.',
-      id: 'React, Next.js, dan TypeScript di frontend; Node.js, Python, Laravel, dan Firebase di backend; XGBoost, LightGBM, dan LSTM untuk machine learning; Solana dan chain EVM seperti Base untuk Web3.',
+      en: 'React, Next.js and TypeScript on the frontend; Node.js, Python, Laravel with Filament, and Firebase on the backend; Rust with egui for desktop apps and local MCP servers; XGBoost, LightGBM and LSTM for machine learning; LLM APIs through OpenRouter; Solana and EVM chains such as Base for Web3.',
+      id: 'React, Next.js, dan TypeScript di frontend; Node.js, Python, Laravel dengan Filament, dan Firebase di backend; Rust dengan egui untuk aplikasi desktop dan server MCP lokal; XGBoost, LightGBM, dan LSTM untuk machine learning; API LLM lewat OpenRouter; Solana dan chain EVM seperti Base untuk Web3.',
+    },
+  },
+  {
+    q: { en: 'Is he open to work?', id: 'Apakah ia terbuka untuk pekerjaan?' },
+    a: {
+      en: 'Yes. He is looking for full-stack, Web3, fintech and data roles, remote or in Indonesia, where he can keep building systems that work with real money and real data. His CV is at masterputra.tech/cv.',
+      id: 'Ya. Ia mencari posisi full-stack, Web3, fintech, dan data, remote atau di Indonesia, tempat ia bisa terus membangun sistem yang bekerja dengan uang dan data sungguhan. CV-nya ada di masterputra.tech/cv.',
     },
   },
   {

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { Lang } from '@/content/types'
 import { UI, href, t } from '@/content/i18n'
-import { openTerminal } from './Terminal'
+import { openTerminal } from './terminalEvents'
 
 function counterpart(pathname: string, lang: Lang) {
   if (lang === 'id') {

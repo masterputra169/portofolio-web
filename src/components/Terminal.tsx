@@ -7,8 +7,7 @@ import { shortHash } from '@/lib/pow'
 import { mineOffThread } from '@/lib/mineOffThread'
 import { bus } from '@/scene/bus'
 
-const EVT = 'mp:terminal'
-export const openTerminal = () => window.dispatchEvent(new CustomEvent(EVT))
+import { TERMINAL_EVENT as EVT } from './terminalEvents'
 
 type Line = { id: number; html: string }
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] as string)
@@ -23,11 +22,12 @@ const HELP = `<span class="m">available commands</span>
   certs       certificates
   mine        mine a fresh block, right now, in your browser
   gpu         how the 3D scene is rendering on this device
-  intro       how the genesis intro went on this visit
+  intro       how the genesis block was mined on this visit
   clear       clear screen
   exit        close terminal`
 
-export function Terminal() {
+/** Loaded on demand by TerminalLoader; `startOpen` opens it at once, since the click that loaded it was an open request. */
+export function Terminal({ startOpen = false }: { startOpen?: boolean }) {
   const [open, setOpen] = useState(false)
   const [lines, setLines] = useState<Line[]>([])
   const [value, setValue] = useState('')
@@ -78,6 +78,9 @@ export function Terminal() {
     out.current?.scrollTo({ top: out.current.scrollHeight })
   }, [lines])
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (startOpen) show() }, [])
+
   const run = async (raw: string) => {
     const [cmd = '', ...args] = raw.trim().split(/\s+/)
     print(`<span class="c">guest@mp:~$</span> ${esc(raw)}`)
@@ -115,7 +118,7 @@ export function Terminal() {
           bus.introInfo ? `timing    ${esc(bus.introInfo)}` : '',
           `3d scene  ${esc(bus.gl)}`,
           fallback ? 'note      the scripts took over 15 s to load, so the page showed its static layout first' : '',
-          `<span class="m">open the home page, wait for the intro, then type intro</span>`,
+          bus.genesisHash ? '' : `<span class="m">the genesis block is mined on the home page; open it, then type intro</span>`,
         ].filter(Boolean).join('\n'))
       }
       case 'clear': return setLines([])

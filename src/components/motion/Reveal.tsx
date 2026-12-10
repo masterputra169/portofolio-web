@@ -48,14 +48,19 @@ export function RevealText({ as: Tag = 'h2', className, children }: { as?: Eleme
   )
 }
 
-/** Batched rise-in for groups of children marked with `.rv` (a plain one-time fade on secondary pages). */
+/** Batched rise-in for groups of children marked with `.rv`, below the fold on the home page only. */
 export function RevealGroup({ as: Tag = 'div', className, children }: { as?: ElementType; className?: string; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null)
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        const items = gsap.utils.toArray<HTMLElement>('.rv', ref.current)
+        // secondary pages: nothing is hidden and nothing fades (MOTION 1, and the content paints at once)
+        if (!onHome(ref.current)) return
+        // home: only what starts below the fold rises in; anything already on screen stays as painted
+        const fold = window.innerHeight
+        const items = gsap.utils.toArray<HTMLElement>('.rv', ref.current).filter((el) => el.getBoundingClientRect().top > fold)
+        if (!items.length) return
         // opacity, not autoAlpha: hidden items must stay focusable, or Tab skips links that have not
         // scrolled in yet. Focusing one shows it at once.
         const onFocus = (e: FocusEvent) => {
@@ -64,19 +69,13 @@ export function RevealGroup({ as: Tag = 'div', className, children }: { as?: Ele
         }
         const el = ref.current
         el?.addEventListener('focusin', onFocus)
-        const off = () => el?.removeEventListener('focusin', onFocus)
-        if (!onHome(ref.current)) {
-          gsap.set(items, { opacity: 0 })
-          ScrollTrigger.batch(items, { start: 'top 95%', once: true, onEnter: (batch) => gsap.to(batch, { opacity: 1, duration: 0.4, ease: 'power1.out', stagger: 0.04 }) })
-          return off
-        }
         gsap.set(items, { opacity: 0, y: 28 })
         ScrollTrigger.batch(items, {
           start: 'top 90%',
           onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.9, ease: 'power4.out', stagger: 0.07, overwrite: true }),
           onLeaveBack: (batch) => gsap.to(batch, { opacity: 0, y: 28, duration: 0.3, ease: 'power2.in', overwrite: true }),
         })
-        return off
+        return () => el?.removeEventListener('focusin', onFocus)
       })
     },
     { scope: ref },

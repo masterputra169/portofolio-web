@@ -3,7 +3,6 @@
 import { useRef } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
-import { SplitText } from 'gsap/SplitText'
 import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type { Lang } from '@/content/types'
@@ -15,21 +14,44 @@ import { bus } from '@/scene/bus'
 import { openXProfile } from '../XProfile'
 import type { GenesisScene } from '@/scene/genesis'
 
-gsap.registerPlugin(useGSAP, SplitText, ScrambleTextPlugin, ScrollTrigger)
+gsap.registerPlugin(useGSAP, ScrambleTextPlugin, ScrollTrigger)
 
 const EASE_OUT = 'expo.out'
 const EASE_IN_OUT = 'power3.inOut'
 
-const whenVisible = () =>
-  new Promise<void>((resolve) => {
-    if (!document.hidden) return resolve()
-    const on = () => {
-      if (document.hidden) return
-      document.removeEventListener('visibilitychange', on)
-      resolve()
-    }
-    document.addEventListener('visibilitychange', on)
-  })
+/**
+ * Whether this device should get the 3D scene at all. three.js and the scene are ~520 KB of JavaScript and
+ * a GPU workload; a device that would render them on the CPU, asks to save data, or has little memory gets
+ * the static background instead and never downloads them (DESIGN.md, "the page never waits for the block").
+ */
+function sceneVerdict(): { ok: true } | { ok: false; why: string } {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return { ok: false, why: 'the device asks for reduced motion' }
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number }
+  if (nav.connection?.saveData) return { ok: false, why: 'the browser asks to save data' }
+  if (nav.deviceMemory !== undefined && nav.deviceMemory < 4) return { ok: false, why: `low memory (${nav.deviceMemory} GB)` }
+  try {
+    const probe = document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true })
+    if (!probe) return { ok: false, why: 'no hardware WebGL (software rendering or blocked GPU)' }
+    const dbg = probe.getExtension('WEBGL_debug_renderer_info')
+    const name = String(probe.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : probe.RENDERER) ?? '')
+    probe.getExtension('WEBGL_lose_context')?.loseContext()
+    if (/swiftshader|llvmpipe|softpipe|basic render|software/i.test(name)) return { ok: false, why: `software WebGL (${name})` }
+  } catch {
+    return { ok: false, why: 'WebGL probe failed' }
+  }
+  return { ok: true }
+}
+
+/** run after the page has loaded and the main thread is idle, so the scene never competes with first paint */
+const afterIdle = (fn: () => void) => {
+  const go = () => {
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback
+    if (ric) ric(fn, { timeout: 2500 })
+    else window.setTimeout(fn, 300)
+  }
+  if (document.readyState === 'complete') go()
+  else window.addEventListener('load', go, { once: true })
+}
 
 export function HeroGenesis({ lang }: { lang: Lang }) {
   const root = useRef<HTMLDivElement>(null)
@@ -40,251 +62,120 @@ export function HeroGenesis({ lang }: { lang: Lang }) {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       const mobile = window.matchMedia('(max-width: 720px)').matches
       const q = gsap.utils.selector(root)
-      const header = document.getElementById('site-header')
       let scene: GenesisScene | null = null
+      let mined: { hash: string; ms: number } | null = null
       let cancelled = false
       let arcTl: gsap.core.Timeline | null = null
-      const splits: SplitText[] = []
-      let introStarted = false
-      let settled = false
-      let introTl: gsap.core.Timeline | null = null
-      let watchdog = 0
+      const timers: number[] = []
 
-      if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
-      window.scrollTo(0, 0)
-      bus.introPending = true
-      bus.lenis?.stop()
+      bus.introPending = false
+      bus.intro = 'none: the page shows at once; the genesis block is mined live in the hero'
 
-      gsap.set(q('.hero-eyebrow, .hero-sub, .scroll-hint'), { autoAlpha: 0, y: 10 })
-      if (header) gsap.set(header, { autoAlpha: 0, y: -8 })
-
-      const init = async () => {
-        try {
-          const { GenesisScene } = await import('@/scene/genesis')
-          if (cancelled || !canvas.current) return
-          scene = new GenesisScene(canvas.current, {
-            mobile,
-            reduced,
-            onContextLost: () => {
-              document.documentElement.classList.add('nogl')
-              bus.gl = 'off: the GPU dropped the WebGL context'
-            },
-          })
-          scene.start()
-          bus.gl = scene.lite ? `lite (software WebGL: ${scene.gpu})` : `full (${scene.gpu})`
-        } catch (err) {
-          document.documentElement.classList.add('nogl')
-          bus.gl = `off: ${(err as Error).message}`
-        }
-
-        // A tab opened in the background does not animate, but mining would still run, and when the tab is
-        // shown GSAP (lagSmoothing 0) jumps straight to the end of the intro. Start once it is visible.
-        await whenVisible()
+      // 1. Mine the genesis block in a worker while the visitor reads. The eyebrow shows the search as it runs.
+      const hashEl = q('.g-hash')[0]
+      const t0 = performance.now()
+      const seed = `${SITE.url}|genesis|${new Date().toISOString().slice(0, 10)}|${Math.random().toString(36).slice(2, 8)}`
+      mineOffThread(seed, {
+        prefix: '00000',
+        budgetMs: 2600,
+        onTick: (tk) => { if (hashEl && !cancelled) hashEl.textContent = `${t(UI.mining.short, lang)} ${tk.nonce.toLocaleString('en-US')}` },
+      }).then((r) => {
         if (cancelled) return
-        arm(9000, NOT_STARTED)
-
-        const nonceEl = q('.m-nonce')[0], hashEl = q('.m-hash')[0], rateEl = q('.m-rate')[0], barEl = q('.m-bar i')[0], statusEl = q('.m-status')[0]
-        const s = scene?.state
-        if (s && !reduced) {
-          gsap.to(s, { alpha: 1, duration: 1.4, ease: 'power2.out' })
-          gsap.to(s, { spread: 1.9, flow: 0.55, duration: 3.6, ease: EASE_IN_OUT })
-          gsap.to(s, { bloom: 0.5, duration: 2, ease: 'power2.out' })
-        } else if (s) {
-          Object.assign(s, { alpha: 1, spread: 1.25, flow: 0.4, bloom: 0.8 })
-        }
-
-        const seed = `${SITE.url}|genesis|${new Date().toISOString().slice(0, 10)}|${Math.random().toString(36).slice(2, 8)}`
-        const zeros = (h: string) => { const z = h.match(/^0*/)?.[0].length ?? 0; return `<span class="z">${h.slice(0, z)}</span>${h.slice(z)}` }
-        const t0 = performance.now()
-        const r = await mineOffThread(seed, {
-          prefix: reduced ? '0000' : '00000',
-          budgetMs: reduced ? 400 : 2600,
-          onTick: (tk) => {
-            if (nonceEl) nonceEl.textContent = tk.nonce.toLocaleString('en-US')
-            if (hashEl) hashEl.innerHTML = zeros(tk.best)
-            if (rateEl) rateEl.textContent = tk.rate.toLocaleString('en-US')
-            if (barEl) gsap.set(barEl, { scaleX: Math.min(0.94, tk.progress) })
-          },
-        })
-        // keep the miner on screen long enough to read, even on very fast machines
-        const MIN_MS = reduced ? 0 : 2200
-        const left = MIN_MS - (performance.now() - t0)
-        if (left > 0) await new Promise((res) => setTimeout(res, left))
-        if (cancelled) return
-        if (nonceEl) nonceEl.textContent = r.nonce.toLocaleString('en-US')
-        if (hashEl) hashEl.innerHTML = zeros(r.hash)
-        if (barEl) gsap.set(barEl, { scaleX: 1 })
-        if (statusEl) {
-          statusEl.classList.remove('blink')
-          statusEl.textContent = `${t(UI.mining.found, lang)} ✓  nonce ${r.nonce.toLocaleString('en-US')} · ${(r.ms / 1000).toFixed(2)}s`
-        }
-        q('.g-hash').forEach((el) => (el.textContent = shortHash(r.hash)))
-
-        // give each block a real hash chained from the genesis hash
-        await document.fonts.ready
-        if (scene) {
-          let prev = r.hash
-          for (let i = 0; i < scene.blocks.length; i++) {
-            const h = i === 0 ? r.hash : await sha256(`${prev}|block|${i}`)
-            scene.drawLabel(scene.blocks[i], i, h)
-            prev = h
-          }
-          scene.uploadLabels()
+        mined = { hash: r.hash, ms: r.ms }
+        if (hashEl) {
+          hashEl.textContent = shortHash(r.hash)
+          hashEl.title = `${r.hash} · nonce ${r.nonce.toLocaleString('en-US')} · ${(r.ms / 1000).toFixed(2)} s`
+          if (!reduced) gsap.fromTo(hashEl, { opacity: 0.35 }, { opacity: 1, duration: 0.6, ease: 'power2.out' })
         }
         bus.setMined(r.hash, r.ms)
-        bus.introInfo = `mined in ${(r.ms / 1000).toFixed(2)} s · intro started ${(performance.now() / 1000).toFixed(1)} s after load`
-        runIntro(scene, reduced)
-      }
+        bus.introInfo = `mined in ${(r.ms / 1000).toFixed(2)} s, ${((performance.now() - t0) / 1000).toFixed(1)} s after the page started`
+        labelBlocks()
+      })
 
-      // real gaps between frames (GSAP's own delta is already smoothed while the intro runs)
-      let longestFrame = 0
-      let lastFrame = 0
-      const trackFrames = () => {
-        const now = performance.now()
-        if (lastFrame) longestFrame = Math.max(longestFrame, now - lastFrame)
-        lastFrame = now
-      }
-      const release = () => {
-        if (!settled && bus.intro === 'running') bus.intro = `played · longest frame ${Math.round(longestFrame)} ms`
-        settled = true
-        gsap.ticker.remove(trackFrames)
-        gsap.ticker.lagSmoothing(0) // back to what SmoothScroll uses with Lenis
-        window.clearTimeout(watchdog)
-        bus.introPending = false
-        bus.lenis?.start()
-        ScrollTrigger.refresh()
-      }
-
-      // Show the finished hero at once. Used when mining or the scene fails or stalls: the page
-      // starts hidden and scroll-locked, so without this an error would leave it black for good.
-      const revealNow = (reason: string) => {
-        if (settled) return
-        bus.intro = `skipped: ${reason}`
-        introStarted = true
-        introTl?.kill()
-        splits.forEach((sp) => sp.revert())
-        splits.length = 0
-        gsap.set(q('.miner'), { autoAlpha: 0, y: 0 })
-        q('.hero-title')[0]?.classList.add('ready')
-        gsap.set(q('.hero-eyebrow, .hero-sub, .scroll-hint'), { autoAlpha: 1, y: 0 })
-        if (header) gsap.set(header, { autoAlpha: 1, y: 0 })
-        const st = scene?.state
-        if (scene && st) {
-          Object.assign(st, { alpha: 1, intro: 0, packets: 1, spread: 1.25, flow: 0.4, bloom: 0.8 })
-          scene.blocks.forEach((b) => Object.assign(b, { on: 1, scale: 1 }))
-          scene.links.forEach((l) => (l.draw = 1))
+      // every block shows a real hash chained from the genesis hash, once both the scene and the hash exist
+      const labelBlocks = async () => {
+        if (!scene || !mined) return
+        await document.fonts.ready
+        let prev = mined.hash
+        for (let i = 0; i < scene.blocks.length; i++) {
+          const h = i === 0 ? mined.hash : await sha256(`${prev}|block|${i}`)
+          if (cancelled || !scene) return
+          scene.drawLabel(scene.blocks[i], i, h)
+          prev = h
         }
-        release()
-      }
-      // mining + labels normally finish in under 6 s, even on slow machines; the clock runs only while
-      // the tab is visible (a hidden tab would otherwise skip the intro it never showed)
-      const NOT_STARTED = 'the intro had not started 9 s after the page was shown (loading or mining stalled)'
-      const arm = (ms: number, reason: string) => {
-        window.clearTimeout(watchdog)
-        if (!settled) watchdog = window.setTimeout(() => revealNow(reason), ms)
-      }
-      const onVisibility = () => { if (!document.hidden && !introStarted) arm(9000, NOT_STARTED) }
-      document.addEventListener('visibilitychange', onVisibility)
-      if (!document.hidden) arm(9000, NOT_STARTED)
-
-      const runIntro = (sc: GenesisScene | null, rm: boolean) => {
-        if (settled || introStarted) return
-        introStarted = true
-        // the intro timeline itself lasts ~4.5 s; if it has not released the page by then, finish it
-        arm(8000, 'the intro was still running 8 s after it started')
-        try {
-          playIntro(sc, rm)
-        } catch (err) {
-          console.error('[intro]', err)
-          revealNow(`error: ${(err as Error).message}`)
-        }
+        scene.uploadLabels()
       }
 
-      const playIntro = (sc: GenesisScene | null, rm: boolean) => {
-        const words = q('.hero-title')[0]
-        const tl = gsap.timeline({ defaults: { ease: EASE_OUT }, onComplete: release })
-        introTl = tl
-        const st = sc?.state
-
-        if (rm) {
-          bus.intro = 'skipped by design: the device asks for reduced motion (Windows: Settings → Accessibility → Visual effects → Animation effects)'
-          words?.classList.add('ready')
-          gsap.set(q('.miner'), { autoAlpha: 0 })
-          gsap.set(q('.hero-eyebrow, .hero-sub, .scroll-hint'), { autoAlpha: 1, y: 0 })
-          if (header) gsap.set(header, { autoAlpha: 1, y: 0 })
-          if (sc && st) {
-            Object.assign(st, { intro: 0, packets: 1 })
-            sc.blocks.forEach((b) => Object.assign(b, { on: 1, scale: 1 }))
-            sc.links.forEach((l) => (l.draw = 1))
+      // 2. The 3D chain, only on devices that render it on a GPU, after load and idle.
+      const verdict = sceneVerdict()
+      if (!verdict.ok) {
+        document.documentElement.classList.add('nogl')
+        bus.gl = `off: ${verdict.why}`
+      } else {
+        afterIdle(async () => {
+          if (cancelled || !canvas.current) return
+          try {
+            const { GenesisScene } = await import('@/scene/genesis')
+            if (cancelled || !canvas.current) return
+            scene = new GenesisScene(canvas.current, {
+              mobile,
+              reduced,
+              onContextLost: () => {
+                document.documentElement.classList.add('nogl')
+                bus.gl = 'off: the GPU dropped the WebGL context'
+              },
+            })
+            scene.start()
+            bus.gl = `full (${scene.gpu})`
+            canvas.current.classList.add('on')
+            playScene(scene)
+            labelBlocks()
+          } catch (err) {
+            document.documentElement.classList.add('nogl')
+            bus.gl = `off: ${(err as Error).message}`
           }
-          release()
-          return
-        }
-
-        bus.intro = 'running'
-        // a frame stalled by more than 0.5 s (shader compile, texture upload, a busy main thread) pauses the
-        // intro instead of jumping past it; SmoothScroll's lagSmoothing(0) is restored in release()
-        gsap.ticker.lagSmoothing(500, 33)
-        gsap.ticker.add(trackFrames)
-        tl.addLabel('suck', 0.35)
-        if (st) {
-          tl.to(st, { rush: 2.6, suck: 1, spread: 0.45, duration: 0.6, ease: EASE_IN_OUT }, 'suck')
-        }
-        tl.to(q('.miner'), { autoAlpha: 0, y: -14, duration: 0.5 }, 'suck')
-
-        tl.addLabel('ignite', '>-0.05')
-        if (sc && st) {
-          const g = sc.blocks[0]
-          tl.to(g, { on: 1, scale: 1, duration: 0.9 }, 'ignite')
-            .set(st, { bloom: 2.6, rgb: 0.014, shake: 0.22, exposure: 1.6 }, 'ignite')
-            .to(st, { bloom: 0.9, rgb: 0.0012, exposure: 1, duration: 1.6, ease: 'expo.out' }, 'ignite')
-            .to(st, { shake: 0, duration: 0.9, ease: 'power2.out' }, 'ignite')
-            .to(st, { rush: 0, duration: 1.4, ease: 'power2.out' }, 'ignite')
-            .to(st, { suck: 0, spread: 1.25, duration: 2, ease: EASE_IN_OUT }, 'ignite')
-            .call(() => sc.faceRingToCamera(), undefined, 'ignite')
-            .fromTo(sc.ring.scale, { x: 0.5, y: 0.5, z: 0.5 }, { x: 10, y: 10, z: 10, duration: 1.6 }, 'ignite')
-            .fromTo(sc.ring.material as unknown as { opacity: number }, { opacity: 0.95 }, { opacity: 0, duration: 1.6, ease: 'power2.out' }, 'ignite')
-            // camera dollies back from the genesis block to the hero framing
-            .to(st, { intro: 0, duration: 2.6, ease: EASE_IN_OUT }, 'ignite+=0.2')
-          // the chain extends: link, then block, one after another
-          sc.links.forEach((l, i) => {
-            const at = `ignite+=${0.4 + i * 0.13}`
-            tl.to(l, { draw: 1, duration: 0.34, ease: 'power2.out' }, at)
-            tl.to(sc.blocks[i + 1], { on: 1, scale: 1, duration: 0.7 }, `${at}+=0.22`)
-          })
-          tl.to(st, { packets: 1, duration: 0.8, ease: 'power2.out' }, `ignite+=${0.4 + sc.links.length * 0.13}`)
-        }
-
-        // type: masked words rise, then the rest of the UI
-        tl.addLabel('type', 'ignite+=0.9')
-        if (words) {
-          const split = new SplitText(words, { type: 'words', mask: 'words' })
-          gsap.set(split.words, { yPercent: 110 })
-          words.classList.add('ready')
-          splits.push(split)
-          tl.to(split.words, { yPercent: 0, duration: 1.15, stagger: 0.045 }, 'type')
-          tl.call(() => split.revert(), undefined, '>+0.05')
-        }
-        tl.to(q('.hero-eyebrow, .hero-sub, .scroll-hint'), { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.09, ease: 'power4.out' }, 'type+=0.55')
-        if (header) tl.to(header, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power4.out' }, 'type+=0.6')
-        tl.call(() => startArcs(), undefined, 'type+=1.4')
+        })
       }
 
-      // "current arc" label scrambles through the arcs while the hero is visible; a bar under it fills
-      // up to the next one (ARC_HOLD seconds per arc), and a click switches at once and restarts the bar
+      // the genesis block ignites and the chain extends behind the text; nothing on the page waits for it
+      const playScene = (sc: GenesisScene) => {
+        const st = sc.state
+        const tl = gsap.timeline({ defaults: { ease: EASE_OUT } })
+        tl.to(st, { alpha: 1, duration: 1.2, ease: 'power2.out' }, 0)
+          .to(st, { spread: 1.9, flow: 0.55, duration: 1.4, ease: EASE_IN_OUT }, 0)
+        tl.addLabel('ignite', 0.5)
+        const g = sc.blocks[0]
+        tl.to(g, { on: 1, scale: 1, duration: 0.9 }, 'ignite')
+          .set(st, { bloom: 1.8, exposure: 1.35 }, 'ignite')
+          .to(st, { bloom: 0.9, exposure: 1, duration: 1.4, ease: 'expo.out' }, 'ignite')
+          .to(st, { spread: 1.25, flow: 0.4, duration: 1.8, ease: EASE_IN_OUT }, 'ignite')
+          .call(() => sc.faceRingToCamera(), undefined, 'ignite')
+          .fromTo(sc.ring.scale, { x: 0.5, y: 0.5, z: 0.5 }, { x: 10, y: 10, z: 10, duration: 1.6 }, 'ignite')
+          .fromTo(sc.ring.material as unknown as { opacity: number }, { opacity: 0.8 }, { opacity: 0, duration: 1.6, ease: 'power2.out' }, 'ignite')
+          // camera dollies back from the genesis block to the hero framing
+          .to(st, { intro: 0, duration: 2.2, ease: EASE_IN_OUT }, 'ignite+=0.1')
+        sc.links.forEach((l, i) => {
+          const at = `ignite+=${0.35 + i * 0.12}`
+          tl.to(l, { draw: 1, duration: 0.34, ease: 'power2.out' }, at)
+          tl.to(sc.blocks[i + 1], { on: 1, scale: 1, duration: 0.7 }, `${at}+=0.2`)
+        })
+        tl.to(st, { packets: 1, duration: 0.8, ease: 'power2.out' }, `ignite+=${0.35 + sc.links.length * 0.12}`)
+      }
+
+      // "current arc" label scrambles through the arcs once; a bar under it fills up to the next one
+      // (ARC_HOLD seconds per arc). Paused while hovered or focused; a click hands control to the visitor
+      // and stops the automatic cycle (WCAG 2.2.2: nothing moves longer than 5 s on its own).
       const ARC_HOLD = 3
       const startArcs = () => {
         const el = q('.arc-text')[0]
         const bar = q('.arc-bar')[0]
-        if (!el || !bar || reduced) return
+        if (!el || !bar || reduced || cancelled) return
         let i = 0
         const next = () => {
           if (window.scrollY > window.innerHeight * 0.9 || document.hidden) return
           i = (i + 1) % ARCS.length
           gsap.to(el, { duration: 0.5, overwrite: true, scrambleText: { text: ARCS[i].label, chars: '0123456789abcdef', speed: 1 } })
         }
-        // one round only (it ends back on the first arc), paused while hovered or focused; a click
-        // hands control to the visitor and stops the automatic cycle (WCAG 2.2.2, nothing moves > 5 s on its own)
         const stop = () => { arcTl?.kill(); arcTl = null; gsap.set(bar, { scaleX: 0 }) }
         arcTl = gsap.timeline({ repeat: ARCS.length - 1, onComplete: stop })
         arcTl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: ARC_HOLD, ease: 'none', immediateRender: true }).call(next)
@@ -300,11 +191,7 @@ export function HeroGenesis({ lang }: { lang: Lang }) {
           next()
         }
       }
-
-      init().catch((err) => {
-        console.error('[intro]', err)
-        revealNow(`error: ${(err as Error).message}`)
-      })
+      timers.push(window.setTimeout(startArcs, 2200))
 
       // The canvas is fixed behind the page, so it always "intersects" the viewport. Between the
       // chain and the outro the opaque .solid sections hide it completely; stop rendering there.
@@ -320,16 +207,13 @@ export function HeroGenesis({ lang }: { lang: Lang }) {
         : null
 
       return () => {
+        cancelled = true
         cover?.kill()
         bus.covered = false
-        cancelled = true
-        window.clearTimeout(watchdog)
-        document.removeEventListener('visibilitychange', onVisibility)
+        timers.forEach((id) => window.clearTimeout(id))
         arcTl?.kill()
-        splits.forEach((sp) => sp.revert())
         scene?.dispose()
-        bus.introPending = false
-        bus.lenis?.start()
+        scene = null
       }
     },
     { scope: root },
@@ -342,20 +226,8 @@ export function HeroGenesis({ lang }: { lang: Lang }) {
       <canvas ref={canvas} className="gl" aria-hidden="true" />
       <div className="vignette" aria-hidden="true" />
 
-      <div className="miner" aria-live="polite">
-        <div>
-          <div className="m-row"><span>&gt; task</span><span>{t(UI.mining.task, lang)}</span></div>
-          <div className="m-row"><span>target</span><span>00000…</span></div>
-          <div className="m-row"><span>nonce</span><span className="m-nonce">0</span></div>
-          <div className="m-row"><span>hash/s</span><span className="m-rate">…</span></div>
-          <div className="m-row"><span>sha-256</span><span className="m-hash">…</span></div>
-          <div className="m-bar"><i /></div>
-          <div className="m-status blink">{t(UI.mining.searching, lang)}</div>
-        </div>
-      </div>
-
       <section className="hero" id="top">
-        <div className="hero-eyebrow">{t(UI.heroEyebrow, lang)} · <b className="g-hash">mining…</b></div>
+        <div className="hero-eyebrow">{t(UI.heroEyebrow, lang)} · <b className="g-hash">{t(UI.mining.short, lang)} 0</b></div>
         <h1 className={`hero-title${t(SITE.tagline, lang).length > 52 ? ' long' : ''}`}>{t(SITE.tagline, lang)}</h1>
         <div className="hero-sub">
           <p className="hero-lede">{t(SITE.identity, lang)}</p>

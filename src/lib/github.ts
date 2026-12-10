@@ -1,6 +1,7 @@
 import { CURATED } from '@/content/projects'
 import { SITE } from '@/content/site'
-import type { Category, Project } from '@/content/types'
+import type { Category, Project, ProjectCard } from '@/content/types'
+import { repoNote } from '@/content/repos'
 import { renderReadme } from './markdown'
 
 type Repo = {
@@ -51,7 +52,7 @@ async function getRaw(url: string): Promise<string | null> {
   }
 }
 
-const CATEGORY_TOPICS: Category[] = ['web3', 'ml', 'fullstack', 'tools']
+const CATEGORY_TOPICS: Category[] = ['web3', 'ml', 'ai', 'desktop', 'fullstack', 'tools']
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 function categoriesFrom(topics: string[]): Category[] {
@@ -60,6 +61,13 @@ function categoriesFrom(topics: string[]): Category[] {
 }
 
 let cache: Promise<Project[]> | null = null
+let repoCount = 0
+
+/** How many public, non-fork repos the profile has (0 when GitHub could not be read at build time). */
+export async function getPublicRepoCount(): Promise<number> {
+  await getProjects()
+  return repoCount
+}
 
 /** All projects: curated case studies merged with every public repo on GitHub. */
 export function getProjects(): Promise<Project[]> {
@@ -70,7 +78,10 @@ export function getProjects(): Promise<Project[]> {
 async function load(): Promise<Project[]> {
   const user = SITE.githubUser
   const repos = (await getJson<Repo[]>(`${API}/users/${user}/repos?per_page=100&type=owner&sort=pushed`)) ?? []
-  const visible = repos.filter((r) => !r.private && !(r.topics ?? []).includes('portfolio-hide') && r.name.toLowerCase() !== `${user}.github.io`)
+  // own work only: public, not a fork, not hidden by a topic or by REPO_NOTES
+  const own = repos.filter((r) => !r.private && !r.fork)
+  repoCount = own.length
+  const visible = own.filter((r) => !(r.topics ?? []).includes('portfolio-hide') && !repoNote(r.name)?.hide && r.name.toLowerCase() !== `${user}.github.io`)
   const byName = new Map(visible.map((r) => [r.name.toLowerCase(), r]))
   console.log(`[github] token: ${process.env.GITHUB_TOKEN ? 'set' : 'NOT set'} · ${visible.length} public repos listed`)
 
@@ -123,27 +134,38 @@ async function load(): Promise<Project[]> {
         usedSlugs.add(slug)
         const topics = r.topics ?? []
         const desc = r.description ?? ''
+        const note = repoNote(r.name)
+        const fromTopics = categoriesFrom(topics)
         return {
           slug,
           title: r.name,
-          summary: { en: desc, id: desc },
-          categories: categoriesFrom(topics),
+          summary: note?.summary ?? { en: desc, id: desc },
+          // GitHub topics and REPO_NOTES both count; 'other' only when neither says anything
+          categories: note ? [...new Set([...fromTopics.filter((c) => c !== 'other'), ...note.categories])] : fromTopics,
           journeys: [],
           stats: [],
           stack: [r.language, ...topics.filter((t) => !CATEGORY_TOPICS.includes(t as Category) && !t.startsWith('portfolio'))].filter(Boolean) as string[],
-          featured: topics.includes('portfolio-featured'),
-          fork: r.fork,
+          featured: topics.includes('portfolio-featured') || !!note?.featured,
+          fork: false,
           repoUrl: r.html_url,
           homepage: r.homepage || undefined,
           stars: r.stargazers_count,
           language: r.language ?? undefined,
           pushedAt: r.pushed_at,
-          readme: r.fork ? undefined : await readmeFor(r),
+          readme: await readmeFor(r),
         }
       }),
   )
 
+  // featured repos (BookmarkMaster, MediaVault, …) right after the case studies; GitHub's push order otherwise
+  rest.sort((a, b) => Number(b.featured) - Number(a.featured))
   return [...featured, ...rest]
+}
+
+/** the slim card data client components receive (see ProjectCard) */
+export function toCard(p: Project): ProjectCard {
+  const { readme, caseStudy, gallery: _gallery, team: _team, ...rest } = p
+  return { ...rest, hasCase: !!caseStudy, hasReadme: !!readme }
 }
 
 export async function getProject(slug: string) {

@@ -9,7 +9,7 @@ import { SITE, SOCIALS } from '@/content/site'
 import { UI, href, t } from '@/content/i18n'
 import { bus } from '@/scene/bus'
 import { RevealText } from '../motion/Reveal'
-import { openTerminal } from '../Terminal'
+import { openTerminal } from '../terminalEvents'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
@@ -27,7 +27,8 @@ export function Outro({ lang }: { lang: Lang }) {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from(gsap.utils.toArray('.outro-row > *', root.current), {
-          autoAlpha: 0, y: 24, duration: 0.9, ease: 'power4.out', stagger: 0.08,
+          // opacity, not autoAlpha: the contact links stay in the tab order before they scroll in
+          opacity: 0, y: 24, duration: 0.9, ease: 'power4.out', stagger: 0.08,
           scrollTrigger: { trigger: root.current, start: 'top 55%', toggleActions: 'play none none reverse' },
         })
       })
