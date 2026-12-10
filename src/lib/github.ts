@@ -21,17 +21,33 @@ type Repo = {
 }
 
 const API = 'https://api.github.com'
+// Set when GitHub rejects GITHUB_TOKEN (expired or revoked: fine-grained tokens expire, 30 days by default).
+// The build then carries on without it: public data needs no token, only a lower rate limit (60 requests an
+// hour). Without this, an expired token silently emptied /work (it happened in December 2026).
+let tokenRejected = false
+const useToken = () => !!process.env.GITHUB_TOKEN && !tokenRejected
 const headers = (accept = 'application/vnd.github+json'): HeadersInit => {
   const h: Record<string, string> = { Accept: accept, 'User-Agent': 'masterputra-tech-build', 'X-GitHub-Api-Version': '2022-11-28' }
-  if (process.env.GITHUB_TOKEN) h.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
+  if (useToken()) h.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
   return h
+}
+
+/** fetch from the GitHub API; on 401 with a token, drop the token for the rest of the build and retry once */
+async function ghFetch(url: string, accept?: string): Promise<Response> {
+  const res = await fetch(url, { headers: headers(accept), cache: 'force-cache' })
+  if (res.status === 401 && useToken()) {
+    tokenRejected = true
+    console.warn('[github] GITHUB_TOKEN was rejected (401: expired or revoked); continuing without it. Renew it in the Cloudflare build variables.')
+    return fetch(url, { headers: headers(accept), cache: 'force-cache' })
+  }
+  return res
 }
 
 async function getJson<T>(url: string): Promise<T | null> {
   try {
-    const res = await fetch(url, { headers: headers(), cache: 'force-cache' })
+    const res = await ghFetch(url)
     if (!res.ok) {
-      // Visible in the build log: a missing/expired GITHUB_TOKEN shows up as 401 or 403 here.
+      // Visible in the build log: 403 with "rate limit remaining: 0" means the anonymous limit was hit.
       console.warn(`[github] ${res.status} ${res.statusText} for ${url} (rate limit remaining: ${res.headers.get('x-ratelimit-remaining') ?? '?'})`)
       return null
     }
@@ -44,7 +60,7 @@ async function getJson<T>(url: string): Promise<T | null> {
 
 async function getRaw(url: string): Promise<string | null> {
   try {
-    const res = await fetch(url, { headers: headers('application/vnd.github.raw+json'), cache: 'force-cache' })
+    const res = await ghFetch(url, 'application/vnd.github.raw+json')
     if (!res.ok) return null
     return await res.text()
   } catch {
@@ -83,7 +99,7 @@ async function load(): Promise<Project[]> {
   repoCount = own.length
   const visible = own.filter((r) => !(r.topics ?? []).includes('portfolio-hide') && !repoNote(r.name)?.hide && r.name.toLowerCase() !== `${user}.github.io`)
   const byName = new Map(visible.map((r) => [r.name.toLowerCase(), r]))
-  console.log(`[github] token: ${process.env.GITHUB_TOKEN ? 'set' : 'NOT set'} · ${visible.length} public repos listed`)
+  console.log(`[github] token: ${!process.env.GITHUB_TOKEN ? 'NOT set' : tokenRejected ? 'set but REJECTED (expired?)' : 'set'} · ${visible.length} public repos listed`)
 
   const readmeFor = async (repo: Repo) => {
     const [en, id] = await Promise.all([
