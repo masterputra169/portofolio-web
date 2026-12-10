@@ -247,7 +247,7 @@ export function HeroGenesis({ lang }: { lang: Lang }) {
               <span key={s.key} className={s.key === 'x' ? 'soc-x' : 'soc-item'}>
                 {s.key === 'x' ? (
                   <button type="button" className="soc-av" onClick={openXProfile} aria-haspopup="dialog" aria-label={t(UI.viewProfile, lang)}>
-                    <img src={SITE.xProfile.avatar} alt="" width={26} height={26} />
+                    <img src={SITE.xProfile.avatar} alt={t(UI.xAvatar, lang)} width={26} height={26} />
                   </button>
                 ) : null}
                 <a href={s.url} rel="me noopener" target="_blank"><span>{s.label}</span> {s.handle}</a>

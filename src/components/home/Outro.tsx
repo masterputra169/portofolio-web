@@ -55,7 +55,7 @@ export function Outro({ lang }: { lang: Lang }) {
         <a className={SITE.email ? 'cta' : 'cta p'} href={`https://github.com/${SITE.githubUser}`} target="_blank" rel="noopener" onPointerMove={onMove} onPointerLeave={onLeave}>{t(UI.allRepos, lang)} ↗</a>
         {SOCIALS.filter((s) => s.key !== 'github').map((s) => (
           <a key={s.key} className="cta" href={s.url} target="_blank" rel="me noopener" onPointerMove={onMove} onPointerLeave={onLeave}>
-            {s.key === 'x' ? <img className="cta-av" src={SITE.xProfile.avatar} alt="" width={24} height={24} /> : null}
+            {s.key === 'x' ? <img className="cta-av" src={SITE.xProfile.avatar} alt={t(UI.xAvatar, lang)} width={24} height={24} /> : null}
             {s.label} {s.handle} ↗
           </a>
         ))}

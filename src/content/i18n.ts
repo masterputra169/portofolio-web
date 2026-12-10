@@ -25,6 +25,7 @@ export const UI = {
   elsewhere: { en: 'Elsewhere', id: 'Di tempat lain' },
   onX: { en: 'on X', id: 'di X' },
   viewProfile: { en: 'View profile', id: 'Lihat profil' },
+  xAvatar: { en: 'masterputra’s avatar on X', id: 'Avatar masterputra di X' },
   aka: { en: 'online as', id: 'di dunia online' },
   openOnX: { en: 'Open on X', id: 'Buka di X' },
   close: { en: 'Close', id: 'Tutup' },

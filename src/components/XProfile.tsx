@@ -21,7 +21,7 @@ export function XProfileBadge({ lang }: { lang: Lang }) {
   return (
     <div className="xbadge">
       <button type="button" className="xbadge-av" onClick={openXProfile} aria-haspopup="dialog" aria-label={t(UI.viewProfile, lang)}>
-        <img src={SITE.xProfile.avatar} alt="" width={104} height={104} />
+        <img src={SITE.xProfile.avatar} alt={t(UI.xAvatar, lang)} width={104} height={104} />
       </button>
       <button type="button" className="xbadge-text" onClick={openXProfile} aria-haspopup="dialog">
         <span className="xbadge-aka">{t(UI.aka, lang)}</span>
@@ -70,7 +70,7 @@ export function XProfileDialog({ lang }: { lang: Lang }) {
         </figure>
         <div className="xm-side">
           <div className="xm-head">
-            <img src={SITE.xProfile.avatar} alt="" width={56} height={56} />
+            <img src={SITE.xProfile.avatar} alt={t(UI.xAvatar, lang)} width={56} height={56} />
             <div>
               <h2 id="xm-title">{SITE.xProfile.name}</h2>
               <span>{X.handle}</span>
