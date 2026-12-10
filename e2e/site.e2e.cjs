@@ -26,7 +26,8 @@ const ok = (name, pass, info = '') => { results.push({ name, pass, info }); cons
     const errs = []
     p.on('pageerror', (e) => errs.push('pageerror: ' + e.message))
     p.on('console', (m) => { if (m.type() === 'error' && !IGNORE.test(m.text())) errs.push('console: ' + m.text().slice(0, 120)) })
-    p.on('requestfailed', (r) => { if (!IGNORE.test(r.url())) errs.push('failed: ' + r.url()) })
+    // ERR_ABORTED is a request the browser cancelled itself (a prefetch still in flight when the tab closes), not a failure of the site
+    p.on('requestfailed', (r) => { const why = r.failure()?.errorText || ''; if (!IGNORE.test(r.url()) && !/ERR_ABORTED/.test(why)) errs.push(`failed: ${r.url()} (${why})`) })
     const res = await p.goto(u, { waitUntil: 'networkidle' })
     await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)) } scrollTo(0, 0) })
     await p.waitForTimeout(400)
