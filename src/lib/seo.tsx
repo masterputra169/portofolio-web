@@ -82,7 +82,10 @@ export function profilePageJsonLd(lang: Lang) {
     '@type': 'ProfilePage',
     url: abs(href(lang, '/about/')),
     inLanguage: lang,
-    mainEntity: { '@id': abs('/#person') },
+    // the Person written out here, not only referenced by @id: Google reads each JSON-LD block on its own,
+    // so a bare reference showed an empty mainEntity in Search Console
+    mainEntity: (({ '@context': _ctx, ...person }) => person)(personJsonLd(lang)),
+    dateCreated: '2026-11-04',
     dateModified: process.env.NEXT_PUBLIC_BUILD_DATE,
   }
 }
