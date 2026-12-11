@@ -124,8 +124,9 @@ export function profilePageJsonLd(lang: Lang) {
     // the Person written out here, not only referenced by @id: Google reads each JSON-LD block on its own,
     // so a bare reference showed an empty mainEntity in Search Console
     mainEntity: (({ '@context': _ctx, ...person }) => person)(personJsonLd(lang)),
-    dateCreated: '2026-11-04',
-    dateModified: process.env.NEXT_PUBLIC_BUILD_DATE,
+    // the site's first commit, and this build; full date-times, since Google rejects a bare date here
+    dateCreated: '2026-11-04T08:50:36Z',
+    dateModified: process.env.NEXT_PUBLIC_BUILD_TIME,
   }
 }
 
@@ -144,14 +145,17 @@ export function projectJsonLd(p: Project, lang: Lang) {
   }
 }
 
+/** A note's date (YYYY-MM-DD) as an ISO 8601 date-time: midnight in Kediri (WIB, UTC+7), where it was written. */
+const noteTime = (d: string) => `${d}T00:00:00+07:00`
+
 export function noteJsonLd(n: { slug: string; date: string; title: Record<Lang, string>; description: Record<Lang, string>; tags: string[] }, lang: Lang) {
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: n.title[lang],
     description: n.description[lang],
-    datePublished: n.date,
-    dateModified: n.date,
+    datePublished: noteTime(n.date),
+    dateModified: noteTime(n.date),
     inLanguage: lang,
     keywords: n.tags.join(', '),
     url: abs(href(lang, `/notes/${n.slug}/`)),

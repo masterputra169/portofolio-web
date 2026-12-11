@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_BUILD_SHA: (process.env.WORKERS_CI_COMMIT_SHA ?? process.env.GITHUB_SHA ?? process.env.CF_PAGES_COMMIT_SHA ?? 'local').slice(0, 7),
     NEXT_PUBLIC_BUILD_DATE: new Date().toISOString().slice(0, 10),
+    // full ISO 8601 date-time with time zone: structured data needs it (Search Console rejects a bare date)
+    NEXT_PUBLIC_BUILD_TIME: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
   },
 }
 

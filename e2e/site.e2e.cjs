@@ -107,6 +107,18 @@ const ok = (name, pass, info = '') => { results.push({ name, pass, info }); cons
     await p.close()
   }
 
+  // ---------- 1e. structured data: every date is a full ISO 8601 date-time (Search Console rejects a bare date) ----------
+  {
+    const bad = []
+    for (const u of ['/about/', '/id/about/', '/notes/model-said-88-won-68/', '/id/notes/usdc-to-qris-indonesia/']) {
+      const html = await (await ctx.request.get(BASE + u)).text()
+      for (const [, key, val] of html.matchAll(/"(date[A-Za-z]*)":"([^"]*)"/g)) {
+        if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})$/.test(val)) bad.push(`${u} ${key}=${val}`)
+      }
+    }
+    ok('structured-data dates are full date-times', bad.length === 0, bad.join(' | ') || 'ISO 8601 with time zone')
+  }
+
   // ---------- 2. every internal link answers ----------
   const bad = []
   for (const l of internal) {
