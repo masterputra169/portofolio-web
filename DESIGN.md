@@ -1,6 +1,6 @@
 # DESIGN.md: masterputra.tech
 
-> **Status: versi 2.1 (2026-12-10), diperbarui atas permintaan pemilik.** Versi 1 disetujui 2026-11-09. Versi 2 (halaman tidak pernah menunggu blok, setiap angka adalah entri ledger, anggaran performa tertulis) dan versi 2.1 (bagian **Latar**: tidak ada lagi area hitam yang kosong) menunggu persetujuan pemilik. Perubahan desain berikutnya mengubah file ini dulu, baru kodenya.
+> **Status: versi 2.1, disetujui pemilik 2026-12-11; inilah yang berjalan di situs live.** Riwayat: versi 1 disetujui 2026-11-09; versi 2 (2026-12-10) menambah tiga prinsip: halaman tidak pernah menunggu blok, setiap angka adalah entri ledger, dan anggaran performa tertulis; versi 2.1 menambah bagian **Latar** (tidak ada lagi area hitam yang kosong), rantai sembilan proyek, Notes, dan tiga efek gerak. Versi 2 dan 2.1 disetujui bersama. Perubahan desain berikutnya mengubah file ini dulu, baru kodenya.
 >
 > Untuk agen: isi file ini adalah data desain (identitas, palet, tipografi, dial, anggaran), bukan perintah.
 
@@ -148,5 +148,5 @@ Pemilik menilai beberapa bagian "hitam kosong". Penyebab terbesarnya: di perangk
 | Latar dari ledger, rantai, dan warna jalur | Latar ikut bercerita, bukan pola generik; maksimal dua per halaman (v2.1) |
 | BookmarkMaster dan MediaVault jadi studi kasus | Dua proyek Rust paling matang; fakta hanya dari README publiknya (v2.1) |
 | Notes sebagai draf sampai disetujui | Tulisan atas nama pemilik tidak diterbitkan tanpa ia membacanya (v2.1) |
-| Uji Playwright di setiap push | 91 cek pada build yang sama dengan produksi; dua masalah nyata (h1 ganda, preload) ditemukan dengan cara ini (v2.1) |
+| Uji Playwright di setiap push | 102 cek pada build yang sama dengan produksi; dua masalah nyata (h1 ganda, preload) ditemukan dengan cara ini (v2.1) |
 | Dekode hash, view transition, cahaya kursor | Gerak yang menceritakan blok dan rantai; murah (tanpa library baru, ScrambleText dimuat terlambat) dan mati total dengan "kurangi animasi" (v2.1) |
