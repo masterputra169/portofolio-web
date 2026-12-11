@@ -116,6 +116,7 @@ export function Terminal({ startOpen = false }: { startOpen?: boolean }) {
         return print([
           `intro     ${esc(bus.intro)}`,
           bus.introInfo ? `timing    ${esc(bus.introInfo)}` : '',
+          bus.litInfo ? `          ${esc(bus.litInfo)}` : '',
           `3d scene  ${esc(bus.gl)}`,
           fallback ? 'note      the scripts took over 15 s to load, so the page showed its static layout first' : '',
           bus.genesisHash ? '' : `<span class="m">the genesis block is mined on the home page; open it, then type intro</span>`,

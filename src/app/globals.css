@@ -192,6 +192,21 @@ a:hover { color: var(--acc); }
 .cs-s3 { stroke: var(--ai); }
 .nogl .cs-streams { animation: streams-in 1.8s var(--ease-out) 0.3s both; }
 @keyframes streams-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+/* the hero drawing waits for the hash: streams flow (mining), then block #0 lights up and the chain extends.
+   HeroGenesis adds .mined when the nonce is found. */
+.still-hero .cs-gen path { stroke: var(--line-2); transition: stroke 0.5s var(--ease-out), fill 0.5s var(--ease-out); }
+.still-hero .cs-gen .cs-t { fill: #17181c; }
+.still-hero .cs-gen text { fill: var(--mut); transition: fill 0.5s var(--ease-out); }
+.still-hero .cs-far, .still-hero .cs-links path { opacity: 0; transition: opacity 0.6s var(--ease-out); }
+.still-hero > svg > ellipse { opacity: 0; transition: opacity 0.9s var(--ease-out); }
+.still-hero.mined .cs-gen path { stroke: var(--acc); }
+.still-hero.mined .cs-gen .cs-t { fill: #2b170c; }
+.still-hero.mined .cs-gen text { fill: var(--acc); }
+.still-hero.mined > svg > ellipse { opacity: 1; }
+.still-hero.mined .cs-links path { opacity: 1; transition-delay: 0.15s; }
+.still-hero.mined .cs-f1 { opacity: 1; transition-delay: 0.3s; }
+.still-hero.mined .cs-f2 { opacity: 0.7; transition-delay: 0.45s; }
+.still-hero.mined .cs-f3 { opacity: 0.45; transition-delay: 0.6s; }
 /* the mining log behind the hero chain: the 54 real hashes that found block #0 */
 .still-hero { right: 0; top: 8vh; width: min(64vw, 1000px); height: 68vh; }
 .still-hero svg { -webkit-mask-image: linear-gradient(90deg, transparent 12%, #000 34%); mask-image: linear-gradient(90deg, transparent 12%, #000 34%); }

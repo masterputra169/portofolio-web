@@ -74,6 +74,9 @@ export function HeroGenesis({ lang }: { lang: Lang }) {
 
       // 1. Mine the genesis block in a worker while the visitor reads. The eyebrow shows the search as it runs.
       const hashEl = q('.g-hash')[0]
+      // the block ignites only once its hash is found: the scene and the SVG chain wait for this
+      let markMined: () => void = () => {}
+      const minedNow = new Promise<void>((res) => { markMined = res })
       const t0 = performance.now()
       const seed = `${SITE.url}|genesis|${new Date().toISOString().slice(0, 10)}|${Math.random().toString(36).slice(2, 8)}`
       mineOffThread(seed, {
@@ -89,6 +92,8 @@ export function HeroGenesis({ lang }: { lang: Lang }) {
           if (!reduced) gsap.fromTo(hashEl, { opacity: 0.35 }, { opacity: 1, duration: 0.6, ease: 'power2.out' })
         }
         bus.setMined(r.hash, r.ms)
+        q('.still-hero')[0]?.classList.add('mined')
+        markMined()
         bus.introInfo = `mined in ${(r.ms / 1000).toFixed(2)} s, ${((performance.now() - t0) / 1000).toFixed(1)} s after the page started`
         labelBlocks()
       })
@@ -138,14 +143,21 @@ export function HeroGenesis({ lang }: { lang: Lang }) {
         })
       }
 
-      // the genesis block ignites and the chain extends behind the text; nothing on the page waits for it
+      // the genesis block ignites and the chain extends behind the text once the hash is found; the text never waits for it
       const playScene = (sc: GenesisScene) => {
         const st = sc.state
         const tl = gsap.timeline({ defaults: { ease: EASE_OUT } })
         tl.to(st, { alpha: 1, duration: 1.2, ease: 'power2.out' }, 0)
           .to(st, { spread: 1.9, flow: 0.55, duration: 1.4, ease: EASE_IN_OUT }, 0)
         tl.addLabel('ignite', 0.5)
+        // the streams keep flowing (the mining); the genesis block lights up when the nonce is found, not before
+        if (!mined) {
+          // just before the label: a pause at the same time as 'ignite' would still fire the flash set at it
+          tl.addPause(0.49)
+          minedNow.then(() => { if (!cancelled) tl.resume() })
+        }
         const g = sc.blocks[0]
+        tl.call(() => { bus.litInfo = `block #0 lit ${((performance.now() - t0) / 1000).toFixed(2)} s after the page started` }, undefined, 'ignite')
         tl.to(g, { on: 1, scale: 1, duration: 0.9 }, 'ignite')
           .set(st, { bloom: 1.8, exposure: 1.35 }, 'ignite')
           .to(st, { bloom: 0.9, exposure: 1, duration: 1.4, ease: 'expo.out' }, 'ignite')

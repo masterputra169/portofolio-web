@@ -22,6 +22,8 @@ export const bus = {
   /** how the home intro ended, for the terminal's `intro` command */
   intro: 'not run on this page',
   introInfo: '',
+  // when the 3D genesis block lit up (it waits for the hash), for the terminal's `intro`
+  litInfo: '',
   /** true while the home intro is playing; smooth scrolling stays paused */
   introPending: false,
   genesisHash: '',

@@ -244,6 +244,25 @@ const ok = (name, pass, info = '') => { results.push({ name, pass, info }); cons
     await c.close()
   }
 
+  // ---------- 8c. genesis order: block #0 lights up only once its hash is found ----------
+  {
+    const p = await ctx.newPage()
+    await p.goto(BASE + '/', { waitUntil: 'commit' })
+    let litBeforeHash = false, sawMining = false, lit = false
+    for (let i = 0; i < 60 && !lit; i++) {
+      const f = await p.evaluate(() => ({ mined: !!document.querySelector('.still-hero.mined'), eyebrow: document.querySelector('.g-hash')?.textContent || '' })).catch(() => null)
+      if (f) {
+        const hashShown = /^0{4}/i.test(f.eyebrow.trim())
+        if (!hashShown && f.eyebrow) sawMining = true
+        if (f.mined && !hashShown) litBeforeHash = true
+        lit = f.mined
+      }
+      await p.waitForTimeout(100)
+    }
+    ok('genesis block lights up only after the nonce is found', lit && !litBeforeHash, `mining seen: ${sawMining}`)
+    await p.close()
+  }
+
   // ---------- 9. home: marquee, chain panels, drawing where 3D does not run ----------
   {
     const p = await ctx.newPage()
