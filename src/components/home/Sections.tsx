@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { versioned } from '@/lib/asset'
 import type { Lang } from '@/content/types'
 import { CERTIFICATES, EXPERIENCE, EXPERTISE } from '@/content/site'
 import { UI, href, t } from '@/content/i18n'
@@ -67,14 +68,14 @@ export function Certificates({ lang, all = false }: { lang: Lang; all?: boolean 
       <RevealGroup className="cert-grid">
         {CERTIFICATES.map((c, i) => (
           <TiltCard key={c.slug} className="rv cert">
-            <img src={`/certificates/${c.slug}.webp`} alt={`${c.title}, ${c.issuer}`} loading={all && i === 0 ? 'eager' : 'lazy'} fetchPriority={all && i === 0 ? 'high' : 'auto'} width={900} height={640} />
+            <img src={versioned(`/certificates/${c.slug}.webp`)} alt={`${c.title}, ${c.issuer}`} loading={all && i === 0 ? 'eager' : 'lazy'} fetchPriority={all && i === 0 ? 'high' : 'auto'} width={900} height={640} />
             <div className="cert-body">
               <span className="cert-date">{t(c.date, lang)}</span>
               {all ? <h2>{c.title}</h2> : <h3>{c.title}</h3>}
               <p className="cert-issuer">{c.issuer}</p>
               <p className="cert-topics">{t(c.topics, lang)}</p>
               <div className="cert-links">
-                <a href={`/certificates/${c.slug}.pdf`} target="_blank" rel="noopener">{t(UI.viewPdf, lang)} ↗</a>
+                <a href={versioned(`/certificates/${c.slug}.pdf`)} target="_blank" rel="noopener">{t(UI.viewPdf, lang)} ↗</a>
                 {c.verify ? <a href={c.verify} target="_blank" rel="noopener">{t(UI.verify, lang)} ↗</a> : null}
               </div>
             </div>

@@ -93,7 +93,17 @@ const ok = (name, pass, info = '') => { results.push({ name, pass, info }); cons
     await p.goto(BASE + '/work/polymarket-btc-15-minutes/', { waitUntil: 'domcontentloaded' })
     const og = await p.locator('meta[property="og:image"]').getAttribute('content')
     const img = await ctx.request.get(og.replace('https://masterputra.tech', BASE))
-    ok('a case study has its own share image', /\/og\/work\/polymarket-btc-15-minutes\.jpg$/.test(og) && img.status() === 200, og)
+    ok('a case study has its own share image', /\/og\/work\/polymarket-btc-15-minutes\.jpg(\?v=[0-9a-f]{8})?$/.test(og) && img.status() === 200, og)
+    await p.close()
+  }
+
+  // ---------- 1d. replaceable files carry a content hash, so browsers never show a stale copy ----------
+  {
+    const p = await ctx.newPage()
+    await p.goto(BASE + '/cv/', { waitUntil: 'domcontentloaded' })
+    const srcs = await p.$$eval('.cv-page img', (is) => is.map((i) => i.getAttribute('src')))
+    const pdf = await p.locator('a[download]').getAttribute('href')
+    ok('CV images and PDF links are versioned', srcs.length > 0 && srcs.every((s) => /\?v=[0-9a-f]{8}$/.test(s)) && /\?v=[0-9a-f]{8}$/.test(pdf), [...srcs, pdf].join(' '))
     await p.close()
   }
 

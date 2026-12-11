@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import nodePath from 'node:path'
 import type { Metadata } from 'next'
+import { versioned } from '@/lib/asset'
 import type { Lang, Project } from '@/content/types'
 import { CERTIFICATES, EXPERTISE, FAQ, SITE, SOCIALS } from '@/content/site'
 import { href, t } from '@/content/i18n'
@@ -43,7 +44,8 @@ function shareImage(lang: Lang, path: string): string {
 export function pageMeta({ lang, path, title, description, noindex = false, type = 'profile' }: { lang: Lang; path: string; title?: string; description?: string; noindex?: boolean; type?: 'profile' | 'article' }): Metadata {
   const desc = fitDescription(description ?? t(SITE.metaDescription, lang), lang)
   const url = abs(href(lang, path))
-  const image = abs(shareImage(lang, path))
+  // versioned: LinkedIn, WhatsApp and X cache a share image by its URL, so a redrawn image needs a new one
+  const image = abs(versioned(shareImage(lang, path)))
   return {
     title: title ?? { absolute: `${SITE.name} · ${t(SITE.role, lang)}` },
     description: desc,

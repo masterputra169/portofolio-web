@@ -18,6 +18,7 @@ import { Outro } from '@/components/home/Outro'
 import { RevealGroup, RevealText } from '@/components/motion/Reveal'
 import { WorkGrid } from '@/components/work/WorkGrid'
 import { Ambient } from '@/components/motion/Ambient'
+import { versioned } from '@/lib/asset'
 
 function Page({ lang, children, home = false }: { lang: Lang; children: ReactNode; home?: boolean }) {
   return (
@@ -228,16 +229,16 @@ export function CvView({ lang }: { lang: Lang }) {
         <RevealText as="h1" className="page-title">{t(UI.cvTitle, lang)}</RevealText>
         <p className="sec-lead">{t(UI.cvLead, lang)}</p>
         <div className="case-links">
-          <a className="cta p" href={mine.url} target="_blank" rel="noopener" type="application/pdf">{t(UI.openPdf, lang)} ↗</a>
-          <a className="cta" href={mine.url} download={mine.file}>{t(UI.downloadPdf, lang)} ↓</a>
+          <a className="cta p" href={versioned(mine.url)} target="_blank" rel="noopener" type="application/pdf">{t(UI.openPdf, lang)} ↗</a>
+          <a className="cta" href={versioned(mine.url)} download={mine.file}>{t(UI.downloadPdf, lang)} ↓</a>
           <Link prefetch={false} className="cta" href={href(other, '/cv/')} hrefLang={other} lang={other}>{t(UI.cvOther, lang)}</Link>
         </div>
       </section>
       <section className="section cv-pages" aria-label={t(UI.cvTitle, lang)}>
         {Array.from({ length: mine.pages }, (_, i) => (
-          <a key={i} href={mine.url} target="_blank" rel="noopener" className="cv-page">
+          <a key={i} href={versioned(mine.url)} target="_blank" rel="noopener" className="cv-page">
             <img
-              src={`/images/cv/cv-${lang}-${i + 1}.webp`}
+              src={versioned(`/images/cv/cv-${lang}-${i + 1}.webp`)}
               alt={`${t(UI.cvPage, lang)} ${i + 1} / ${mine.pages}`}
               width={1241}
               height={1754}
