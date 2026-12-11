@@ -43,6 +43,7 @@ export async function HomeView({ lang }: { lang: Lang }) {
         <Expertise lang={lang} />
         <Experience lang={lang} />
         <Certificates lang={lang} />
+        <LatestNotes lang={lang} />
       </div>
       <Outro lang={lang} />
     </Page>
@@ -260,6 +261,32 @@ export function CertificatesView({ lang }: { lang: Lang }) {
       </section>
       <Certificates lang={lang} all />
     </Page>
+  )
+}
+
+/** BLOCK #7 on the home page: the three newest notes, as the same ledger list as /notes/. */
+function LatestNotes({ lang }: { lang: Lang }) {
+  const notes = publishedNotes().slice(0, 3)
+  if (!notes.length) return null
+  return (
+    <section className="section notes-list home-notes" id="notes">
+      <div className="sec-head">
+        <span className="eyebrow">BLOCK #7</span>
+        <RevealText className="sec-title">{t(UI.notesTitle, lang)}</RevealText>
+      </div>
+      <ol>
+        {notes.map((n) => (
+          <li key={n.slug}>
+            <Link prefetch={false} href={href(lang, `/notes/${n.slug}/`)}>
+              <time dateTime={n.date}>{fmtDate(n.date, lang)}</time>
+              <b>{t(n.title, lang)}</b>
+              <span>{t(n.description, lang)}</span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+      <Link prefetch={false} className="more" href={href(lang, '/notes/')}>{t(UI.allNotes, lang)}</Link>
+    </section>
   )
 }
 

@@ -54,6 +54,12 @@ Set `GITHUB_TOKEN` when building locally to avoid GitHub's unauthenticated rate 
 
 Articles live in `src/content/notes.ts` (Markdown, EN and ID). A note with `draft: true` is built at `/notes/<slug>/` for review but is `noindex` and kept out of the sitemap, `/notes/` and the header; set it to `false` to publish (and add it to `public/llms.txt`).
 
+Notes also publish as RSS at `/notes/rss.xml` and `/id/notes/rss.xml` (full text).
+
+### Share images
+
+Each case study and note has its own 1200×630 image in `public/og/` (`public/og/id/` for Indonesian), drawn from the built pages with the site's fonts. After changing a title, numbers or screenshots, rebuild, serve `./out`, run `BASE=http://localhost:4173 npm run og` and commit the images. Pages without one use `og.jpg`.
+
 ### End-to-end tests
 
 `e2e/site.e2e.cjs` runs about 90 Playwright checks: every page and internal link, the terminal, pop-ups, filters, the chain, phone layouts, axe (WCAG 2.2 AA) and the draft rules for notes. CI runs it on every push against the build served by `wrangler dev`. Locally:
@@ -64,6 +70,8 @@ npm install --no-save playwright axe-core && npx playwright install chromium
 npx wrangler dev --port 8787 &        # serves ./out like Cloudflare does
 BASE=http://127.0.0.1:8787 npm run test:e2e
 ```
+
+CI also runs a smoke pass in Firefox and WebKit (`SMOKE_BROWSERS=firefox,webkit`).
 
 ## Deploy
 

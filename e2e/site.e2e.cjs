@@ -2,7 +2,8 @@
 //   BASE=http://127.0.0.1:8787 node e2e/site.e2e.cjs     (a local `wrangler dev` of ./out, as CI does)
 //   node e2e/site.e2e.cjs                                (the live site)
 // Needs `playwright` and `axe-core` (CI installs them with --no-save) and a Chromium from `npx playwright install chromium`.
-const { chromium, devices } = require('playwright')
+const playwright = require('playwright')
+const { chromium, devices } = playwright
 const fs = require('fs')
 const BASE = process.env.BASE || 'https://masterputra.tech'
 const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')
@@ -77,6 +78,22 @@ const ok = (name, pass, info = '') => { results.push({ name, pass, info }); cons
     ok('/notes/ answers', r.status() === 200)
     ok('draft notes are noindex, published ones are not', drafts.length === 0, drafts.join(' | ') || 'consistent')
     ok('drafts are not in the sitemap', !/\/notes\/[a-z0-9-]+\//.test(sm) || !(await (await ctx.request.get(BASE + '/notes/model-said-88-won-68/')).text()).includes('note-draft'))
+    await p.close()
+  }
+
+  // ---------- 1c. notes reach the home page, the feed and share images ----------
+  {
+    const p = await ctx.newPage()
+    await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' })
+    ok('home lists the latest notes (BLOCK #7)', (await p.locator('#notes li').count()) >= 1)
+    const feed = await (await ctx.request.get(BASE + '/notes/rss.xml')).text()
+    const items = (feed.match(/<item>/g) || []).length
+    ok('RSS feed lists the published notes', /<rss version="2.0"/.test(feed) && items >= 1, `${items} items`)
+    ok('pages link the feed', (await p.locator('link[rel="alternate"][type="application/rss+xml"]').count()) === 1)
+    await p.goto(BASE + '/work/polymarket-btc-15-minutes/', { waitUntil: 'domcontentloaded' })
+    const og = await p.locator('meta[property="og:image"]').getAttribute('content')
+    const img = await ctx.request.get(og.replace('https://masterputra.tech', BASE))
+    ok('a case study has its own share image', /\/og\/work\/polymarket-btc-15-minutes\.jpg$/.test(og) && img.status() === 200, og)
     await p.close()
   }
 
@@ -310,6 +327,56 @@ const ok = (name, pass, info = '') => { results.push({ name, pass, info }); cons
   }
 
   await b.close()
+
+  // ---------- 13. smoke run in other engines: SMOKE_BROWSERS=firefox,webkit ----------
+  for (const name of (process.env.SMOKE_BROWSERS || '').split(',').map((x) => x.trim()).filter(Boolean)) {
+    const eng = await playwright[name].launch()
+    const tag = `[${name}]`
+    const errsFor = (pg) => { const e = []; pg.on('pageerror', (x) => e.push(x.message)); return e }
+    {
+      const c = await eng.newContext({ viewport: { width: 1366, height: 800 } })
+      const bad = []
+      for (const u of ['/', '/work/', '/about/', '/notes/', '/work/polymarket-btc-15-minutes/', '/notes/model-said-88-won-68/', '/id/', '/cv/']) {
+        const pg = await c.newPage(); const e = errsFor(pg)
+        const r = await pg.goto(BASE + u, { waitUntil: 'load' })
+        await pg.waitForTimeout(600)
+        const h1 = await pg.locator('h1').count()
+        if (r.status() !== 200 || h1 !== 1 || e.length) bad.push(`${u} ${r.status()} h1=${h1} ${e.join('; ')}`)
+        await pg.close()
+      }
+      ok(`${tag} 8 pages load with one h1 and no script error`, bad.length === 0, bad.join(' | '))
+      const pg = await c.newPage()
+      await pg.goto(BASE + '/', { waitUntil: 'load' })
+      await pg.locator('.site-header nav > a', { hasText: 'work' }).first().click()
+      await pg.waitForURL('**/work/')
+      ok(`${tag} header link navigates`, new URL(pg.url()).pathname === '/work/')
+      const btns = pg.locator('.filters button')
+      await btns.nth(1).click(); await pg.waitForTimeout(700)
+      ok(`${tag} a /work filter narrows the cards`, (await btns.nth(1).getAttribute('aria-pressed')) === 'true' && (await pg.locator('.wcard:not([hidden])').count()) > 0)
+      await pg.locator('.site-header a[hreflang="id"]').click()
+      await pg.waitForURL('**/id/work/')
+      ok(`${tag} language switch`, (await pg.evaluate(() => document.documentElement.lang)) === 'id')
+      await pg.locator('body').press('`')
+      await pg.waitForSelector('.term.open', { timeout: 8000 }).catch(() => {})
+      ok(`${tag} terminal opens`, (await pg.locator('.term.open').count()) === 1)
+      await c.close()
+    }
+    {
+      const c = await eng.newContext({ viewport: { width: 390, height: 844 } })
+      const pg = await c.newPage()
+      const over = []
+      for (const u of ['/', '/work/', '/notes/usdc-to-qris-indonesia/']) {
+        await pg.goto(BASE + u, { waitUntil: 'load' }); await pg.waitForTimeout(400)
+        if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) over.push(u)
+      }
+      ok(`${tag} no horizontal scroll at 390 px`, over.length === 0, over.join(', '))
+      await pg.locator('.mnav-btn').click()
+      ok(`${tag} phone menu opens`, await pg.locator('#mnav').isVisible())
+      await c.close()
+    }
+    await eng.close()
+  }
+
   const f = results.filter((r) => !r.pass)
   console.log(`\n${results.length - f.length}/${results.length} passed${f.length ? ', FAILED: ' + f.map((r) => r.name).join('; ') : ''}`)
   process.exit(f.length ? 1 : 0)

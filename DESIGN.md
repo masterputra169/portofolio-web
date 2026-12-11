@@ -90,6 +90,9 @@ Hanya gelap, tanpa toggle. Alasannya: scene 3D memakai glow dan partikel aditif 
 - Work seperti block explorer: studi kasus mendapat kartu setengah baris dengan judul lebih besar dan angka hasilnya; sembilan studi kasus (Polymarket, dollarkilat, BookmarkMaster, MediaVault, Alphabot Auto Entry, RobinHood Arbitrage Bot, Anyaman, SapuX, thesis) dua per baris; proyek unggulan tanpa studi kasus menyusul; repo lain sepertiga baris; repo tanpa README masuk Arsip. Setiap kartu menampilkan nomor blok, kategori, bintang, dan tanggal push terakhir. Filter mengikuti bidang kerja: Web3, ML & Quant, AI & agents, Rust desktop, Web apps, Tools.
 - Rantai beranda memuat semua studi kasus (maksimal sembilan; scene 3D punya sepuluh blok), urut dari yang paling matang. Hanya repo dengan README sungguhan, test atau rilis, dan kode milik sendiri yang dijadikan studi kasus; repo template tetap di `/work/`.
 - Notes: tulisan pendek dengan fakta dari repo sendiri, EN dan ID. Draf bisa dibuka lewat URL untuk ditinjau, tapi `noindex`, tidak di sitemap, `llms.txt`, daftar, maupun header sampai pemilik menyetujuinya.
+- Beranda menutup dengan **BLOCK #7 · Notes**: tiga catatan terbaru (tanggal, judul, satu kalimat) dalam daftar ledger yang sama dengan `/notes/`, sebelum outro. Tanpa latar baru; aturan Latar tetap maksimal dua per halaman.
+- Setiap catatan juga terbit sebagai **RSS** (`/notes/rss.xml`, `/id/notes/rss.xml`), ditautkan dari `<head>`.
+- **Gambar pratinjau per halaman** (`og:image`, 1200 × 630): studi kasus dan catatan mendapat gambarnya sendiri dengan susunan `og.jpg` (label blok, judul serif, satu baris angka atau ringkasan, `masterputra.tech`) dan screenshot proyek di kanan bila ada. Dibuat dari font situs oleh `scripts/og-images.cjs` lalu disimpan di `public/og/`; halaman tanpa gambar sendiri memakai `og.jpg`.
 - About: dua kolom (teks kiri, foto sticky kanan) di desktop; satu kolom di HP dengan urutan intro, foto, sisanya.
 
 ## Gerak (R-19, R-39)
@@ -150,3 +153,6 @@ Pemilik menilai beberapa bagian "hitam kosong". Penyebab terbesarnya: di perangk
 | Notes sebagai draf sampai disetujui | Tulisan atas nama pemilik tidak diterbitkan tanpa ia membacanya (v2.1) |
 | Uji Playwright di setiap push | 102 cek pada build yang sama dengan produksi; dua masalah nyata (h1 ganda, preload) ditemukan dengan cara ini (v2.1) |
 | Dekode hash, view transition, cahaya kursor | Gerak yang menceritakan blok dan rantai; murah (tanpa library baru, ScrambleText dimuat terlambat) dan mati total dengan "kurangi animasi" (v2.1) |
+| Notes di beranda, RSS, gambar pratinjau per halaman | Tulisan terbaru terlihat tanpa membuka menu; pembaca dan agregator bisa berlangganan; link yang dibagikan menunjukkan proyeknya sendiri (2026-12-11) |
+| Uji juga di Firefox dan WebKit (Safari) | Uji utama tetap Chromium; dua mesin lain menjalankan uji asap (halaman, navigasi, terminal, filter, menu HP, tata letak) di CI (2026-12-11) |
+

@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "npx serve out",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "node e2e/site.e2e.cjs"
+    "test:e2e": "node e2e/site.e2e.cjs",
+    "og": "node scripts/og-images.cjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

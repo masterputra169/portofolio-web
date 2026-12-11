@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import nodePath from 'node:path'
 import type { Metadata } from 'next'
 import type { Lang, Project } from '@/content/types'
 import { CERTIFICATES, EXPERTISE, FAQ, SITE, SOCIALS } from '@/content/site'
@@ -28,15 +30,27 @@ export function fitDescription(text: string, lang: Lang): string {
 }
 
 /** Per-page metadata with canonical + hreflang alternates for both languages. */
+/** The page's own share image when scripts/og-images.cjs made one (case studies, notes), else the site's. */
+function shareImage(lang: Lang, path: string): string {
+  const m = path.match(/^\/(work|notes)\/([a-z0-9-]+)\/$/)
+  if (m) {
+    const rel = `/og${lang === 'id' ? '/id' : ''}/${m[1]}/${m[2]}.jpg`
+    if (fs.existsSync(nodePath.join(process.cwd(), 'public', rel))) return rel
+  }
+  return '/og.jpg'
+}
+
 export function pageMeta({ lang, path, title, description, noindex = false, type = 'profile' }: { lang: Lang; path: string; title?: string; description?: string; noindex?: boolean; type?: 'profile' | 'article' }): Metadata {
   const desc = fitDescription(description ?? t(SITE.metaDescription, lang), lang)
   const url = abs(href(lang, path))
+  const image = abs(shareImage(lang, path))
   return {
     title: title ?? { absolute: `${SITE.name} · ${t(SITE.role, lang)}` },
     description: desc,
     alternates: {
       canonical: url,
       languages: { en: abs(href('en', path)), id: abs(href('id', path)), 'x-default': abs(href('en', path)) },
+      types: { 'application/rss+xml': [{ url: abs(href(lang, '/notes/rss.xml')), title: lang === 'en' ? 'Notes · masterputra.tech' : 'Catatan · masterputra.tech' }] },
     },
     ...(noindex ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
@@ -46,9 +60,9 @@ export function pageMeta({ lang, path, title, description, noindex = false, type
       description: desc,
       siteName: 'masterputra.tech',
       locale: lang === 'en' ? 'en_US' : 'id_ID',
-      images: [{ url: abs('/og.jpg'), width: 1200, height: 630, alt: SITE.name }],
+      images: [{ url: image, width: 1200, height: 630, alt: title ?? SITE.name }],
     },
-    twitter: { card: 'summary_large_image', site: '@masterputra6969', creator: '@masterputra6969', images: [abs('/og.jpg')] },
+    twitter: { card: 'summary_large_image', site: '@masterputra6969', creator: '@masterputra6969', images: [image] },
   }
 }
 
@@ -142,7 +156,7 @@ export function noteJsonLd(n: { slug: string; date: string; title: Record<Lang, 
     mainEntityOfPage: abs(href(lang, `/notes/${n.slug}/`)),
     author: { '@id': abs('/#person') },
     publisher: { '@id': abs('/#person') },
-    image: abs('/og.jpg'),
+    image: abs(shareImage(lang, `/notes/${n.slug}/`)),
   }
 }
 
