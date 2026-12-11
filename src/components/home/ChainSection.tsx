@@ -28,84 +28,102 @@ export function ChainSection({ lang, projects }: { lang: Lang; projects: Project
   const featured = projects.filter((p) => p.hasCase).slice(0, 9)
 
   useGSAP(
-    () => {
-      const q = gsap.utils.selector(root)
-      const panels = q('.chain-panel')
-      const bars = q('.rail i b')
-      const stillBlocks = q('.cs-p')
-      const stillLinks = q('.cs-ln')
-      const mm = gsap.matchMedia()
-      // only the panel on screen takes clicks; the others sit transparent on top of it
-      let last = -1
-      const decodeTx = (i: number) => {
-        const el = panels[i]?.querySelector<HTMLElement>('.cp-tx span')
-        if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-        const text = el.dataset.text ?? (el.dataset.text = el.textContent ?? '')
-        gsap.to(el, { duration: 0.7, ease: 'none', overwrite: true, scrambleText: { text, chars: '0123456789abcdef', speed: 0.7, revealDelay: 0.15 } })
-      }
-      const setOn = (i: number) => {
-        if (i !== last && i >= 0) decodeTx(i)
-        last = i
-        panels.forEach((p, k) => p.classList.toggle('on', k === i))
-        stillBlocks.forEach((b, k) => b.classList.toggle('on', k === i))
-        stillLinks.forEach((l, k) => l.classList.toggle('on', k === i))
-        if (root.current) root.current.dataset.active = String(i + 1)
-      }
-
-      mm.add({ motion: '(prefers-reduced-motion: no-preference)', reduce: '(prefers-reduced-motion: reduce)' }, (ctx) => {
-        const { motion } = ctx.conditions as { motion: boolean }
-        const tl = gsap.timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: {
-            trigger: root.current,
-            start: 'top top',
-            end: () => `+=${window.innerHeight * (featured.length + 0.6)}`,
-            pin: q('.chain-stage')[0],
-            scrub: motion ? 1 : true,
-            anticipatePin: 1,
-            onUpdate: (self) => {
-              bus.scroll = self.progress
-              const seg = self.progress * (featured.length + 0.6) - 0.3
-              bus.focus = Math.max(0, seg + 0.5)
-              bus.active = seg >= 0 && seg < featured.length ? Math.floor(seg) : -1
-              setOn(bus.active)
-            },
-            onToggle: (self) => { if (!self.isActive) setOn(-1) },
-            onLeave: () => { bus.active = -1 },
-            onLeaveBack: () => { bus.active = -1; bus.scroll = 0; bus.focus = 0 },
-          },
-        })
-        tl.to({}, { duration: 0.3 })
-        panels.forEach((p, i) => {
-          const kids = p.querySelectorAll('.cp-item')
-          const at = 0.3 + i
-          if (motion) {
-            tl.fromTo(p, { opacity: 0, y: 70, rotateX: -8 }, { opacity: 1, y: 0, rotateX: 0, duration: 0.18, ease: 'power3.out' }, at)
-              .fromTo(kids, { opacity: 0, y: 26, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.16, stagger: 0.022, ease: 'power3.out' }, at + 0.02)
-              .fromTo(bars[i], { scaleX: 0 }, { scaleX: 1, duration: 1 }, at)
-              .to(p, { opacity: 0, y: -60, duration: 0.16, ease: 'power2.in' }, at + 0.84)
-          } else {
-            tl.fromTo(p, { opacity: 0 }, { opacity: 1, duration: 0.05 }, at).to(p, { opacity: 0, duration: 0.05 }, at + 0.9)
-          }
-        })
-        tl.to({}, { duration: 0.3 })
-
-        // Keyboard: Tab into a panel's link scrolls the page to where that panel is fully shown.
-        // (Panels fade with opacity, not visibility, so their links stay in the tab order.)
-        const onFocus = (e: FocusEvent) => {
-          const panel = (e.target as Element).closest('.chain-panel')
-          const st = tl.scrollTrigger
-          if (!panel || !st) return
-          const i = panels.indexOf(panel as HTMLElement)
-          const at = (0.3 + i + 0.45) / tl.duration()
-          window.scrollTo({ top: st.start + (st.end - st.start) * at, behavior: 'instant' })
-          tl.progress(at)
-          setOn(i)
+    (_ctx, contextSafe) => {
+      // The chain sits below the hero, so its timeline (the pin, up to nine panels, every item in them) is built on the visitor's
+      // first scroll or key press instead of during page start-up: on a slow phone that work was most of the
+      // home page's blocking time (DESIGN.md, Anggaran performa).
+      let built = false
+      const build = contextSafe!(() => {
+        if (built) return
+        built = true
+        const q = gsap.utils.selector(root)
+        const panels = q('.chain-panel')
+        const bars = q('.rail i b')
+        const stillBlocks = q('.cs-p')
+        const stillLinks = q('.cs-ln')
+        const mm = gsap.matchMedia()
+        // only the panel on screen takes clicks; the others sit transparent on top of it
+        let last = -1
+        const decodeTx = (i: number) => {
+          const el = panels[i]?.querySelector<HTMLElement>('.cp-tx span')
+          if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+          const text = el.dataset.text ?? (el.dataset.text = el.textContent ?? '')
+          gsap.to(el, { duration: 0.7, ease: 'none', overwrite: true, scrambleText: { text, chars: '0123456789abcdef', speed: 0.7, revealDelay: 0.15 } })
         }
-        const el = root.current
-        el?.addEventListener('focusin', onFocus)
-        return () => el?.removeEventListener('focusin', onFocus)
+        const setOn = (i: number) => {
+          if (i !== last && i >= 0) decodeTx(i)
+          last = i
+          panels.forEach((p, k) => p.classList.toggle('on', k === i))
+          stillBlocks.forEach((b, k) => b.classList.toggle('on', k === i))
+          stillLinks.forEach((l, k) => l.classList.toggle('on', k === i))
+          if (root.current) root.current.dataset.active = String(i + 1)
+        }
+
+        mm.add({ motion: '(prefers-reduced-motion: no-preference)', reduce: '(prefers-reduced-motion: reduce)' }, (ctx) => {
+          const { motion } = ctx.conditions as { motion: boolean }
+          const tl = gsap.timeline({
+            defaults: { ease: 'none' },
+            scrollTrigger: {
+              trigger: root.current,
+              start: 'top top',
+              end: () => `+=${window.innerHeight * (featured.length + 0.6)}`,
+              pin: q('.chain-stage')[0],
+              scrub: motion ? 1 : true,
+              anticipatePin: 1,
+              onUpdate: (self) => {
+                bus.scroll = self.progress
+                const seg = self.progress * (featured.length + 0.6) - 0.3
+                bus.focus = Math.max(0, seg + 0.5)
+                bus.active = seg >= 0 && seg < featured.length ? Math.floor(seg) : -1
+                setOn(bus.active)
+              },
+              onToggle: (self) => { if (!self.isActive) setOn(-1) },
+              onLeave: () => { bus.active = -1 },
+              onLeaveBack: () => { bus.active = -1; bus.scroll = 0; bus.focus = 0 },
+            },
+          })
+          tl.to({}, { duration: 0.3 })
+          panels.forEach((p, i) => {
+            const kids = p.querySelectorAll('.cp-item')
+            const at = 0.3 + i
+            if (motion) {
+              tl.fromTo(p, { opacity: 0, y: 70, rotateX: -8 }, { opacity: 1, y: 0, rotateX: 0, duration: 0.18, ease: 'power3.out' }, at)
+                .fromTo(kids, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.16, stagger: 0.022, ease: 'power3.out' }, at + 0.02)
+                .fromTo(bars[i], { scaleX: 0 }, { scaleX: 1, duration: 1 }, at)
+                .to(p, { opacity: 0, y: -60, duration: 0.16, ease: 'power2.in' }, at + 0.84)
+            } else {
+              tl.fromTo(p, { opacity: 0 }, { opacity: 1, duration: 0.05 }, at).to(p, { opacity: 0, duration: 0.05 }, at + 0.9)
+            }
+          })
+          tl.to({}, { duration: 0.3 })
+
+          // Keyboard: Tab into a panel's link scrolls the page to where that panel is fully shown.
+          // (Panels fade with opacity, not visibility, so their links stay in the tab order.)
+          const onFocus = (e: FocusEvent) => {
+            const panel = (e.target as Element).closest('.chain-panel')
+            const st = tl.scrollTrigger
+            if (!panel || !st) return
+            const i = panels.indexOf(panel as HTMLElement)
+            const at = (0.3 + i + 0.45) / tl.duration()
+            window.scrollTo({ top: st.start + (st.end - st.start) * at, behavior: 'instant' })
+            tl.progress(at)
+            setOn(i)
+          }
+          const el = root.current
+          el?.addEventListener('focusin', onFocus)
+          return () => el?.removeEventListener('focusin', onFocus)
+        })
+        ScrollTrigger.refresh()
       })
+      const intents = ['scroll', 'wheel', 'touchstart', 'keydown', 'pointerdown'] as const
+      const onIntent = () => {
+        intents.forEach((ev) => window.removeEventListener(ev, onIntent))
+        build()
+      }
+      intents.forEach((ev) => window.addEventListener(ev, onIntent, { passive: true }))
+      // opened already scrolled down (a reload, a #work link): build at once
+      if (window.scrollY > 0 || location.hash) onIntent()
+      return () => intents.forEach((ev) => window.removeEventListener(ev, onIntent))
     },
     { scope: root, dependencies: [featured.length] },
   )

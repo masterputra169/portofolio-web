@@ -155,4 +155,4 @@ Pemilik menilai beberapa bagian "hitam kosong". Penyebab terbesarnya: di perangk
 | Dekode hash, view transition, cahaya kursor | Gerak yang menceritakan blok dan rantai; murah (tanpa library baru, ScrambleText dimuat terlambat) dan mati total dengan "kurangi animasi" (v2.1) |
 | Notes di beranda, RSS, gambar pratinjau per halaman | Tulisan terbaru terlihat tanpa membuka menu; pembaca dan agregator bisa berlangganan; link yang dibagikan menunjukkan proyeknya sendiri (2026-12-11) |
 | Uji juga di Firefox dan WebKit (Safari) | Uji utama tetap Chromium; dua mesin lain menjalankan uji asap (halaman, navigasi, terminal, filter, menu HP, tata letak) di CI (2026-12-11) |
-
+| Timeline rantai dibangun saat scroll pertama | Sembilan panel membuat beranda HP turun ke skor 69 (TBT 1.020 ms); dibangun saat pengunjung mulai scroll, skor lokal kembali 83 (TBT ~325 ms). Blur pada isi panel dibuang (2026-12-11) |

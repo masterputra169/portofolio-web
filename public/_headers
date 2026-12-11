@@ -10,3 +10,9 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+
+/notes/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8
+
+/id/notes/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8
