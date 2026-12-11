@@ -1,9 +1,12 @@
 /// <reference lib="webworker" />
-import { mine } from './pow'
+import { mineFast } from './powFast'
 
-/** Off-main-thread proof-of-work: receives { data, prefix, budgetMs }, posts { tick } while searching and { result } once. */
-self.onmessage = async (e: MessageEvent<{ data: string; prefix?: string; budgetMs?: number }>) => {
+/**
+ * One share of the proof-of-work search: receives { data, zeroBits, start, stride, budgetMs },
+ * posts { tick } about every 50 ms and { result } once (found, or the lowest hash when time ran out).
+ */
+self.onmessage = (e: MessageEvent<{ data: string; zeroBits: number; start: number; stride: number; budgetMs: number }>) => {
   const { data, ...opts } = e.data
-  const result = await mine(data, { ...opts, onTick: (tick) => self.postMessage({ tick }) })
+  const result = mineFast(data, { ...opts, onTick: (tick) => self.postMessage({ tick }) })
   self.postMessage({ result })
 }
