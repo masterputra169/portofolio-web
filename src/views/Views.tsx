@@ -57,7 +57,7 @@ export async function WorkView({ lang }: { lang: Lang }) {
     <Page lang={lang}>
       <section className="section page-head">
         <span className="eyebrow">/work</span>
-        <RevealText as="h1" className="page-title">{t(UI.workTitle, lang)}</RevealText>
+        <RevealText as="h1" lift className="page-title">{t(UI.workTitle, lang)}</RevealText>
         <p className="sec-lead">{t(UI.workLead, lang)}</p>
       </section>
       <WorkGrid lang={lang} projects={projects.map(toCard)} />
@@ -80,7 +80,7 @@ export async function CaseStudyView({ lang, slug }: { lang: Lang; slug: string }
       <article className="case">
         <header className="section case-head">
           <span className="eyebrow">block #{idx + 1} · {p.categories.map((c) => t(UI.categories[c], lang)).join(' · ')}{p.fork ? ` · ${t(UI.fork, lang)}` : ''}</span>
-          <RevealText as="h1" className="page-title" style={{ viewTransitionName: `t-${p.slug}` }}>{p.title}</RevealText>
+          <RevealText as="h1" lift className="page-title" style={{ viewTransitionName: `t-${p.slug}` }}>{p.title}</RevealText>
           {t(p.summary, lang) ? <p className="sec-lead">{t(p.summary, lang)}</p> : null}
           {p.team ? <p className="case-team">{t(p.team, lang)}</p> : null}
           <div className="case-links">
@@ -152,7 +152,7 @@ export async function AboutView({ lang }: { lang: Lang }) {
       <section className="section about">
         <div className="about-text about-intro">
           <span className="eyebrow">/about</span>
-          <RevealText as="h1" className="page-title">{SITE.name}</RevealText>
+          <RevealText as="h1" lift className="page-title">{SITE.name}</RevealText>
           <p className="about-lead">{t(ABOUT.lead, lang)}</p>
           <p className="now"><span className="dot" aria-hidden="true" />{t(SITE.status, lang)}</p>
         </div>
@@ -209,7 +209,7 @@ export function JourneyView({ lang }: { lang: Lang }) {
     <Page lang={lang}>
       <section className="section page-head">
         <span className="eyebrow">/journey</span>
-        <RevealText as="h1" className="page-title">{t(UI.journeysTitle, lang)}</RevealText>
+        <RevealText as="h1" lift className="page-title">{t(UI.journeysTitle, lang)}</RevealText>
         <p className="sec-lead">{t(UI.journeysLead, lang)}</p>
       </section>
       <Journeys lang={lang} showTitle={false} />
@@ -226,7 +226,7 @@ export function CvView({ lang }: { lang: Lang }) {
     <Page lang={lang}>
       <section className="section page-head">
         <span className="eyebrow">/cv · {mine.name}</span>
-        <RevealText as="h1" className="page-title">{t(UI.cvTitle, lang)}</RevealText>
+        <RevealText as="h1" lift className="page-title">{t(UI.cvTitle, lang)}</RevealText>
         <p className="sec-lead">{t(UI.cvLead, lang)}</p>
         <div className="case-links">
           <a className="cta p" href={versioned(mine.url)} target="_blank" rel="noopener" type="application/pdf">{t(UI.openPdf, lang)} ↗</a>
@@ -258,7 +258,7 @@ export function CertificatesView({ lang }: { lang: Lang }) {
     <Page lang={lang}>
       <section className="section page-head">
         <span className="eyebrow">/certificates</span>
-        <RevealText as="h1" className="page-title">{t(UI.certsTitle, lang)}</RevealText>
+        <RevealText as="h1" lift className="page-title">{t(UI.certsTitle, lang)}</RevealText>
       </section>
       <Certificates lang={lang} all />
     </Page>
@@ -300,7 +300,7 @@ export function NotesView({ lang }: { lang: Lang }) {
     <Page lang={lang}>
       <section className="section page-head">
         <span className="eyebrow">/notes</span>
-        <RevealText as="h1" className="page-title">{t(UI.notesTitle, lang)}</RevealText>
+        <RevealText as="h1" lift className="page-title">{t(UI.notesTitle, lang)}</RevealText>
         <p className="sec-lead">{t(UI.notesLead, lang)}</p>
       </section>
       <section className="section notes-list">
@@ -336,7 +336,7 @@ export function NoteView({ lang, slug }: { lang: Lang; slug: string }) {
         <header className="section page-head">
           <span className="eyebrow">/notes · <time dateTime={n.date}>{fmtDate(n.date, lang)}</time> · {readMinutes(md)} {t(UI.minRead, lang)}</span>
           {n.draft ? <p className="note-draft" role="note">{t(UI.noteDraft, lang)}</p> : null}
-          <RevealText as="h1" className="page-title">{t(n.title, lang)}</RevealText>
+          <RevealText as="h1" lift className="page-title">{t(n.title, lang)}</RevealText>
           <p className="sec-lead">{t(n.description, lang)}</p>
         </header>
         <div className="section note-body">

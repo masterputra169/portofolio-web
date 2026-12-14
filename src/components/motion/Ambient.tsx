@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { countUp } from './countUp'
 
 const HEX = '0123456789abcdef'
 
@@ -26,6 +27,24 @@ export function Ambient() {
       }
       document.addEventListener('pointermove', onMove, { passive: true })
       cleanups.push(() => document.removeEventListener('pointermove', onMove))
+    }
+
+    // result figures count up from 0 when they scroll into view; ones already on screen at load stay as they are
+    // (the chain panels count when their panel opens, in ChainSection)
+    if (!reduce) {
+      const figures = [...document.querySelectorAll<HTMLElement>('main .stats b, main .w-stats b, main .glance dt')].filter((el) => !el.closest('.chain-panel'))
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue
+          io.unobserve(e.target)
+          countUp(e.target as HTMLElement)
+        }
+      }, { rootMargin: '0px 0px -10% 0px' })
+      for (const el of figures) {
+        if (el.getBoundingClientRect().top < innerHeight) el.dataset.counted = '1'
+        else io.observe(el)
+      }
+      cleanups.push(() => io.disconnect())
     }
 
     if (!reduce) {

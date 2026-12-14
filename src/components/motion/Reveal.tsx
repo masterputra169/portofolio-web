@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, type CSSProperties, type ElementType, type ReactNode } from 'react'
+import { Fragment, useRef, type CSSProperties, type ElementType, type ReactNode } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -18,7 +18,26 @@ const EASE = 'expo.out'
 const onHome = (el: Element | null) => !!el?.closest('.page-home')
 
 /** Masked word-by-word headline reveal on scroll (home only). Text stays visible without JS or with reduced motion. */
-export function RevealText({ as: Tag = 'h2', className, style, children }: { as?: ElementType; className?: string; style?: CSSProperties; children: ReactNode }) {
+/**
+ * `lift`: the words of a page title rise once when the page opens (DESIGN.md, Gerak). CSS only, from the first
+ * frame, so nothing waits for JavaScript and nothing flashes; the heading keeps its full text as its accessible name.
+ */
+function LiftWords({ text }: { text: string }) {
+  const words = text.split(/\s+/).filter(Boolean)
+  return (
+    <span className="lift" aria-hidden="true">
+      {words.map((w, i) => (
+        // the space sits between the word boxes: inside an inline-block it would collapse
+        <Fragment key={i}>
+          <span className="lw" style={{ ['--i' as string]: Math.min(i, 8) }}><span>{w}</span></span>
+          {i < words.length - 1 ? ' ' : null}
+        </Fragment>
+      ))}
+    </span>
+  )
+}
+
+export function RevealText({ as: Tag = 'h2', className, style, lift = false, children }: { as?: ElementType; className?: string; style?: CSSProperties; lift?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null)
   useGSAP(
     () => {
@@ -42,9 +61,15 @@ export function RevealText({ as: Tag = 'h2', className, style, children }: { as?
     { scope: ref },
   )
   return (
-    <Tag ref={ref} className={className} style={style}>
-      {children}
-    </Tag>
+    lift && typeof children === 'string' ? (
+      <Tag ref={ref} className={className} style={style} aria-label={children}>
+        <LiftWords text={children} />
+      </Tag>
+    ) : (
+      <Tag ref={ref} className={className} style={style}>
+        {children}
+      </Tag>
+    )
   )
 }
 

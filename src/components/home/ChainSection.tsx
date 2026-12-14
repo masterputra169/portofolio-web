@@ -9,6 +9,7 @@ import type { Lang, ProjectCard } from '@/content/types'
 import { UI, href, t } from '@/content/i18n'
 import { bus } from '@/scene/bus'
 import { ChainStill } from './ChainStill'
+import { countUp } from '../motion/countUp'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, ScrambleTextPlugin)
 
@@ -51,7 +52,10 @@ export function ChainSection({ lang, projects }: { lang: Lang; projects: Project
           gsap.to(el, { duration: 0.7, ease: 'none', overwrite: true, scrambleText: { text, chars: '0123456789abcdef', speed: 0.7, revealDelay: 0.15 } })
         }
         const setOn = (i: number) => {
-          if (i !== last && i >= 0) decodeTx(i)
+          if (i !== last && i >= 0) {
+          decodeTx(i)
+          panels[i]?.querySelectorAll<HTMLElement>('.stats b').forEach((b) => countUp(b, 700))
+        }
           last = i
           panels.forEach((p, k) => p.classList.toggle('on', k === i))
           stillBlocks.forEach((b, k) => b.classList.toggle('on', k === i))
