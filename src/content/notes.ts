@@ -18,6 +18,428 @@ export type Note = {
 
 export const NOTES: Note[] = [
   {
+    slug: 'mcp-server-in-rust',
+    date: '2026-12-15',
+    draft: false,
+    tags: ['Rust', 'MCP', 'AI agents'],
+    title: {
+      en: 'An MCP server in plain Rust, without an SDK',
+      id: 'Server MCP dalam Rust biasa, tanpa SDK',
+    },
+    description: {
+      en: 'How BookmarkMaster lets Claude, Cursor and other AI agents search a local bookmark library: stdio JSON-RPC 2.0, eight tools, a hoax quarantine and a path jail.',
+      id: 'Cara BookmarkMaster membuat Claude, Cursor, dan agen AI lain bisa mencari perpustakaan bookmark lokal: JSON-RPC 2.0 lewat stdio, delapan tool, karantina hoaks, dan path jail.',
+    },
+    body: {
+      en: `[BookmarkMaster](/work/bookmarkmaster/) turns saved TikTok, Instagram, X and WhatsApp posts into a local library that an AI has read: summaries, key points, steps, transcripts. The library is only useful if my AI agents can search it too, so the app ships a second executable, \`bookmark-master-mcp.exe\`, a Model Context Protocol server written in plain Rust.
+
+## The protocol is small
+
+An MCP client such as Claude Desktop, Cursor, Windsurf or Codex starts the server as a child process and talks to it over stdin and stdout, one JSON-RPC 2.0 message per line. The server does not need an MCP SDK. Its main loop reads a line, parses it with \`serde_json\`, and answers with one line:
+
+- \`initialize\` returns the protocol version (\`2024-11-05\`), the server name and its capabilities;
+- \`tools/list\` and \`resources/list\` describe what the agent may call, with a JSON Schema for every argument;
+- \`tools/call\` runs a tool, \`resources/read\` returns a resource;
+- a message without an \`id\` is a notification and gets no answer, as JSON-RPC requires;
+- unparseable input gets error \`-32700\`, an unknown method \`-32601\`, a bad argument \`-32602\`.
+
+The whole server is about 460 lines. It opens the same SQLite database as the desktop app (or one passed with \`--db\`), so the agent always sees what the app sees.
+
+## Eight tools and one resource
+
+\`search_bookmarks\`, \`get_bookmark\`, \`list_categories\`, \`list_bookmarks_by_category\` and \`brain_stats\` read the library. \`read_vault_note\`, \`append_personal_note\` and \`create_vault_note\` work with the user's Obsidian vault. The resource \`bookmark://brain/overview\` gives categories and counts.
+
+Search is hybrid: an embedding of the query plus full-text matching over summaries, steps, entities, OCR text and transcripts. The query is embedded in the same vector space the library was built in (OpenRouter or the offline \`local-hash-v1\`), because comparing vectors from two different models gives scores that mean nothing.
+
+## Do not let the agent cite a hoax
+
+The app fact-checks claims in saved posts. A bookmark marked as a hoax is quarantined, and the MCP server leaves it out of every list and search. Asking for it by id returns an error instead of its content.
+
+Everything that is returned carries a \`grounding_note\` written for the agent, such as "Flagged as HOAX / QUARANTINED. Do NOT cite claims from this bookmark as factual truth", "rated MISLEADING / OUT OF CONTEXT", "not yet externally fact-checked" or "Lower-confidence extraction". A social media post is a claim, and the server says so in the data itself.
+
+## Writing files safely
+
+Three tools touch real files, so the vault is a jail:
+
+- paths must be relative; absolute paths, \`..\` and drive prefixes are refused;
+- hidden folders (anything starting with a dot) and \`node_modules\` are refused;
+- only \`.md\` can be written, and only \`.md\`, \`.markdown\` or \`.txt\` read, at most 200 KB;
+- the resolved folder is canonicalised and must still be inside the vault, which also stops symlinks that point outside;
+- folders the app manages itself (\`Items/\`, \`Categories/\`, \`Entities/\`, \`_Quarantine/\`, \`_Media/\`) cannot be written; new notes go to folders such as \`Projects/\` or \`Notes/\`;
+- \`create\` refuses to overwrite an existing note: the agent has to ask for \`append\` or \`overwrite\` explicitly.
+
+## Setup
+
+The app can install the server into Claude Code, Claude Desktop and Antigravity with one click, or show the short \`mcpServers\` snippet to paste into any other client.
+
+## The lesson
+
+An MCP server is mostly a careful JSON-RPC loop. The work that matters is deciding what an agent is allowed to see and touch, and saying plainly, inside the answer, how far it can trust what it reads.`,
+      id: `[BookmarkMaster](/id/work/bookmarkmaster/) mengubah postingan TikTok, Instagram, X, dan WhatsApp yang disimpan menjadi perpustakaan lokal yang sudah dibaca AI: ringkasan, poin penting, langkah, transkrip. Perpustakaan itu baru berguna kalau agen AI saya juga bisa mencarinya, jadi aplikasinya punya file kedua, \`bookmark-master-mcp.exe\`, server Model Context Protocol yang ditulis dalam Rust biasa.
+
+## Protokolnya kecil
+
+Klien MCP seperti Claude Desktop, Cursor, Windsurf, atau Codex menjalankan server sebagai proses anak dan berbicara lewat stdin dan stdout, satu pesan JSON-RPC 2.0 per baris. Server tidak butuh SDK MCP. Loop utamanya membaca satu baris, mengurainya dengan \`serde_json\`, lalu menjawab dengan satu baris:
+
+- \`initialize\` mengembalikan versi protokol (\`2024-11-05\`), nama server, dan kemampuannya;
+- \`tools/list\` dan \`resources/list\` menjelaskan apa yang boleh dipanggil agen, dengan JSON Schema untuk setiap argumen;
+- \`tools/call\` menjalankan tool, \`resources/read\` mengembalikan resource;
+- pesan tanpa \`id\` adalah notifikasi dan tidak dijawab, sesuai aturan JSON-RPC;
+- input yang tidak bisa diurai mendapat error \`-32700\`, method yang tidak dikenal \`-32601\`, argumen yang salah \`-32602\`.
+
+Seluruh server sekitar 460 baris. Ia membuka database SQLite yang sama dengan aplikasi desktop (atau yang diberikan lewat \`--db\`), jadi agen selalu melihat isi yang sama dengan aplikasi.
+
+## Delapan tool dan satu resource
+
+\`search_bookmarks\`, \`get_bookmark\`, \`list_categories\`, \`list_bookmarks_by_category\`, dan \`brain_stats\` membaca perpustakaan. \`read_vault_note\`, \`append_personal_note\`, dan \`create_vault_note\` bekerja dengan vault Obsidian pengguna. Resource \`bookmark://brain/overview\` berisi kategori dan jumlahnya.
+
+Pencariannya hibrida: embedding dari query ditambah pencocokan teks penuh di ringkasan, langkah, entitas, teks OCR, dan transkrip. Query di-embed di ruang vektor yang sama dengan saat perpustakaan dibangun (OpenRouter atau \`local-hash-v1\` yang offline), karena membandingkan vektor dari dua model berbeda menghasilkan skor yang tidak berarti apa-apa.
+
+## Jangan biarkan agen mengutip hoaks
+
+Aplikasi ini mengecek fakta klaim di postingan yang disimpan. Bookmark yang ditandai hoaks dikarantina, dan server MCP mengeluarkannya dari semua daftar dan pencarian. Meminta bookmark itu lewat id menghasilkan error, bukan isinya.
+
+Setiap hasil membawa \`grounding_note\` yang ditulis untuk agen, misalnya "Flagged as HOAX / QUARANTINED. Do NOT cite claims from this bookmark as factual truth" (jangan kutip sebagai fakta), "rated MISLEADING / OUT OF CONTEXT" (menyesatkan), "not yet externally fact-checked" (belum dicek fakta), atau "Lower-confidence extraction" (keyakinan rendah). Postingan media sosial adalah klaim, dan server menyatakannya di dalam data itu sendiri.
+
+## Menulis file dengan aman
+
+Tiga tool menyentuh file sungguhan, jadi vault diperlakukan sebagai penjara:
+
+- path harus relatif; path absolut, \`..\`, dan prefix drive ditolak;
+- folder tersembunyi (yang diawali titik) dan \`node_modules\` ditolak;
+- hanya \`.md\` yang boleh ditulis, dan hanya \`.md\`, \`.markdown\`, atau \`.txt\` yang boleh dibaca, maksimal 200 KB;
+- folder tujuan di-canonicalize dan harus tetap berada di dalam vault, sehingga symlink yang mengarah ke luar juga tertahan;
+- folder yang dikelola aplikasi (\`Items/\`, \`Categories/\`, \`Entities/\`, \`_Quarantine/\`, \`_Media/\`) tidak bisa ditulis; catatan baru masuk ke folder seperti \`Projects/\` atau \`Notes/\`;
+- mode \`create\` menolak menimpa catatan yang sudah ada: agen harus meminta \`append\` atau \`overwrite\` secara eksplisit.
+
+## Pemasangan
+
+Aplikasi bisa memasang server ini ke Claude Code, Claude Desktop, dan Antigravity dengan satu klik, atau menampilkan potongan \`mcpServers\` singkat untuk ditempel di klien lain.
+
+## Pelajarannya
+
+Server MCP sebagian besar hanyalah loop JSON-RPC yang rapi. Pekerjaan yang penting adalah memutuskan apa yang boleh dilihat dan disentuh agen, dan mengatakan dengan jelas, di dalam jawabannya, seberapa jauh agen boleh memercayai apa yang dibacanya.`,
+    },
+  },
+  {
+    slug: 'taker-fee-booked-wrong',
+    date: '2026-12-15',
+    draft: false,
+    tags: ['trading bots', 'fees', 'Polymarket'],
+    title: {
+      en: 'I booked the trading fee at a quarter of its real size',
+      id: 'Saya mencatat biaya trading hanya seperempat dari ukuran aslinya',
+    },
+    description: {
+      en: 'Polymarket\'s taker fee is charged on every fill, win or lose. My bot modelled it as a cut of winning profit, which made breakeven look 1 to 1.3 points lower than it is.',
+      id: 'Biaya taker Polymarket ditagih di setiap transaksi, menang atau kalah. Bot saya memodelkannya sebagai potongan dari keuntungan, sehingga titik impas terlihat 1 sampai 1,3 poin lebih rendah dari aslinya.',
+    },
+    body: {
+      en: `For months my [Polymarket bot](/work/polymarket-btc-15-minutes/) charged itself a fee only when a trade won, as a percentage of the profit. Every backtest used the same model. It was wrong in the direction that flatters a strategy.
+
+## The real fee
+
+Polymarket's order book charges the taker, the side that crosses the spread, at the moment the order is matched:
+
+**fee = shares × 0.07 × p × (1 − p)**
+
+where *p* is the price paid per share. It is charged whether the trade later wins or loses. Makers, whose resting orders are filled, pay nothing and share 20% of the taker fees as a daily rebate. The rate, the formula and the rebate are in the market's own fee schedule.
+
+## How wrong the old model was
+
+The old model took a cut of the winning profit only. Measured against the real fee it was about a quarter of the size. That error went everywhere the number was used:
+
+- breakeven win rate came out 1.0 to 1.3 percentage points too low;
+- return on investment came out about 2 points too high;
+- both in the bot's own profit and loss and in every backtest.
+
+## What breakeven really is
+
+With the fee paid at entry, breakeven is simply the price plus the fee per share:
+
+**breakeven = p + 0.07 · p · (1 − p)**
+
+At 60 cents that is 61.68%. A bot that buys at 60 cents and wins 61% of the time is losing money, even though it "wins most of its trades".
+
+## Everything that prices a trade had to change
+
+Since late September the same function books settlement, bankroll and breakeven, and entry selection uses it too:
+
+- the edge the bot needs before entering is about one point lower at 60 cents, so the high-edge bypass threshold moved from 0.10 to 0.09 to keep the validated rule where it was;
+- Kelly sizing uses odds net of the fee: b = (1 − p − fee) / (p + fee);
+- an arbitrage that buys both sides now needs the two asks to sum below about 0.965, not below 1;
+- limit orders, which are filled as maker, are priced with no fee.
+
+Trades booked before the change keep their old figures: the fix changes the model going forward, it does not rewrite history.
+
+## The lesson
+
+Read the fee schedule before trusting a backtest. A fee that only bites on winners makes every strategy look better than it is, and the error grows with trade count, not with how clever the model is.`,
+      id: `Selama berbulan-bulan [bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya hanya memotong biaya ketika trade menang, sebagai persentase dari keuntungan. Semua backtest memakai model yang sama. Model itu salah ke arah yang membuat strategi terlihat lebih bagus.
+
+## Biaya yang sebenarnya
+
+Order book Polymarket menagih taker, pihak yang mengambil harga di seberang spread, saat ordernya dicocokkan:
+
+**biaya = jumlah share × 0,07 × p × (1 − p)**
+
+dengan *p* adalah harga yang dibayar per share. Biaya ini ditagih entah trade-nya nanti menang atau kalah. Maker, yang order-nya menunggu di buku lalu terisi, tidak membayar apa-apa dan mendapat bagian 20% dari biaya taker sebagai rebate harian. Tarif, rumus, dan rebate itu tercantum di jadwal biaya market itu sendiri.
+
+## Seberapa salah model lama
+
+Model lama hanya memotong keuntungan dari trade yang menang. Dibanding biaya sebenarnya, besarnya hanya sekitar seperempat. Kesalahan itu terbawa ke semua tempat angka itu dipakai:
+
+- win rate titik impas keluar 1,0 sampai 1,3 poin persentase terlalu rendah;
+- return on investment keluar sekitar 2 poin terlalu tinggi;
+- di catatan untung-rugi bot sendiri maupun di setiap backtest.
+
+## Titik impas yang sebenarnya
+
+Karena biaya dibayar saat masuk, titik impas cukup harga ditambah biaya per share:
+
+**titik impas = p + 0,07 · p · (1 − p)**
+
+Di harga 60 sen hasilnya 61,68%. Bot yang membeli di 60 sen dan menang 61% dari waktu sedang rugi, padahal "sebagian besar trade-nya menang".
+
+## Semua yang menghargai trade harus ikut berubah
+
+Sejak akhir September fungsi yang sama dipakai untuk settlement, bankroll, dan titik impas, dan pemilihan entri juga memakainya:
+
+- edge yang dibutuhkan bot sebelum masuk sekitar satu poin lebih rendah di 60 sen, jadi ambang bypass edge tinggi diubah dari 0,10 ke 0,09 supaya aturan yang sudah divalidasi tetap di tempat yang sama;
+- ukuran taruhan Kelly memakai odds setelah biaya: b = (1 − p − biaya) / (p + biaya);
+- arbitrase yang membeli kedua sisi sekarang butuh jumlah dua harga ask di bawah sekitar 0,965, bukan di bawah 1;
+- limit order, yang terisi sebagai maker, dihitung tanpa biaya.
+
+Trade yang dicatat sebelum perubahan tetap memakai angka lamanya: perbaikannya mengubah model ke depan, bukan menulis ulang sejarah.
+
+## Pelajarannya
+
+Baca jadwal biaya sebelum memercayai backtest. Biaya yang hanya memotong trade yang menang membuat setiap strategi terlihat lebih bagus dari aslinya, dan kesalahannya membesar seiring jumlah trade, bukan seiring pintarnya model.`,
+    },
+  },
+  {
+    slug: 'quiet-book-is-not-stale',
+    date: '2026-12-15',
+    draft: false,
+    tags: ['trading bots', 'WebSockets', 'market data'],
+    title: {
+      en: 'A quiet order book is not a stale one',
+      id: 'Order book yang sepi belum tentu basi',
+    },
+    description: {
+      en: 'My bot treated 15 seconds without a price change as a dead feed and fell back to data that was older still. How it now tells a quiet book from a dropped subscription.',
+      id: 'Bot saya menganggap 15 detik tanpa perubahan harga sebagai feed mati, lalu beralih ke data yang justru lebih lama. Cara bot sekarang membedakan buku yang sepi dari langganan yang putus.',
+    },
+    body: {
+      en: `My [Polymarket bot](/work/polymarket-btc-15-minutes/) reads prices from the order book over a WebSocket. Until 21 September 2026 it judged that feed with one number: if no quote had changed for 15 seconds, the book was "stale".
+
+## Why that was wrong
+
+A book that has not changed for 15 seconds is often simply quiet: nobody moved a price. The bot could not tell that apart from a socket that had silently stopped delivering. Worse, when it declared the book stale, it fell back to a REST price from a 30-second cache, data strictly older than the book it had just rejected. Small arbitrage opportunities under 1% were also switched off while it was in that state.
+
+## Four facts instead of one number
+
+The feed health now keeps separate facts:
+
+- is the socket connected;
+- has a book for the current market arrived;
+- when did any frame last arrive (a reply to a ping counts: the link is alive);
+- when did a quote last arrive (a book or price change).
+
+From those, a small pure function returns one of three states: **live**, **quiet** or **down**, and the dashboard shows which.
+
+## Proving a quiet book is still subscribed
+
+A link can be alive while the subscription behind it has died. The only way to know is to ask again. After 25 seconds without a quote, the bot opens a second socket, subscribes to the same market and waits for a quote there. Only when the new socket delivers one does it replace the old one (make before break), so the feed never goes blank while checking. Past 60 seconds without a quote, the book is refused outright.
+
+## Two details that decided whether it worked
+
+- **Only the serving socket keeps the feed alive.** The standby socket's handshake and pings must not refresh the "last message" time, or a dead serving socket would look alive for up to the 60-second ceiling.
+- **Retries back off.** A market that accepts the subscription but never sends a book would otherwise make the bot reconnect every 8 seconds forever, against the same host it places orders on. Replacements now back off exponentially, capped at 60 seconds.
+
+## The lesson
+
+"Nothing happened" and "I stopped hearing" are different facts, and a fallback is only a fallback if it is fresher than what it replaces.`,
+      id: `[Bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya membaca harga dari order book lewat WebSocket. Sampai 21 September 2026 bot menilai feed itu dengan satu angka: kalau tidak ada harga yang berubah selama 15 detik, buku dianggap "basi".
+
+## Kenapa itu salah
+
+Buku yang tidak berubah selama 15 detik sering kali hanya sepi: tidak ada yang menggeser harga. Bot tidak bisa membedakannya dari socket yang diam-diam berhenti mengirim data. Lebih buruk lagi, saat buku dinyatakan basi, bot beralih ke harga REST dari cache 30 detik, data yang justru lebih lama daripada buku yang baru saja ditolaknya. Peluang arbitrase kecil di bawah 1% juga dimatikan selama keadaan itu.
+
+## Empat fakta, bukan satu angka
+
+Kesehatan feed sekarang menyimpan fakta yang terpisah:
+
+- apakah socket tersambung;
+- apakah buku untuk market saat ini sudah tiba;
+- kapan terakhir ada frame apa pun yang tiba (balasan ping juga dihitung: tautannya hidup);
+- kapan terakhir ada harga yang tiba (buku atau perubahan harga).
+
+Dari fakta-fakta itu, satu fungsi murni kecil mengembalikan salah satu dari tiga status: **live**, **quiet**, atau **down**, dan dashboard menampilkannya.
+
+## Membuktikan buku yang sepi masih berlangganan
+
+Tautan bisa hidup padahal langganan di baliknya sudah mati. Satu-satunya cara tahu adalah bertanya lagi. Setelah 25 detik tanpa harga, bot membuka socket kedua, berlangganan ke market yang sama, dan menunggu harga di sana. Baru setelah socket baru mengirim harga, socket lama diganti (make before break), jadi feed tidak pernah kosong selama pengecekan. Lewat dari 60 detik tanpa harga, buku langsung ditolak.
+
+## Dua detail yang menentukan berhasil atau tidaknya
+
+- **Hanya socket yang sedang melayani yang menjaga feed tetap hidup.** Handshake dan ping dari socket cadangan tidak boleh memperbarui waktu "pesan terakhir", kalau tidak socket utama yang mati akan terlihat hidup sampai batas 60 detik.
+- **Percobaan ulang melambat.** Market yang menerima langganan tapi tidak pernah mengirim buku akan membuat bot tersambung ulang setiap 8 detik tanpa henti, ke host yang sama yang dipakai untuk mengirim order. Penggantian sekarang melambat secara eksponensial, maksimal 60 detik.
+
+## Pelajarannya
+
+"Tidak ada yang terjadi" dan "saya berhenti mendengar" adalah dua fakta berbeda, dan cadangan baru layak disebut cadangan kalau datanya lebih segar daripada yang digantikannya.`,
+    },
+  },
+  {
+    slug: 'order-book-worst-first',
+    date: '2026-12-15',
+    draft: false,
+    tags: ['trading bots', 'bugs', 'market data'],
+    title: {
+      en: 'The order book arrived worst-first, and I summed the wrong end',
+      id: 'Order book datang dari harga terburuk, dan saya menjumlahkan ujung yang salah',
+    },
+    description: {
+      en: 'Polymarket sends book levels from the worst price to the best. My bot added up the first five levels and measured liquidity at 1 to 5 cents and 95 to 99 cents.',
+      id: 'Polymarket mengirim level buku dari harga terburuk ke terbaik. Bot saya menjumlahkan lima level pertama dan mengukur likuiditas di 1 sampai 5 sen dan 95 sampai 99 sen.',
+    },
+    body: {
+      en: `A small bug in my [Polymarket bot](/work/polymarket-btc-15-minutes/), and a good example of why "the first five levels" is not a safe assumption.
+
+## The assumption
+
+To know how much it can buy or sell without moving the price, the bot adds up the size of the five price levels nearest the top of the book: the best bids and the best asks. The code took the first five entries of each list.
+
+## What the feed actually sends
+
+Polymarket's order book sends levels worst-first on both sides: bids in ascending price, asks in descending price. The first five bids were the lowest bids in the book, around 1 to 5 cents. The first five asks were the highest, around 95 to 99 cents. The bot was measuring depth at prices nobody would trade at in these markets.
+
+## What read that number
+
+The wrong depth was not only a dashboard figure. It fed:
+
+- the dry-run check that rejects a fill-or-kill order larger than the available liquidity;
+- the order-flow signal;
+- the sizing of arbitrage trades;
+- the cut-loss logic.
+
+## The fix
+
+One helper, \`depthNearTop()\`, now orders the levels best-first before summing five of them. The live WebSocket book and the REST book summary both go through it, so the two sources cannot disagree again about which end is the top.
+
+## The lesson
+
+When a feed gives you a list, check its order against a real message before writing \`slice(0, 5)\`. Prices sorted the "wrong" way look perfectly plausible until you notice the numbers are the edges of the book.`,
+      id: `Ini bug kecil di [bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya, dan contoh yang bagus kenapa "lima level pertama" bukan asumsi yang aman.
+
+## Asumsinya
+
+Untuk tahu berapa banyak yang bisa dibeli atau dijual tanpa menggeser harga, bot menjumlahkan ukuran lima level harga yang paling dekat dengan puncak buku: bid terbaik dan ask terbaik. Kodenya mengambil lima entri pertama dari setiap daftar.
+
+## Yang sebenarnya dikirim feed
+
+Order book Polymarket mengirim level dari harga terburuk di kedua sisi: bid dengan harga naik, ask dengan harga turun. Lima bid pertama adalah bid terendah di buku, sekitar 1 sampai 5 sen. Lima ask pertama adalah yang tertinggi, sekitar 95 sampai 99 sen. Bot mengukur kedalaman di harga yang tidak akan dipakai siapa pun untuk trading di market ini.
+
+## Apa saja yang membaca angka itu
+
+Kedalaman yang salah bukan sekadar angka di dashboard. Angka itu dipakai oleh:
+
+- pengecekan dry run yang menolak order fill-or-kill yang lebih besar dari likuiditas yang tersedia;
+- sinyal arus order;
+- penentuan ukuran trade arbitrase;
+- logika cut-loss.
+
+## Perbaikannya
+
+Satu fungsi bantu, \`depthNearTop()\`, sekarang mengurutkan level dari harga terbaik dulu sebelum menjumlahkan lima di antaranya. Buku live dari WebSocket dan ringkasan buku dari REST sama-sama lewat fungsi itu, jadi dua sumber itu tidak bisa lagi berbeda pendapat soal ujung mana yang merupakan puncak.
+
+## Pelajarannya
+
+Kalau sebuah feed memberi daftar, cek urutannya dengan pesan sungguhan sebelum menulis \`slice(0, 5)\`. Harga yang diurutkan ke arah "salah" terlihat masuk akal, sampai kamu sadar angkanya adalah tepi-tepi buku.`,
+    },
+  },
+  {
+    slug: 'higher-win-rate-trap',
+    date: '2026-12-15',
+    draft: false,
+    tags: ['trading bots', 'evaluation', 'Polymarket'],
+    title: {
+      en: 'A higher win rate is easy to buy, and it loses money',
+      id: 'Win rate tinggi mudah dibeli, dan justru merugi',
+    },
+    description: {
+      en: 'Why my Polymarket bot caps the price it pays: favourites win more often but cost more than they return. Judge a strategy by its margin over breakeven, not its win rate.',
+      id: 'Kenapa bot Polymarket saya membatasi harga yang dibayarnya: favorit lebih sering menang tapi biayanya lebih besar dari hasilnya. Nilai strategi dari selisihnya di atas titik impas, bukan dari win rate.',
+    },
+    body: {
+      en: `People who see my [Polymarket bot](/work/polymarket-btc-15-minutes/) often ask why it trades so rarely, and why it does not simply buy the side that is already winning. The answer is in one number that win rate hides.
+
+## Price is a probability you pay for
+
+In these markets a share that pays $1 if it wins costs between 1 and 99 cents. Buying at 82 cents means paying for an 82% chance. If that side wins 82% of the time, you have only paid the market's price. After fees, you have lost.
+
+The breakeven win rate is the price plus the fee per share: at 60 cents it is 61.68%. A strategy is only good if it wins more often than its own breakeven.
+
+## What happened when I raised the price cap
+
+The bot will not pay more than 68 cents in live trading. I tested relaxing that cap on fresh price data. The extra trades were favourites at around 82 cents:
+
+- win rate **73.5%**, which looks better than anything else the bot does;
+- return on investment **−11%**.
+
+The bot's own paper journal agreed. Trades above a 72-cent cap won 73.8% of the time, and their breakeven was also 73.8%: 65 trades for a result of −0.10.
+
+## The other end is worse
+
+Cheap shares look like value, and they are not either. In the same journal, entries below 50 cents won 23.5% of the time (17 trades, −20.24). Between 50 and 65 cents the picture changes:
+
+| Entry price | Trades / win rate | Result |
+|---|---|---|
+| 50–55c | 61 trades, 55.7% | +0.58 |
+| 55–60c | 61.8% | +10.84 |
+| 60–65c | 65.7% | +15.93 |
+
+That is why the bot keeps a 50-cent floor and a 68-cent cap, and why most of its decisions are "wait".
+
+## The lesson
+
+Win rate is the easiest number to improve and the easiest to be fooled by. Compare it with the breakeven for the price you paid, and judge a strategy by the margin between the two.`,
+      id: `Orang yang melihat [bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya sering bertanya kenapa bot ini jarang trading, dan kenapa tidak membeli saja sisi yang sedang unggul. Jawabannya ada di satu angka yang disembunyikan oleh win rate.
+
+## Harga adalah peluang yang kamu bayar
+
+Di market ini, satu share yang dibayar $1 jika menang harganya antara 1 dan 99 sen. Membeli di 82 sen berarti membayar untuk peluang 82%. Kalau sisi itu menang 82% dari waktu, kamu hanya membayar harga pasar. Setelah biaya, kamu rugi.
+
+Win rate titik impas adalah harga ditambah biaya per share: di 60 sen nilainya 61,68%. Strategi baru bagus kalau menang lebih sering daripada titik impasnya sendiri.
+
+## Yang terjadi saat batas harga saya naikkan
+
+Bot tidak akan membayar lebih dari 68 sen saat trading sungguhan. Saya menguji pelonggaran batas itu dengan data harga yang segar. Trade tambahan yang muncul adalah favorit di sekitar 82 sen:
+
+- win rate **73,5%**, terlihat lebih bagus dari apa pun yang dilakukan bot;
+- return on investment **−11%**.
+
+Jurnal simulasi bot sendiri juga setuju. Trade di atas batas 72 sen menang 73,8% dari waktu, dan titik impasnya juga 73,8%: 65 trade dengan hasil −0,10.
+
+## Ujung yang lain lebih buruk
+
+Share murah terlihat seperti barang bagus, padahal tidak juga. Di jurnal yang sama, entri di bawah 50 sen menang 23,5% dari waktu (17 trade, −20,24). Di antara 50 dan 65 sen gambarnya berubah:
+
+| Harga entri | Trade / win rate | Hasil |
+|---|---|---|
+| 50–55 sen | 61 trade, 55,7% | +0,58 |
+| 55–60 sen | 61,8% | +10,84 |
+| 60–65 sen | 65,7% | +15,93 |
+
+Itulah kenapa bot memakai batas bawah 50 sen dan batas atas 68 sen, dan kenapa sebagian besar keputusannya adalah "tunggu".
+
+## Pelajarannya
+
+Win rate adalah angka yang paling mudah ditingkatkan dan paling mudah menipu. Bandingkan dengan titik impas untuk harga yang kamu bayar, dan nilai strategi dari selisih keduanya.`,
+    },
+  },
+  {
     slug: 'price-to-beat-twap',
     date: '2026-12-15',
     draft: false,

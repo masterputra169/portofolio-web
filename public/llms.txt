@@ -25,6 +25,11 @@ The site is available in English (default) and Indonesian (under /id/).
 
 ## Notes
 
+- [An MCP server in plain Rust, without an SDK](https://masterputra.tech/notes/mcp-server-in-rust/): BookmarkMaster's stdio JSON-RPC 2.0 server: eight tools, hybrid search, a hoax quarantine with grounding notes for agents, and a path jail for vault writes
+- [I booked the trading fee at a quarter of its real size](https://masterputra.tech/notes/taker-fee-booked-wrong/): Polymarket's taker fee (shares × 0.07 × p × (1 − p), paid win or lose); breakeven = p + fee (61.68% at 60c); what changed in sizing, edge and arbitrage
+- [A quiet order book is not a stale one](https://masterputra.tech/notes/quiet-book-is-not-stale/): live / quiet / down feed health, a make-before-break re-subscribe at 25 s, and why the old fallback was older than the data it rejected
+- [The order book arrived worst-first, and I summed the wrong end](https://masterputra.tech/notes/order-book-worst-first/): Polymarket sends book levels worst-first; summing the first five measured depth at 1–5c and 95–99c
+- [A higher win rate is easy to buy, and it loses money](https://masterputra.tech/notes/higher-win-rate-trap/): ~82c favourites won 73.5% with −11% ROI; win rate vs breakeven by entry-price bucket
 - [The price to beat was a TWAP. My bot was reading spot.](https://masterputra.tech/notes/price-to-beat-twap/): the Polymarket bot compared BTC with Chainlink spot while markets settle on a 60-second TWAP (0 of 130 exact, median $9.28 off, 7 of 129 outcomes flipped); reading the tick stamped at the window start, a value-based health check
 - [Why my trading bot archives itself whenever I change it](https://masterputra.tech/notes/bot-archives-itself/): a SHA-256 fingerprint of the strategy; every change archives the run and starts a clean $100 paper bankroll, so each configuration has its own record
 - [My model said 88%. It won 68%.](https://masterputra.tech/notes/model-said-88-won-68/): calibration lessons from the Polymarket bot: why a 78%-accurate model lost to the market price, one feature builder, a deploy gate against the market, Kelly shrink, the real taker fee
