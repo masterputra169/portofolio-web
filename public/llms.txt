@@ -25,6 +25,12 @@ The site is available in English (default) and Indonesian (under /id/).
 
 ## Notes
 
+- [Recording the market once a second, without ever hurting the bot](https://masterputra.tech/notes/market-tape-recorder/): the Polymarket bot's 1 Hz tape of book, trades and BTC, uploaded hourly; four rules so a recorder never breaks the bot
+- [Booking a result before the market resolves, then checking it](https://masterputra.tech/notes/provisional-settlement/): provisional settlement verified against the official result from +90 s, and the 7-day sweep gap that had to be reported
+- [Two clock bugs: a PC 12 hours fast and a day that never ended](https://masterputra.tech/notes/two-clock-bugs/): a server-time offset for dashboard durations; a daily loss baseline that only rolled over on restart
+- [Webhooks first, polling second, on 30 requests an hour](https://masterputra.tech/notes/webhooks-first-polling-second/): Alphabot Auto Entry: webhook-triggered entries, a 28-per-hour polling budget, OAuth2 Discord matching, no double entries, recovering missed wins
+- [Atomic arbitrage: both legs in one transaction, or nothing](https://masterputra.tech/notes/atomic-arbitrage-or-nothing/): RobinHood Arbitrage Bot: an executor contract that reverts unless its ETH balance grows; per-pool on-chain allowlist
+- [Training on cleaner prices made my model worse at trading](https://masterputra.tech/notes/fresh-prices-removed-the-edge/): the v3 candidate on fresh prices matched the market (Brier 0.1533 vs 0.1520) and took 8 trades; the live model's rule returned +10.7% on 230
 - [An MCP server in plain Rust, without an SDK](https://masterputra.tech/notes/mcp-server-in-rust/): BookmarkMaster's stdio JSON-RPC 2.0 server: eight tools, hybrid search, a hoax quarantine with grounding notes for agents, and a path jail for vault writes
 - [I booked the trading fee at a quarter of its real size](https://masterputra.tech/notes/taker-fee-booked-wrong/): Polymarket's taker fee (shares × 0.07 × p × (1 − p), paid win or lose); breakeven = p + fee (61.68% at 60c); what changed in sizing, edge and arbitrage
 - [A quiet order book is not a stale one](https://masterputra.tech/notes/quiet-book-is-not-stale/): live / quiet / down feed health, a make-before-break re-subscribe at 25 s, and why the old fallback was older than the data it rejected

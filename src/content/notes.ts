@@ -18,6 +18,396 @@ export type Note = {
 
 export const NOTES: Note[] = [
   {
+    slug: 'market-tape-recorder',
+    date: '2026-12-15',
+    draft: false,
+    tags: ['trading bots', 'data engineering', 'Polymarket'],
+    title: {
+      en: 'Recording the market once a second, without ever hurting the bot',
+      id: 'Merekam pasar setiap detik, tanpa pernah mengganggu bot',
+    },
+    description: {
+      en: 'Why my Polymarket bot keeps a 1 Hz tape of the order book, trades and BTC prices, and the four rules that keep a recorder from breaking the thing it records.',
+      id: 'Kenapa bot Polymarket saya menyimpan rekaman 1 Hz dari order book, trade, dan harga BTC, dan empat aturan yang menjaga perekam supaya tidak merusak yang direkamnya.',
+    },
+    body: {
+      en: `The training data for my [Polymarket bot](/work/polymarket-btc-15-minutes/) had a hole. The market price history it learned from had roughly one print a minute, and the order-book features had to be left neutral because there was no book history at all. Live, the bot sees the book many times a second. So in September 2026 I gave it a tape recorder.
+
+## What the tape holds
+
+Once a second it writes one line with:
+
+- the top 10 levels of the order book for both outcome tokens;
+- every trade printed on the market;
+- BTC from the three price feeds, and the price to beat the bot is using.
+
+Since 25 September the tape also records the bot's own decision trail: the signal it saw, which gates held it back, and whether it entered. Re-testing an entry rule needs exactly that, and most of the gates depend on live state that no other dataset has.
+
+## Where it goes
+
+Lines are appended to a gzip file per hour, one gzip member per minute. Finished hours are uploaded to object storage (Cloudflare R2) and the local file is deleted once it is stored. One command downloads the tape and prints coverage per day.
+
+## Four rules so the recorder never hurts the bot
+
+1. **Every entry point is total.** The trading loop calls the tape on every poll, so a tape error is counted, never thrown. A dry-run window must not change because the recorder had a bad moment.
+2. **The tape loses to the bot's state.** Under a minimum of free disk it stops writing, and over its own size cap it deletes its oldest finished files. The file that holds the bankroll always wins.
+3. **A restart never overwrites.** Each process writes its own file per hour. Lines are routed by the highest timestamp seen so far, so a clock that steps backwards cannot reopen an hour that was already uploaded.
+4. **Secrets stay in one place.** The storage keys are read only by the tape module, never copied into the bot's general config. The status shown on the public dashboard is a plain yes or no for uploads, never the bucket address, because that address contains the storage account id.
+
+## The lesson
+
+A recorder is only useful if you can leave it running forever, and you can only do that if it is impossible for it to take the main program down with it.`,
+      id: `Data latih [bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya punya lubang. Riwayat harga market yang dipelajarinya hanya berisi sekitar satu transaksi per menit, dan fitur order book terpaksa dibuat netral karena tidak ada riwayat buku sama sekali. Saat live, bot melihat buku berkali-kali per detik. Jadi pada September 2026 saya memberinya perekam.
+
+## Isi rekamannya
+
+Setiap detik perekam menulis satu baris berisi:
+
+- 10 level teratas order book untuk kedua token hasil;
+- setiap trade yang tercetak di market;
+- harga BTC dari tiga feed harga, dan harga acuan yang sedang dipakai bot.
+
+Sejak 25 September rekaman juga mencatat jejak keputusan bot sendiri: sinyal yang dilihatnya, gate mana yang menahannya, dan apakah bot masuk. Menguji ulang aturan entri butuh persis data itu, dan sebagian besar gate bergantung pada keadaan live yang tidak ada di dataset lain.
+
+## Ke mana rekamannya disimpan
+
+Baris ditambahkan ke satu file gzip per jam, satu member gzip per menit. Jam yang sudah selesai diunggah ke object storage (Cloudflare R2), dan file lokalnya dihapus setelah tersimpan. Satu perintah mengunduh rekaman dan menampilkan cakupan per hari.
+
+## Empat aturan supaya perekam tidak pernah mengganggu bot
+
+1. **Setiap pintu masuk tidak pernah gagal ke luar.** Loop trading memanggil perekam di setiap putaran, jadi error di perekam hanya dihitung, tidak pernah dilempar. Jendela dry run tidak boleh berubah karena perekam sedang bermasalah.
+2. **Perekam selalu kalah dari state bot.** Di bawah batas ruang disk minimum ia berhenti menulis, dan di atas batas ukurannya sendiri ia menghapus file selesai yang paling lama. File yang menyimpan bankroll selalu menang.
+3. **Restart tidak pernah menimpa.** Setiap proses menulis file sendiri per jam. Baris diarahkan menurut cap waktu tertinggi yang pernah terlihat, jadi jam sistem yang mundur tidak bisa membuka lagi jam yang sudah diunggah.
+4. **Rahasia tinggal di satu tempat.** Kunci storage hanya dibaca oleh modul perekam, tidak pernah disalin ke konfigurasi umum bot. Status yang tampil di dashboard publik hanya ya atau tidak untuk unggahan, tidak pernah alamat bucket, karena alamat itu berisi id akun storage.
+
+## Pelajarannya
+
+Perekam baru berguna kalau bisa dibiarkan berjalan selamanya, dan itu hanya mungkin kalau ia mustahil menjatuhkan program utamanya.`,
+    },
+  },
+  {
+    slug: 'provisional-settlement',
+    date: '2026-12-15',
+    draft: false,
+    tags: ['trading bots', 'reliability', 'Polymarket'],
+    title: {
+      en: 'Booking a result before the market resolves, then checking it',
+      id: 'Mencatat hasil sebelum market selesai, lalu mengeceknya',
+    },
+    description: {
+      en: 'My bot settles every trade from its own price comparison so it can move on, then verifies against the official result 90 seconds later. Why that trade-off, and the gap it still had.',
+      id: 'Bot saya menyelesaikan setiap trade dari perbandingan harganya sendiri supaya bisa lanjut, lalu memverifikasinya dengan hasil resmi 90 detik kemudian. Kenapa memilih kompromi itu, dan celah yang masih tersisa.',
+    },
+    body: {
+      en: `Every 15 minutes one market of my [Polymarket bot](/work/polymarket-btc-15-minutes/) closes and the next one opens. The official result of the old market arrives a little later. The bot cannot wait for it: a trade still marked "pending" would block it from trading the new market.
+
+## The trade-off
+
+So at expiry the bot books the result itself, by comparing BTC with the price to beat, and labels the row \`price_fallback\`. That is provisional on purpose, and it can be wrong: on 7 September 2026 one row booked as a win turned out to be a loss.
+
+## Closing the gap
+
+A verifier re-checks every provisional row against the real resolution, starting 90 seconds after settlement, which is about when the official result is available anyway. It asks the order book API by the market's condition id, then Polymarket's market API by slug. (The list form of that endpoint, with \`?slug=\`, returns an empty list for these markets; the path form works.)
+
+When the official result differs, the verifier rewrites the journal row with when it was verified and what it was corrected from, and corrects wins, losses and the losing streak. For paper trades it corrects the bankroll too. So the exposure is about 90 seconds, not a wrong number that stays forever.
+
+## The gap it still had
+
+Rows that stay unresolved after about 47 minutes of retries wait for a sweep that runs at startup. That sweep only looks back 7 days, because the APIs stop answering for older markets. "They fix themselves on the next deploy" was only true inside that window.
+
+Three rows from 9 September sat unverified through two redeploys before anything said so. Since 22 September the sweep counts those aged-out rows and names them in a warning instead of skipping them silently.
+
+## The lesson
+
+A shortcut is fine when something checks it afterwards. But the check needs its own report, including the cases it can no longer reach, or "self-healing" quietly becomes "never healed".`,
+      id: `Setiap 15 menit, satu market [bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya ditutup dan market berikutnya dibuka. Hasil resmi market lama baru tersedia sedikit kemudian. Bot tidak bisa menunggunya: trade yang masih berstatus "pending" akan menghalangi bot trading di market baru.
+
+## Kompromi yang dipilih
+
+Jadi saat market berakhir, bot mencatat hasilnya sendiri dengan membandingkan BTC dengan harga acuan, lalu memberi label \`price_fallback\` pada barisnya. Itu sengaja dibuat sementara, dan bisa salah: pada 7 September 2026 satu baris yang dicatat menang ternyata kalah.
+
+## Menutup celahnya
+
+Sebuah verifier mengecek ulang setiap baris sementara terhadap hasil resmi, mulai 90 detik setelah settlement, kira-kira saat hasil resmi memang sudah tersedia. Verifier bertanya ke API order book memakai condition id market, lalu ke API market Polymarket memakai slug. (Bentuk daftar endpoint itu, dengan \`?slug=\`, mengembalikan daftar kosong untuk market ini; bentuk path-nya yang berhasil.)
+
+Kalau hasil resmi berbeda, verifier menulis ulang baris jurnal dengan waktu verifikasi dan nilai asal yang dikoreksi, lalu membetulkan jumlah menang, kalah, dan rentetan kekalahan. Untuk trade simulasi, bankroll juga dikoreksi. Jadi risikonya sekitar 90 detik, bukan angka salah yang tinggal selamanya.
+
+## Celah yang masih tersisa
+
+Baris yang tetap belum terselesaikan setelah sekitar 47 menit percobaan menunggu sweep yang berjalan saat bot dinyalakan. Sweep itu hanya melihat 7 hari ke belakang, karena API berhenti menjawab untuk market yang lebih lama. "Nanti beres sendiri di deploy berikutnya" hanya benar di dalam jendela itu.
+
+Tiga baris dari 9 September tidak terverifikasi melewati dua kali redeploy sebelum ada yang memberi tahu. Sejak 22 September sweep menghitung baris-baris yang kedaluwarsa itu dan menyebutnya dalam peringatan, bukan melewatinya diam-diam.
+
+## Pelajarannya
+
+Jalan pintas tidak masalah selama ada yang mengeceknya sesudahnya. Tapi pengecekan itu butuh laporannya sendiri, termasuk kasus yang sudah tidak bisa dijangkaunya, kalau tidak "memperbaiki diri sendiri" diam-diam berubah menjadi "tidak pernah diperbaiki".`,
+    },
+  },
+  {
+    slug: 'two-clock-bugs',
+    date: '2026-12-15',
+    draft: false,
+    tags: ['trading bots', 'bugs', 'time'],
+    title: {
+      en: 'Two clock bugs: a PC 12 hours fast and a day that never ended',
+      id: 'Dua bug jam: PC yang 12 jam terlalu cepat dan hari yang tidak pernah berakhir',
+    },
+    description: {
+      en: 'A dashboard that trusted the viewer\'s clock, and a daily loss limit that only rolled over when the bot restarted. Both came from asking the wrong clock.',
+      id: 'Dashboard yang memercayai jam penonton, dan batas rugi harian yang hanya berganti hari saat bot di-restart. Keduanya berasal dari bertanya ke jam yang salah.',
+    },
+    body: {
+      en: `Two separate bugs in my [Polymarket bot](/work/polymarket-btc-15-minutes/), with the same root: a piece of code asked a clock that was not the one that mattered.
+
+## 1. The dashboard trusted the viewer's clock
+
+The dashboard shows countdowns and ages: time to settlement, how long a position has been open. It computed them as a bot timestamp minus the browser's \`Date.now()\`.
+
+Then the operator's PC ran 36 minutes slow, and later exactly 12 hours fast. Every countdown sat at 0, and ages read 43,200 seconds.
+
+**The fix:** every bot snapshot carries the server's time. The dashboard keeps one offset, server time minus local time, refreshed on every snapshot, and every duration measured against a bot timestamp uses "server now" instead of the browser's clock. Raw \`Date.now()\` is still correct where both sides of the subtraction are local, such as a fetch backoff.
+
+## 2. The daily loss limit never started a new day
+
+The circuit breaker stops trading after a maximum daily loss. "Daily" was measured from a baseline that rolled over to a new day only when the bot started. A bot that ran for 9.5 days without a restart was comparing more than a week of profit and loss with a one-day limit.
+
+**The fix (20 September 2026):** the day rollover is checked in the poll loop itself, not only when state is loaded at startup.
+
+## The lesson
+
+For every timestamp, ask whose clock it came from and whose clock it is compared with. And for anything "per day", ask what actually makes the day end.`,
+      id: `Dua bug terpisah di [bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya, dengan akar yang sama: sepotong kode bertanya ke jam yang bukan jam yang penting.
+
+## 1. Dashboard memercayai jam penonton
+
+Dashboard menampilkan hitung mundur dan umur: waktu sampai settlement, berapa lama posisi sudah terbuka. Nilainya dihitung sebagai cap waktu bot dikurangi \`Date.now()\` milik browser.
+
+Lalu PC operator berjalan 36 menit terlalu lambat, dan kemudian tepat 12 jam terlalu cepat. Semua hitung mundur tertahan di 0, dan umur terbaca 43.200 detik.
+
+**Perbaikannya:** setiap snapshot bot membawa waktu server. Dashboard menyimpan satu selisih, waktu server dikurangi waktu lokal, yang diperbarui di setiap snapshot, dan setiap durasi yang diukur terhadap cap waktu bot memakai "waktu server sekarang", bukan jam browser. \`Date.now()\` mentah tetap benar kalau kedua sisi pengurangannya lokal, misalnya jeda percobaan ulang fetch.
+
+## 2. Batas rugi harian tidak pernah memulai hari baru
+
+Circuit breaker menghentikan trading setelah rugi harian maksimum. "Harian" diukur dari titik awal yang hanya berganti hari saat bot dinyalakan. Bot yang berjalan 9,5 hari tanpa restart membandingkan untung-rugi lebih dari seminggu dengan batas untuk satu hari.
+
+**Perbaikannya (20 September 2026):** pergantian hari dicek di dalam loop polling itu sendiri, tidak hanya saat state dimuat ketika bot dinyalakan.
+
+## Pelajarannya
+
+Untuk setiap cap waktu, tanyakan dari jam siapa asalnya dan dengan jam siapa ia dibandingkan. Dan untuk apa pun yang "per hari", tanyakan apa yang sebenarnya membuat hari itu berakhir.`,
+    },
+  },
+  {
+    slug: 'webhooks-first-polling-second',
+    date: '2026-12-15',
+    draft: false,
+    tags: ['automation', 'APIs', 'Discord'],
+    title: {
+      en: 'Webhooks first, polling second, on 30 requests an hour',
+      id: 'Webhook dulu, polling belakangan, dengan jatah 30 request per jam',
+    },
+    description: {
+      en: 'How Alphabot Auto Entry enters NFT raffles within seconds on a tight API budget, never enters twice, and still finds a win whose webhook was lost.',
+      id: 'Cara Alphabot Auto Entry masuk ke raffle NFT dalam hitungan detik dengan jatah API yang ketat, tidak pernah masuk dua kali, dan tetap menemukan kemenangan yang webhook-nya hilang.',
+    },
+    body: {
+      en: `[Alphabot Auto Entry](/work/alphabot-auto-entry/) enters NFT raffles for my own Alphabot account through Alphabot's official API. Some raffles are first come, first served, and the list endpoint allows only 30 requests an hour. That budget shaped the whole design.
+
+## Webhooks are the trigger
+
+Alphabot pushes a \`raffle:active\` webhook when a raffle opens, and the payload already carries the full requirement set, including the exact Discord servers it is gated on. Receiving it costs nothing from the budget. The bot verifies the HMAC signature, answers 200 at once, and puts the raffle on a queue that runs one entry at a time, removes duplicates and spaces requests 700 ms apart.
+
+## Polling is the safety net
+
+The client allows itself 28 list requests per rolling hour, two under the limit. A poller runs every 10 minutes to cover any time the bot was down, and spends what is left of the budget fetching the requirements of Discord-gated raffles the list cannot describe.
+
+## Matching requirements honestly
+
+Discord requirements are checked against the servers my account has actually joined, read through Discord OAuth2 with the \`identify guilds\` scope. No user token and no self-bot: those break Discord's Terms of Service. Before registering, raffle links are also checked against MetaMask's phishing blacklist, and a drainer raffle is blocked for good.
+
+## Never twice, never lost
+
+- **No double entries.** Every attempt is recorded on a mounted volume, so the record survives redeploys. A successful entry is never repeated. An entry Alphabot declined is retried later, because "one or more tasks incomplete" is something I can go and fix. A failure with an unknown outcome is not retried.
+- **Alerts survive a busy Discord.** Messages to a channel are queued in order and spaced to stay under Discord's 30-messages-a-minute limit. A rate limit is waited out for exactly as long as Discord asks; a server error is retried with backoff. Entering a raffle never waits for a chat message.
+- **A missed win is still found.** A \`raffle:won\` webhook delivered while the container restarts is simply gone. So the bot also asks Alphabot which raffles it has won, at startup and every few hours, and announces anything the webhooks never delivered. Winning and announcing are tracked separately, so a win whose alert failed stays on a backlog until it is sent, and is never announced twice.
+
+## The lesson
+
+Use the push channel for speed, the pull channel for truth, and budget the pull channel so it can never starve the push path.`,
+      id: `[Alphabot Auto Entry](/id/work/alphabot-auto-entry/) mendaftarkan akun Alphabot saya sendiri ke raffle NFT lewat API resmi Alphabot. Sebagian raffle berlaku siapa cepat dia dapat, dan endpoint daftarnya hanya mengizinkan 30 request per jam. Jatah itu yang membentuk seluruh desainnya.
+
+## Webhook adalah pemicunya
+
+Alphabot mengirim webhook \`raffle:active\` saat raffle dibuka, dan isinya sudah membawa semua syarat, termasuk server Discord persis yang menjadi syarat. Menerimanya tidak memakan jatah. Bot memverifikasi tanda tangan HMAC, langsung menjawab 200, lalu memasukkan raffle ke antrean yang menjalankan satu entri per waktu, membuang duplikat, dan memberi jeda 700 ms antar-request.
+
+## Polling adalah jaring pengaman
+
+Klien membatasi dirinya 28 request daftar per jam bergulir, dua di bawah batas. Poller berjalan setiap 10 menit untuk menutup waktu saat bot mati, dan memakai sisa jatah untuk mengambil syarat raffle bergerbang Discord yang tidak bisa dijelaskan oleh daftar.
+
+## Mencocokkan syarat dengan jujur
+
+Syarat Discord dicek terhadap server yang benar-benar sudah diikuti akun saya, dibaca lewat OAuth2 Discord dengan scope \`identify guilds\`. Tanpa user token dan tanpa self-bot: keduanya melanggar Ketentuan Layanan Discord. Sebelum mendaftar, link raffle juga dicek ke daftar hitam phishing MetaMask, dan raffle penguras dompet diblokir selamanya.
+
+## Tidak pernah dua kali, tidak pernah hilang
+
+- **Tidak ada entri ganda.** Setiap percobaan dicatat di volume yang terpasang, jadi catatannya bertahan saat redeploy. Entri yang berhasil tidak pernah diulang. Entri yang ditolak Alphabot dicoba lagi nanti, karena "satu atau lebih tugas belum selesai" adalah sesuatu yang bisa saya bereskan. Kegagalan yang hasilnya tidak diketahui tidak dicoba ulang.
+- **Notifikasi selamat saat Discord sibuk.** Pesan ke satu channel diantrekan berurutan dan diberi jarak supaya tetap di bawah batas Discord, 30 pesan per menit. Batas laju ditunggu persis selama yang diminta Discord; error server dicoba ulang dengan jeda yang makin panjang. Masuk ke raffle tidak pernah menunggu pesan chat.
+- **Kemenangan yang terlewat tetap ditemukan.** Webhook \`raffle:won\` yang dikirim saat container sedang restart hilang begitu saja. Jadi bot juga menanyakan ke Alphabot raffle mana yang dimenangkannya, saat dinyalakan dan setiap beberapa jam, lalu mengumumkan apa pun yang tidak pernah dikirim webhook. Menang dan mengumumkan dicatat terpisah, jadi kemenangan yang notifikasinya gagal tetap di antrean sampai terkirim, dan tidak pernah diumumkan dua kali.
+
+## Pelajarannya
+
+Pakai jalur push untuk kecepatan, jalur pull untuk kebenaran, dan atur jatah jalur pull supaya tidak pernah membuat jalur push kelaparan.`,
+    },
+  },
+  {
+    slug: 'atomic-arbitrage-or-nothing',
+    date: '2026-12-15',
+    draft: false,
+    tags: ['DeFi', 'smart contracts', 'arbitrage'],
+    title: {
+      en: 'Atomic arbitrage: both legs in one transaction, or nothing',
+      id: 'Arbitrase atomik: kedua sisi dalam satu transaksi, atau tidak sama sekali',
+    },
+    description: {
+      en: 'How my RobinHood arbitrage bot trades between a bonding curve and Uniswap V4 through a contract that reverts unless its ETH balance grows, and why new pools are never trusted automatically.',
+      id: 'Cara bot arbitrase RobinHood saya trading antara bonding curve dan Uniswap V4 lewat kontrak yang membatalkan transaksi kecuali saldo ETH-nya bertambah, dan kenapa pool baru tidak pernah dipercaya otomatis.',
+    },
+    body: {
+      en: `The [RobinHood Arbitrage Bot](/work/robinhood-arbitrage-bot/) looks for price gaps between a RobinFun bonding curve and a Uniswap V4 pool for the same token on Robinhood Chain. It quotes both directions: buy on the curve and sell on V4, or the reverse.
+
+## Two transactions is a gamble
+
+The obvious version buys in one transaction and sells in the next. Between the two, the price can move, someone else can take the gap, or the second transaction can fail, and the bot is left holding a token it did not want. That path is disabled in this bot.
+
+## One transaction that checks its own profit
+
+Live trades go through a small contract, \`ArbExecutor\`. Both legs execute inside one transaction, and at the end the contract checks its own ETH balance. Unless the balance grew by at least the requested profit floor, the whole transaction reverts: either both legs happen and the profit is there, or nothing happens. The floor already includes the net target plus explicit gas and fee ceilings, so a trade that only "wins" before costs is refused.
+
+## Nothing is trusted by default
+
+- Every pool needs an on-chain allowlist entry. A newly discovered pool never gets permission automatically; I review the scanner's watchlist and grant it with a separate command.
+- Removing a pool from the scanner does not revoke its permission. That has to be done at the contract level, and the documentation says so.
+- The contract enforces a maximum trade size and rejects pools with hooks.
+- It measures token balance changes, and uses safe ERC-20 calls, a reentrancy guard, two-step ownership transfer and a pause switch.
+- The bot runs scanning and execution one at a time, so two trades cannot overlap and race for the same nonce.
+
+## Small details
+
+The scanner reads historical pool events once, then only new blocks with a small overlap for reorgs, and it uses a separate RPC endpoint so history reads do not eat the trading endpoint's quota.
+
+The README says it plainly: the software does not guarantee profit. It is designed to reject unprofitable or unsupported trades.
+
+## The lesson
+
+On a blockchain you can make "only if it is profitable" a rule the chain enforces, not a hope the bot holds. Put the check inside the transaction.`,
+      id: `[RobinHood Arbitrage Bot](/id/work/robinhood-arbitrage-bot/) mencari selisih harga antara bonding curve RobinFun dan pool Uniswap V4 untuk token yang sama di Robinhood Chain. Bot ini menghitung kedua arah: beli di curve lalu jual di V4, atau sebaliknya.
+
+## Dua transaksi adalah taruhan
+
+Versi yang paling jelas adalah membeli di satu transaksi lalu menjual di transaksi berikutnya. Di antara keduanya, harga bisa bergerak, orang lain bisa mengambil selisihnya, atau transaksi kedua bisa gagal, dan bot tertinggal memegang token yang tidak diinginkannya. Jalur itu dimatikan di bot ini.
+
+## Satu transaksi yang mengecek untungnya sendiri
+
+Trade live dijalankan lewat kontrak kecil, \`ArbExecutor\`. Kedua sisi dieksekusi di dalam satu transaksi, dan di akhir kontrak mengecek saldo ETH-nya sendiri. Kalau saldonya tidak bertambah minimal sebesar batas untung yang diminta, seluruh transaksi dibatalkan: kedua sisi terjadi dan untungnya ada, atau tidak terjadi apa-apa. Batas itu sudah memasukkan target bersih ditambah batas gas dan biaya yang eksplisit, jadi trade yang hanya "menang" sebelum biaya ditolak.
+
+## Tidak ada yang dipercaya secara default
+
+- Setiap pool butuh entri allowlist on-chain. Pool yang baru ditemukan tidak pernah otomatis diberi izin; saya meninjau watchlist hasil scanner dan memberi izin dengan perintah terpisah.
+- Menghapus pool dari scanner tidak mencabut izinnya. Itu harus dilakukan di level kontrak, dan dokumentasinya menyatakannya.
+- Kontrak membatasi ukuran trade maksimum dan menolak pool yang memakai hook.
+- Kontrak mengukur perubahan saldo token, dan memakai pemanggilan ERC-20 yang aman, pelindung reentrancy, pemindahan kepemilikan dua langkah, dan tombol jeda.
+- Bot menjalankan scan dan eksekusi satu per satu, jadi dua trade tidak bisa tumpang tindih dan berebut nonce yang sama.
+
+## Detail kecil
+
+Scanner membaca event pool historis sekali, lalu hanya blok baru dengan sedikit tumpang tindih untuk reorg, dan memakai endpoint RPC terpisah supaya pembacaan riwayat tidak menghabiskan kuota endpoint trading.
+
+README-nya menyatakan dengan jelas: software ini tidak menjamin untung. Ia dirancang untuk menolak trade yang tidak menguntungkan atau tidak didukung.
+
+## Pelajarannya
+
+Di blockchain, "hanya kalau menguntungkan" bisa dijadikan aturan yang ditegakkan oleh chain, bukan harapan yang dipegang bot. Letakkan pengecekannya di dalam transaksi.`,
+    },
+  },
+  {
+    slug: 'fresh-prices-removed-the-edge',
+    date: '2026-12-15',
+    draft: false,
+    tags: ['machine learning', 'trading bots', 'evaluation'],
+    title: {
+      en: 'Training on cleaner prices made my model worse at trading',
+      id: 'Melatih dengan harga yang lebih bersih justru membuat model saya lebih buruk untuk trading',
+    },
+    description: {
+      en: 'I retrained my Polymarket model on second-by-second trade prices. Its probabilities barely changed, it stopped disagreeing with the market, and the trades disappeared.',
+      id: 'Saya melatih ulang model Polymarket saya dengan harga transaksi per detik. Probabilitasnya hampir tidak berubah, model berhenti berbeda pendapat dengan pasar, dan trade-nya hilang.',
+    },
+    body: {
+      en: `The model behind my [Polymarket bot](/work/polymarket-btc-15-minutes/) learned from a market price history with about one print a minute. When I rebuilt that history from per-second trade prints, the old prices turned out to be off by 10.6 cents on average, and by more than 5 cents in 57% of rows. Training on the clean prices looked like an obvious improvement.
+
+## The new model
+
+The candidate (pipeline v3) used the same feature builder, trained on 14,585 markets with fresh prices. It passed every deploy check except one: on the probability-quality test against the same-instant market price, it scored −1.5%.
+
+## Head to head
+
+On 3,687 markets that neither model had seen, with fresh prices:
+
+| | Brier score (lower is better) |
+|---|---|
+| Market price | 0.1520 |
+| Live model (v2) | 0.1537 |
+| Candidate (v3) | 0.1533 |
+
+None of the differences is statistically significant. As forecasters, the three are the same.
+
+## Where they differ: trading
+
+Under the bot's live entry rule, the candidate took **8** trades. It had learned to agree with the market, and the rule only enters when the model disagrees.
+
+The live model under the same rule: return on investment **+10.7%** (confidence interval +1.3% to +19.5%, 230 trades), ahead of simply buying the favourite with no model (+2.5%) in both halves of the period.
+
+## The decision
+
+The live model stayed. Training on fresh prices removed the disagreement the rule trades on; it did not add edge. I also tested the new model as a veto on the old one's entries: at every entry it already gave the old model's side at least 0.58, so vetoes up to 0.55 removed nothing, and the one threshold that did bite (0.60, in the second half) removed 5 trades that all won.
+
+## The lesson
+
+A better forecast is not automatically a better strategy. If your rule earns from disagreeing with the market, a model that matches the market more closely can be more accurate and useless at the same time. Judge the model and the rule together.`,
+      id: `Model di balik [bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya belajar dari riwayat harga market yang hanya berisi sekitar satu transaksi per menit. Saat riwayat itu saya bangun ulang dari transaksi per detik, ternyata harga lama meleset rata-rata 10,6 sen, dan lebih dari 5 sen di 57% baris. Melatih dengan harga yang bersih terlihat seperti perbaikan yang jelas.
+
+## Model barunya
+
+Kandidat (pipeline v3) memakai pembangun fitur yang sama, dilatih dengan 14.585 market dengan harga segar. Model ini lolos semua pengecekan deploy kecuali satu: di uji kualitas probabilitas terhadap harga market pada detik yang sama, skornya −1,5%.
+
+## Adu langsung
+
+Di 3.687 market yang belum pernah dilihat kedua model, dengan harga segar:
+
+| | Skor Brier (lebih rendah lebih baik) |
+|---|---|
+| Harga market | 0,1520 |
+| Model live (v2) | 0,1537 |
+| Kandidat (v3) | 0,1533 |
+
+Tidak ada selisih yang signifikan secara statistik. Sebagai peramal, ketiganya sama.
+
+## Di mana bedanya: trading
+
+Dengan aturan entri live bot, kandidat hanya mengambil **8** trade. Model itu sudah belajar untuk setuju dengan pasar, padahal aturan hanya masuk saat model berbeda pendapat.
+
+Model live dengan aturan yang sama: return on investment **+10,7%** (interval kepercayaan +1,3% sampai +19,5%, 230 trade), di atas sekadar membeli favorit tanpa model (+2,5%) di kedua paruh periode.
+
+## Keputusannya
+
+Model live tetap dipakai. Melatih dengan harga segar menghilangkan perbedaan pendapat yang menjadi sumber trading aturan itu; tidak menambah edge. Saya juga menguji model baru sebagai veto atas entri model lama: di setiap entri, model baru sudah memberi sisi model lama minimal 0,58, jadi veto sampai 0,55 tidak menyaring apa pun, dan satu-satunya ambang yang berpengaruh (0,60, di paruh kedua) menyaring 5 trade yang semuanya menang.
+
+## Pelajarannya
+
+Ramalan yang lebih baik belum tentu strategi yang lebih baik. Kalau aturanmu untung dari berbeda pendapat dengan pasar, model yang lebih mirip pasar bisa lebih akurat sekaligus tidak berguna. Nilai model dan aturannya bersama-sama.`,
+    },
+  },
+  {
     slug: 'mcp-server-in-rust',
     date: '2026-12-15',
     draft: false,
