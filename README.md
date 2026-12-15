@@ -79,4 +79,6 @@ Any static host works. On Cloudflare Pages: build command `npm run build`, outpu
 
 ### Cloudflare Workers (current setup)
 
+**Daily refresh.** `.github/workflows/build.yml` runs every day at 01:17 UTC: it builds with the latest GitHub data, runs the Playwright suite, and only then calls a Cloudflare Deploy Hook so Workers Builds redeploys `main`. One-time setup: in the Cloudflare dashboard open Workers & Pages → `portofolio-web` → Settings → Builds → Deploy Hooks, create a hook for the `main` branch, copy its URL, and save it in GitHub as the repository secret `CLOUDFLARE_DEPLOY_HOOK` (Settings → Secrets and variables → Actions). Without the secret the job only prints a notice. *Run workflow* on the Actions tab triggers it by hand.
+
 The repo includes `wrangler.jsonc`, so Workers Builds can use the defaults: build command `npm run build`, deploy command `npx wrangler deploy`. Wrangler uploads `./out` as static assets; no server adapter is needed. `public/_headers` sets long-lived caching for hashed assets.

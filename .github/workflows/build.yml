@@ -6,8 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    # weekly rebuild so new GitHub repos show up on the site (Monday 01:17 UTC)
-    - cron: '17 1 * * 1'
+    # daily: rebuild with the latest GitHub data and, when every check passes, redeploy (job deploy below).
+    # Workers Builds only deploys on a push, so without this a new repo or README waited for the next commit.
+    - cron: '17 1 * * *'
 
 permissions:
   contents: read
@@ -68,3 +69,24 @@ jobs:
           BASE: http://127.0.0.1:8787
           SMOKE_BROWSERS: firefox,webkit
 
+  # Scheduled and manual runs only (a push to main already deploys through Workers Builds): once the build
+  # and the Playwright suite have passed on today's GitHub data, ask Cloudflare to rebuild and deploy main.
+  # CLOUDFLARE_DEPLOY_HOOK is the Deploy Hook URL from Workers & Pages > portofolio-web > Settings > Builds >
+  # Deploy Hooks, stored as a repository secret; the URL itself is the credential, so it never goes in the repo.
+  deploy:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger the Cloudflare deploy hook
+        env:
+          HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::notice::CLOUDFLARE_DEPLOY_HOOK is not set, so nothing was deployed. Add it under Settings > Secrets and variables > Actions."
+            exit 0
+          fi
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$HOOK")
+          echo "Cloudflare deploy hook answered HTTP $code"
+          case "$code" in 2*) ;; *) exit 1 ;; esac

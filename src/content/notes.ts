@@ -18,6 +18,66 @@ export type Note = {
 
 export const NOTES: Note[] = [
   {
+    slug: 'bot-archives-itself',
+    date: '2026-12-15',
+    draft: true,
+    tags: ['trading bots', 'evaluation', 'Polymarket'],
+    title: {
+      en: 'Why my trading bot archives itself whenever I change it',
+      id: 'Kenapa bot trading saya mengarsipkan dirinya setiap kali saya mengubahnya',
+    },
+    description: {
+      en: 'A track record belongs to one configuration. How the Polymarket bot fingerprints its strategy and starts a clean $100 paper run after every change.',
+      id: 'Catatan hasil milik satu konfigurasi. Cara bot Polymarket memberi sidik jari pada strateginya dan memulai run simulasi $100 yang bersih setelah setiap perubahan.',
+    },
+    body: {
+      en: `My [Polymarket bot](/work/polymarket-btc-15-minutes/) is tuned while it runs: a confidence floor, a price cap, the hours it may trade. For a long time every trade went into one journal, so the win rate and the equity curve were a blend of several strategies. When the numbers looked good, I could not say which setting had earned them.
+
+## A record belongs to a configuration
+
+Since 13 December the bot keeps a fingerprint of its strategy: a SHA-256 hash of everything that changes which trades it takes. That is the active model, the per-model profile overrides, and the strategy, filter and sizing settings. Operational settings such as ports, tokens and the log level are left out, because they change nothing about a trade.
+
+When the fingerprint changes, at start-up or live when a profile is saved, reset or the model is switched, the bot:
+
+1. moves the previous run’s trade journal, state, audit trail, feedback and signal statistics into a read-only \`archive_<date>_cfg_<hash>\` folder, with the exact settings that changed;
+2. starts a new paper run at $100 with zero trades, so the win rate, profit factor, equity curve and Monte Carlo describe only the new strategy.
+
+## The guards
+
+It only ever does this in dry run, never with real money. It waits while a position or a resting limit order is open. And a run with no trades is not archived: its fingerprint is simply updated, so a burst of changes does not fill the disk with empty folders.
+
+## Where it showed its worth
+
+On 15 December the Bitcoin bot had taken no trades for a day and a half after its reset, because its volatility cap no longer fit the market. I changed its settings several times that day. One change came from replaying the previous 122-trade run: entries at 62 cents or less with model confidence of at least 35% would have gone 8 wins and 1 loss. That is an in-sample number, chosen on the same data it describes. The archive is what keeps it honest: the new settings start from $100 with no history, and they have to earn their own record.
+
+## The lesson
+
+Compare strategies on their own runs, not on a journal they share. Every archived run, for Bitcoin, Ether and Solana, can be opened on the [public study portal](https://poly15-study.dollarkilat.xyz).`,
+      id: `[Bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya disetel sambil berjalan: batas keyakinan, batas harga, jam boleh trading. Lama sekali setiap trade masuk ke satu jurnal, jadi win rate dan kurva ekuitasnya adalah campuran beberapa strategi. Saat angkanya terlihat bagus, saya tidak bisa bilang pengaturan mana yang menghasilkannya.
+
+## Catatan hasil milik satu konfigurasi
+
+Sejak 13 Desember bot menyimpan sidik jari strateginya: hash SHA-256 dari semua hal yang mengubah trade mana yang diambil. Itu mencakup model aktif, pengaturan khusus per model, serta pengaturan strategi, filter, dan ukuran taruhan. Pengaturan operasional seperti port, token, dan level log tidak ikut, karena tidak mengubah apa pun pada sebuah trade.
+
+Saat sidik jarinya berubah, ketika bot dinyalakan atau saat berjalan ketika profil disimpan, direset, atau modelnya diganti, bot akan:
+
+1. memindahkan jurnal trade, state, jejak audit, umpan balik, dan statistik sinyal dari run sebelumnya ke folder baca-saja \`archive_<tanggal>_cfg_<hash>\`, lengkap dengan pengaturan apa saja yang berubah;
+2. memulai run simulasi baru dari $100 dengan nol trade, sehingga win rate, profit factor, kurva ekuitas, dan Monte Carlo hanya menggambarkan strategi yang baru.
+
+## Pengamannya
+
+Ini hanya terjadi di dry run, tidak pernah dengan uang sungguhan. Bot menunggu selama masih ada posisi atau limit order yang terbuka. Dan run yang belum punya trade tidak diarsipkan: sidik jarinya cukup diperbarui, sehingga perubahan beruntun tidak memenuhi disk dengan folder kosong.
+
+## Saat manfaatnya terlihat
+
+Pada 15 Desember bot Bitcoin tidak mengambil satu trade pun selama satu setengah hari setelah direset, karena batas volatilitasnya sudah tidak cocok dengan pasar. Hari itu saya mengubah pengaturannya beberapa kali. Salah satu perubahan berasal dari memutar ulang run sebelumnya yang berisi 122 trade: entri di harga 62 sen atau kurang dengan keyakinan model minimal 35% akan menghasilkan 8 menang dan 1 kalah. Itu angka in-sample, dipilih dari data yang sama dengan yang diukurnya. Arsip inilah yang menjaganya tetap jujur: pengaturan baru mulai dari $100 tanpa riwayat, dan harus membuktikan catatan hasilnya sendiri.
+
+## Pelajarannya
+
+Bandingkan strategi dari run-nya masing-masing, bukan dari jurnal yang dipakai bersama. Setiap run yang diarsipkan, untuk Bitcoin, Ether, dan Solana, bisa dibuka di [portal riset publik](https://poly15-study.dollarkilat.xyz).`,
+    },
+  },
+  {
     slug: 'model-said-88-won-68',
     date: '2026-12-10',
     draft: false,
