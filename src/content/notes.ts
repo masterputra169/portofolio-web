@@ -18,9 +18,95 @@ export type Note = {
 
 export const NOTES: Note[] = [
   {
+    slug: 'price-to-beat-twap',
+    date: '2026-12-15',
+    draft: false,
+    tags: ['trading bots', 'market data', 'Polymarket'],
+    title: {
+      en: 'The price to beat was a TWAP. My bot was reading spot.',
+      id: 'Harga acuannya TWAP. Bot saya membaca harga spot.',
+    },
+    description: {
+      en: 'How my Polymarket bot compared BTC with the wrong starting price while its health check said 99.5% exact, and how it reads the right tick now.',
+      id: 'Bagaimana bot Polymarket saya membandingkan BTC dengan harga awal yang salah padahal cek kesehatannya bilang 99,5% tepat, dan cara bot membaca tick yang benar sekarang.',
+    },
+    body: {
+      en: `Every 15 minutes Polymarket opens a market on one question: will Bitcoin be higher at the end of the window than at the start? The starting price is called the price to beat, and everything my [Polymarket bot](/work/polymarket-btc-15-minutes/) decides depends on it. Is BTC ahead or behind right now, and by how much? For weeks the bot answered that question against the wrong number.
+
+## What the market actually settles on
+
+The bot took the Chainlink spot price at the moment the window opened. The market does not use spot. Its configuration reads \`btc-15m-twap-60\`, and its resolution source is Chainlink's BTC/USD 60-second TWAP stream (a time-weighted average of the last 60 seconds). The price to beat is the TWAP value stamped at the window's first second, which is also the previous window's final price: that held for 129 of 129 markets I checked.
+
+## How far off it was
+
+Until 25 September 2026 the bot used the spot capture. Compared with the real price to beat:
+
+- 0 of 130 markets matched exactly;
+- the median gap was $9.28, the largest $94;
+- 7 of 129 outcomes would have flipped.
+
+On a market that is decided by a few dollars, that is not rounding.
+
+## Why the health check did not catch it
+
+The bot had a health number for the price to beat, and it said 99.5% exact. It counted which source each price came from, and the source labelled "exact" was the one in use. The label was right about the source and wrong about the value.
+
+So the check now compares values, not labels. After each market closes, the bot fetches the price to beat Polymarket publishes a minute or two later and records whether its own matched.
+
+## Reading the right tick
+
+- **Timestamps, not arrival.** The bot subscribes to the 60-second TWAP on its own socket and stores every tick by the timestamp Chainlink put on it (whole seconds, delivered about a second later), then reads the tick stamped at the window's first second.
+- **The stream has traps.** The subscription filter must be exactly \`{"symbol":"btc/usd"}\`: with one extra space the server replays history and then goes silent. About 3% of seconds never arrive live, so a reconnect replays the last ~60 seconds. The socket can also stall while it looks open, so it is judged on ticks, not on the connection.
+- **A backup that has its own trap.** If the tick is missing, the bot asks Polymarket's crypto-price API with \`twapEnabled=true&twapLookbackSeconds=60\`. Without those two parameters the same endpoint returns spot.
+- **No exact price, no trade.** After five minutes without an exact price to beat, the bot skips the market.
+- **Compare like with like.** BTC is compared with the price to beat through Chainlink, never raw Binance: Binance ran $23.76 above Chainlink, the median over 116,000 recorded snapshots.
+
+In October the TWAP feed moved to Polymarket's authenticated live feed. The first market after the switch had its exact price to beat 1.8 seconds after it opened.
+
+## The lesson
+
+Anything that needs "the price at second T" has to read the value stamped T, not the latest value received. And a health check is only as good as what it compares: a label can look perfect while the number behind it is wrong.`,
+      id: `Setiap 15 menit Polymarket membuka market dengan satu pertanyaan: apakah harga Bitcoin di akhir jendela lebih tinggi daripada di awal? Harga awal itu disebut *price to beat* (harga acuan), dan semua keputusan [bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya bergantung padanya. Apakah BTC sedang di atas atau di bawah, dan seberapa jauh? Selama berminggu-minggu bot menjawab pertanyaan itu dengan angka yang salah.
+
+## Apa yang sebenarnya dipakai market
+
+Bot mengambil harga spot Chainlink saat jendela dibuka. Market tidak memakai spot. Konfigurasinya tertulis \`btc-15m-twap-60\`, dan sumber penyelesaiannya adalah stream TWAP 60 detik BTC/USD dari Chainlink (rata-rata tertimbang waktu dari 60 detik terakhir). Harga acuannya adalah nilai TWAP yang dicap pada detik pertama jendela, yang sama dengan harga akhir jendela sebelumnya: berlaku untuk 129 dari 129 market yang saya cek.
+
+## Seberapa jauh melesetnya
+
+Sampai 25 September 2026 bot memakai harga spot. Dibanding harga acuan yang sebenarnya:
+
+- 0 dari 130 market cocok persis;
+- selisih median $9,28, paling besar $94;
+- 7 dari 129 hasil akan terbalik.
+
+Di market yang ditentukan oleh selisih beberapa dolar, itu bukan sekadar pembulatan.
+
+## Kenapa cek kesehatannya tidak menangkapnya
+
+Bot punya angka kesehatan untuk harga acuan, dan angkanya 99,5% tepat. Angka itu menghitung dari sumber mana setiap harga berasal, dan sumber berlabel "tepat" memang yang dipakai. Labelnya benar soal sumber, tapi salah soal nilainya.
+
+Jadi sekarang yang dibandingkan adalah nilainya, bukan labelnya. Setelah setiap market ditutup, bot mengambil harga acuan yang dipublikasikan Polymarket satu atau dua menit kemudian, lalu mencatat apakah harga miliknya cocok.
+
+## Membaca tick yang benar
+
+- **Cap waktu, bukan waktu tiba.** Bot berlangganan TWAP 60 detik lewat socket tersendiri dan menyimpan setiap tick menurut cap waktu dari Chainlink (detik bulat, tiba sekitar satu detik kemudian), lalu membaca tick yang dicap pada detik pertama jendela.
+- **Stream-nya punya jebakan.** Filter langganan harus persis \`{"symbol":"btc/usd"}\`: kelebihan satu spasi saja membuat server memutar ulang riwayat lalu diam. Sekitar 3% detik tidak pernah tiba secara live, jadi saat tersambung ulang bot memutar ulang ~60 detik terakhir. Socket juga bisa macet walau terlihat terbuka, jadi kesehatannya dinilai dari tick, bukan dari koneksi.
+- **Cadangan yang juga punya jebakan.** Kalau tick-nya hilang, bot bertanya ke API crypto-price Polymarket dengan \`twapEnabled=true&twapLookbackSeconds=60\`. Tanpa dua parameter itu, endpoint yang sama mengembalikan harga spot.
+- **Tanpa harga tepat, tidak trading.** Kalau lima menit berlalu tanpa harga acuan yang tepat, bot melewatkan market itu.
+- **Bandingkan yang sejenis.** BTC dibandingkan dengan harga acuan lewat Chainlink, tidak pernah Binance mentah: harga Binance rata-rata $23,76 di atas Chainlink, median dari 116.000 snapshot yang terekam.
+
+Pada bulan Oktober feed TWAP pindah ke feed live Polymarket yang terautentikasi. Market pertama setelah peralihan mendapat harga acuan yang tepat 1,8 detik setelah dibuka.
+
+## Pelajarannya
+
+Apa pun yang butuh "harga pada detik T" harus membaca nilai yang dicap T, bukan nilai terakhir yang diterima. Dan cek kesehatan hanya sebaik apa yang dibandingkannya: label bisa terlihat sempurna padahal angka di baliknya salah.`,
+    },
+  },
+  {
     slug: 'bot-archives-itself',
     date: '2026-12-15',
-    draft: true,
+    draft: false,
     tags: ['trading bots', 'evaluation', 'Polymarket'],
     title: {
       en: 'Why my trading bot archives itself whenever I change it',

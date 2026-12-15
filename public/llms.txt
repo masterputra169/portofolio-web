@@ -25,6 +25,8 @@ The site is available in English (default) and Indonesian (under /id/).
 
 ## Notes
 
+- [The price to beat was a TWAP. My bot was reading spot.](https://masterputra.tech/notes/price-to-beat-twap/): the Polymarket bot compared BTC with Chainlink spot while markets settle on a 60-second TWAP (0 of 130 exact, median $9.28 off, 7 of 129 outcomes flipped); reading the tick stamped at the window start, a value-based health check
+- [Why my trading bot archives itself whenever I change it](https://masterputra.tech/notes/bot-archives-itself/): a SHA-256 fingerprint of the strategy; every change archives the run and starts a clean $100 paper bankroll, so each configuration has its own record
 - [My model said 88%. It won 68%.](https://masterputra.tech/notes/model-said-88-won-68/): calibration lessons from the Polymarket bot: why a 78%-accurate model lost to the market price, one feature builder, a deploy gate against the market, Kelly shrink, the real taker fee
 - [Why paying a QRIS merchant with USDC is hard in Indonesia](https://masterputra.tech/notes/usdc-to-qris-indonesia/): from dollarkilat: rupiah-only payments (Law 7/2011), OJK crypto supervision, Bank Indonesia PJP licensing; the MVP runs on Solana devnet and Flip Bisnis's sandbox
 - [A media downloader without FFmpeg](https://masterputra.tech/notes/media-downloader-without-ffmpeg/): how MediaVault muxes MP4 in pure Rust, streams YouTube in 4 MiB ranges, plays without stutter and blocks SSRF
