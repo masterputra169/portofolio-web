@@ -6,8 +6,9 @@ import { countUp } from './countUp'
 const HEX = '0123456789abcdef'
 
 /**
- * Two small page-wide effects, mounted once per page (DESIGN.md, Gerak):
+ * Three small page-wide effects, mounted once per page (DESIGN.md, Gerak):
  * - section labels (.eyebrow) decode from hex into words once, as a block hash resolves;
+ * - result figures count up when they scroll into view (countUp.ts);
  * - work cards carry a light that follows the pointer (--mx/--my, drawn in CSS).
  * Nothing runs under prefers-reduced-motion; the text is the real text before, during and after.
  */

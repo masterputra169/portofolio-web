@@ -201,7 +201,7 @@ YouTube slows down a single long request to roughly playback speed. MediaVault a
 
 ## Playing it back without stutter
 
-The built-in preview plays video through Windows Media Foundation and gives audio its own thread with a small buffer. When decoding a video frame takes a moment, the sound keeps going. Frames are scaled to 854 px and capped at 30 fps, and the interface does not repaint while it is idle.
+The built-in preview plays video through Windows Media Foundation and gives audio its own thread with a small buffer. When decoding a video frame takes a moment, the sound keeps going. Since v0.8.0 the video is decoded on the GPU through D3D11/DXGI, with a software fallback, and a setting chooses between a light 640p/24 fps mode, a sharper 854p/30 fps mode and handing the file to the system player. The interface does not repaint while it is idle.
 
 ## A downloader is also an attack surface
 
@@ -222,7 +222,7 @@ YouTube memperlambat satu request panjang sampai kira-kira secepat pemutaran vid
 
 ## Memutar tanpa tersendat
 
-Preview bawaan memutar video lewat Windows Media Foundation dan memberi audio thread sendiri dengan buffer kecil. Saat mendekode satu frame video butuh waktu, suaranya tetap berjalan. Frame diskalakan ke 854 px dan dibatasi 30 fps, dan antarmukanya tidak menggambar ulang saat diam.
+Preview bawaan memutar video lewat Windows Media Foundation dan memberi audio thread sendiri dengan buffer kecil. Saat mendekode satu frame video butuh waktu, suaranya tetap berjalan. Sejak v0.8.0 videonya didekode di GPU lewat D3D11/DXGI, dengan cadangan software, dan sebuah pengaturan memilih antara mode ringan 640p/24 fps, mode lebih tajam 854p/30 fps, atau menyerahkan file ke pemutar sistem. Antarmukanya tidak menggambar ulang saat diam.
 
 ## Downloader juga celah serangan
 
