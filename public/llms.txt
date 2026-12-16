@@ -25,6 +25,14 @@ The site is available in English (default) and Indonesian (under /id/).
 
 ## Notes
 
+- [WebSockets have no same-origin policy](https://masterputra.tech/notes/websockets-have-no-same-origin-policy/): a localhost control server any open web page could command; Origin checks, a token, throttling
+- [Keeping secrets out of every log line and alert](https://masterputra.tech/notes/secrets-out-of-logs/): one redaction point for logs and Telegram/Discord alerts; refusing bad order numbers; corrupt state moved aside
+- [My models stopped training on the wrong metric](https://masterputra.tech/notes/early-stopping-wrong-metric/): XGBoost early-stops on the last metric listed; the A/B after switching to log loss
+- [More training history gave better probabilities and worse trades](https://masterputra.tech/notes/longer-history-smoother-model/): 60 to 287-day windows: Brier improves with length, rule profit falls
+- [Moving a trading bot to an exchange's new order format](https://masterputra.tech/notes/clob-v2-migration/): Polymarket CLOB V2: domain "2" signing, pUSD, a 30 s wait vs a 15 s timeout, a fail-closed live start-up
+- [The watchdog restarted my paused bot, and it came back trading](https://masterputra.tech/notes/paused-bot-kept-restarting/): idle heartbeats so a liveness watchdog leaves a deliberately paused bot alone
+- [A nine-second confirmation that lasted 150 milliseconds](https://masterputra.tech/notes/nine-seconds-became-150-ms/): a poll count derived from the browser's interval instead of the bot's
+- [Four accounting bugs an audit found in my trading bot](https://masterputra.tech/notes/settlement-audit-bugs/): token price vs BTC price, an arbitrage win booked as a loss, a sync that refunded a trade, a field never set
 - [Recording the market once a second, without ever hurting the bot](https://masterputra.tech/notes/market-tape-recorder/): the Polymarket bot's 1 Hz tape of book, trades and BTC, uploaded hourly; four rules so a recorder never breaks the bot
 - [Booking a result before the market resolves, then checking it](https://masterputra.tech/notes/provisional-settlement/): provisional settlement verified against the official result from +90 s, and the 7-day sweep gap that had to be reported
 - [Two clock bugs: a PC 12 hours fast and a day that never ended](https://masterputra.tech/notes/two-clock-bugs/): a server-time offset for dashboard durations; a daily loss baseline that only rolled over on restart

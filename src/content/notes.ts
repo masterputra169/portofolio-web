@@ -18,6 +18,562 @@ export type Note = {
 
 export const NOTES: Note[] = [
   {
+    slug: 'websockets-have-no-same-origin-policy',
+    date: '2026-12-16',
+    draft: false,
+    tags: ['security', 'WebSockets', 'trading bots'],
+    title: {
+      en: 'WebSockets have no same-origin policy',
+      id: 'WebSocket tidak punya same-origin policy',
+    },
+    description: {
+      en: 'My bot\'s control server listened only on localhost, which felt safe. Any web page the operator opened could still have told it to sell a position. How the server checks origins now.',
+      id: 'Server kontrol bot saya hanya mendengarkan di localhost, dan itu terasa aman. Padahal halaman web mana pun yang dibuka operator tetap bisa menyuruhnya menjual posisi. Cara server mengecek origin sekarang.',
+    },
+    body: {
+      en: `The dashboard of my [Polymarket bot](/work/polymarket-btc-15-minutes/) talks to the bot over a WebSocket on the operator's own machine. The same socket that streams the bot's state also accepts commands: pause, set the bankroll, sell a position, force a settlement.
+
+## Why localhost was not enough
+
+Binding the server to localhost keeps other machines out. It does not keep other web pages out. A browser enforces the same-origin policy for ordinary requests, but a WebSocket connection is not covered by it: any page open in the operator's browser can open a socket to \`localhost\` and send messages. A malicious page, or a compromised ad on a normal one, could have sent \`sellPosition\`, \`setBankroll\` or \`forceSettle\`.
+
+## The fix (29 September 2026)
+
+- **Check the Origin header.** Without a token, the loopback-bound server now refuses browser connections whose origin is not loopback and not on an explicit allowlist. The browser sets that header itself and a page cannot fake it.
+- **Or require a token.** With a token configured, the origin no longer matters, because a page that does not know the token cannot do anything. The token is never put in a public frontend bundle, and the dashboard removes it from the address bar once it has stored it.
+- **Throttle expensive commands.** Commands that start analysis, optimisation or trader scans are rate-limited.
+- **Validate inputs.** Trader addresses must be valid EVM addresses.
+- **Act only on what was asked.** A dashboard sell only settles the tracked position if the sold token is that position's token; partial sells go through their own path.
+
+One related bug turned up on the way: command responses shared a buffer with the regular state snapshots, so the next snapshot could overwrite a response before the dashboard read it. Responses are now delivered at once.
+
+## The lesson
+
+"It only listens on localhost" protects you from the network, not from the browser. Any local server that accepts commands over WebSocket needs an origin check or a secret.`,
+      id: `Dashboard [bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya berbicara dengan bot lewat WebSocket di mesin operator sendiri. Socket yang sama yang mengalirkan state bot juga menerima perintah: jeda, atur bankroll, jual posisi, paksa settlement.
+
+## Kenapa localhost tidak cukup
+
+Mengikat server ke localhost membuat mesin lain tidak bisa masuk. Tapi itu tidak membuat halaman web lain tidak bisa masuk. Browser menegakkan same-origin policy untuk request biasa, tapi koneksi WebSocket tidak tercakup: halaman apa pun yang terbuka di browser operator bisa membuka socket ke \`localhost\` dan mengirim pesan. Halaman jahat, atau iklan yang disusupi di halaman biasa, bisa saja mengirim \`sellPosition\`, \`setBankroll\`, atau \`forceSettle\`.
+
+## Perbaikannya (29 September 2026)
+
+- **Cek header Origin.** Tanpa token, server yang terikat ke loopback sekarang menolak koneksi browser yang origin-nya bukan loopback dan tidak ada di daftar izin yang eksplisit. Browser mengisi header itu sendiri, dan halaman tidak bisa memalsukannya.
+- **Atau wajibkan token.** Kalau token diatur, origin tidak lagi penting, karena halaman yang tidak tahu token-nya tidak bisa melakukan apa pun. Token tidak pernah dimasukkan ke bundle frontend publik, dan dashboard menghapusnya dari address bar setelah menyimpannya.
+- **Batasi perintah yang berat.** Perintah yang memulai analisis, optimasi, atau pemindaian trader dibatasi lajunya.
+- **Validasi input.** Alamat trader harus berupa alamat EVM yang valid.
+- **Bertindak hanya sesuai permintaan.** Penjualan dari dashboard hanya menutup posisi yang dilacak kalau token yang dijual memang token posisi itu; penjualan sebagian lewat jalurnya sendiri.
+
+Ada satu bug lain yang ditemukan di jalan: respons perintah berbagi buffer dengan snapshot state biasa, jadi snapshot berikutnya bisa menimpa respons sebelum dashboard membacanya. Respons sekarang langsung dikirim.
+
+## Pelajarannya
+
+"Hanya mendengarkan di localhost" melindungimu dari jaringan, bukan dari browser. Server lokal apa pun yang menerima perintah lewat WebSocket butuh pengecekan origin atau rahasia.`,
+    },
+  },
+  {
+    slug: 'secrets-out-of-logs',
+    date: '2026-12-16',
+    draft: false,
+    tags: ['security', 'logging', 'trading bots'],
+    title: {
+      en: 'Keeping secrets out of every log line and alert',
+      id: 'Menjauhkan rahasia dari setiap baris log dan notifikasi',
+    },
+    description: {
+      en: 'A trading bot holds keys that move money, and logs get pasted into chats and forwarded. The redaction and other hardening my Polymarket bot got in a security audit.',
+      id: 'Bot trading memegang kunci yang bisa memindahkan uang, dan log sering ditempel ke chat lalu diteruskan. Penyamaran rahasia dan pengamanan lain yang didapat bot Polymarket saya dari audit keamanan.',
+    },
+    body: {
+      en: `My [Polymarket bot](/work/polymarket-btc-15-minutes/) holds credentials that can sign orders, an RPC key, a Telegram bot token and a Discord webhook. Its logs and alerts go to a terminal, a Telegram chat and a Discord channel, and from there they get copied, screenshotted and forwarded. In September 2026 I audited what could leak and what a bad input could do.
+
+## Redact everything that leaves the process
+
+One function, \`redactSecrets()\`, now runs over every log line and every Telegram and Discord alert. It masks:
+
+- the values of environment variables that look secret, and the key part of URL values;
+- \`user:password@\` in URLs;
+- Telegram bot tokens and the secret part of Discord webhook URLs;
+- any 32-byte hex string, the shape of a private key.
+
+## Refuse instead of guessing
+
+- The order client refuses to sign an order whose price or size is not a finite number in range, instead of sending whatever arrived.
+- The self-optimiser can no longer tune risk limits such as the maximum bet or the maximum daily loss. Those are a human decision. Its \`.env\` backups are written with permissions 0600.
+- HTTP responses from Polymarket are capped in size.
+- A \`state.json\` that fails to parse is moved aside as \`state.json.corrupt-<timestamp>\` instead of being overwritten with defaults, which would have reset the bankroll silently.
+- Every on-chain read uses the configured RPC endpoint, not a public default.
+
+## Smaller things that add up
+
+- \`.gitignore\` covers every \`.env.*\` file except the \`.example\` templates.
+- The dashboard removes the control token from the address bar once it has stored it, so it does not end up in history or a screenshot.
+- CI runs with a read-only GitHub token.
+- Shutdown saves state first and forces an exit after 20 seconds.
+
+## The lesson
+
+Assume every log line will be read by someone you did not choose. Mask secrets at the single point where text leaves the process, and make the code refuse bad numbers rather than act on them.`,
+      id: `[Bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya memegang kredensial yang bisa menandatangani order, kunci RPC, token bot Telegram, dan webhook Discord. Log dan notifikasinya masuk ke terminal, chat Telegram, dan channel Discord, lalu dari sana disalin, di-screenshot, dan diteruskan. Pada September 2026 saya mengaudit apa saja yang bisa bocor dan apa yang bisa dilakukan input yang buruk.
+
+## Samarkan semua yang keluar dari proses
+
+Satu fungsi, \`redactSecrets()\`, sekarang dijalankan pada setiap baris log dan setiap notifikasi Telegram dan Discord. Fungsi ini menyamarkan:
+
+- nilai variabel lingkungan yang terlihat rahasia, dan bagian kunci dari nilai berupa URL;
+- \`user:password@\` di URL;
+- token bot Telegram dan bagian rahasia URL webhook Discord;
+- string hex 32 byte, bentuk sebuah private key.
+
+## Menolak, bukan menebak
+
+- Klien order menolak menandatangani order yang harga atau ukurannya bukan angka terhingga dalam rentang yang wajar, alih-alih mengirim apa pun yang datang.
+- Self-optimizer tidak bisa lagi mengubah batas risiko seperti taruhan maksimum atau rugi harian maksimum. Itu keputusan manusia. Cadangan \`.env\` miliknya ditulis dengan izin 0600.
+- Respons HTTP dari Polymarket dibatasi ukurannya.
+- \`state.json\` yang gagal diurai dipindahkan sebagai \`state.json.corrupt-<waktu>\` alih-alih ditimpa dengan nilai default, yang akan mereset bankroll diam-diam.
+- Setiap pembacaan on-chain memakai endpoint RPC yang dikonfigurasi, bukan default publik.
+
+## Hal kecil yang terkumpul
+
+- \`.gitignore\` mencakup setiap file \`.env.*\` kecuali template \`.example\`.
+- Dashboard menghapus token kontrol dari address bar setelah menyimpannya, supaya tidak tersimpan di riwayat atau terekam di screenshot.
+- CI berjalan dengan token GitHub yang hanya bisa membaca.
+- Saat dimatikan, bot menyimpan state lebih dulu dan memaksa keluar setelah 20 detik.
+
+## Pelajarannya
+
+Anggap setiap baris log akan dibaca orang yang tidak kamu pilih. Samarkan rahasia di satu titik tempat teks keluar dari proses, dan buat kode menolak angka yang buruk alih-alih bertindak berdasarkan angka itu.`,
+    },
+  },
+  {
+    slug: 'early-stopping-wrong-metric',
+    date: '2026-12-16',
+    draft: false,
+    tags: ['machine learning', 'XGBoost', 'bugs'],
+    title: {
+      en: 'My models stopped training on the wrong metric',
+      id: 'Model saya berhenti berlatih berdasarkan metrik yang salah',
+    },
+    description: {
+      en: 'XGBoost early-stops on the last metric in its list. Mine listed log loss first and AUC last, so every fit stopped on AUC. What changed when it followed log loss.',
+      id: 'XGBoost menghentikan pelatihan berdasarkan metrik terakhir di daftarnya. Daftar saya menaruh log loss di depan dan AUC di belakang, jadi setiap pelatihan berhenti berdasarkan AUC. Apa yang berubah saat mengikuti log loss.',
+    },
+    body: {
+      en: `The model in my [Polymarket bot](/work/polymarket-btc-15-minutes/) is an ensemble of XGBoost and LightGBM. Both use early stopping: training ends when a validation metric stops improving. The bot needs good probabilities, not just a good ranking, so the metric that should decide is log loss.
+
+## The bug
+
+The XGBoost setting was \`eval_metric = ["logloss", "auc"]\`. It reads as "log loss first". But when several metrics are listed, XGBoost early-stops on the **last** one. Every fit stopped on AUC.
+
+AUC only measures whether the model ranks winners above losers. It does not care whether a 70% prediction wins 70% of the time. Stopping on it can end training before the probabilities are as good as they could be.
+
+## The fix (26 September 2026)
+
+- XGBoost's list is now \`("auc", "logloss")\`, so log loss is last and decides.
+- LightGBM's early stopping uses \`first_metric_only=True\`; its first metric is its binary log loss.
+- A test pins the library behaviour, so an upgrade that changes it fails CI instead of silently changing the models.
+
+## What changed
+
+An A/B on the same training data, with no tuning:
+
+| | Before | After |
+|---|---|---|
+| XGBoost trees | 103 | 317 (same Brier score) |
+| LightGBM calibrated Brier | 0.1636 | 0.1575 |
+| LightGBM calibration error (ECE) | 0.078 | 0.034 |
+| Ensemble calibration error | 0.031 | 0.021 |
+
+## Why it was not deployed straight away
+
+A better-calibrated model is a less confident one, and the bot's entry thresholds were sized to the old model's confidence. In a test on fresh prices, the corrected model scored slightly better on probabilities, but under the live rule it took 269 trades instead of 466 and made +21 instead of +40. A model and its rule ship as a pair, so the fix takes effect at the next retrain, with a rule chosen for the new model.
+
+## The lesson
+
+Read how your library interprets a list of metrics; order can mean something. And measure the change on the decision you actually make, not only on the metric you fixed.`,
+      id: `Model di [bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya adalah gabungan XGBoost dan LightGBM. Keduanya memakai early stopping: pelatihan berhenti saat metrik validasi tidak membaik lagi. Bot butuh probabilitas yang bagus, bukan sekadar urutan yang bagus, jadi metrik yang seharusnya menentukan adalah log loss.
+
+## Bug-nya
+
+Pengaturan XGBoost tertulis \`eval_metric = ["logloss", "auc"]\`. Terbacanya seperti "log loss duluan". Tapi kalau beberapa metrik didaftarkan, XGBoost menghentikan pelatihan berdasarkan metrik **terakhir**. Setiap pelatihan berhenti berdasarkan AUC.
+
+AUC hanya mengukur apakah model mengurutkan yang menang di atas yang kalah. AUC tidak peduli apakah prediksi 70% benar-benar menang 70% dari waktu. Berhenti berdasarkan AUC bisa mengakhiri pelatihan sebelum probabilitasnya sebagus yang mungkin.
+
+## Perbaikannya (26 September 2026)
+
+- Daftar XGBoost sekarang \`("auc", "logloss")\`, jadi log loss berada di akhir dan yang menentukan.
+- Early stopping LightGBM memakai \`first_metric_only=True\`; metrik pertamanya adalah log loss biner.
+- Sebuah tes mengunci perilaku library itu, jadi upgrade yang mengubahnya akan menggagalkan CI, bukan diam-diam mengubah model.
+
+## Apa yang berubah
+
+Uji A/B pada data latih yang sama, tanpa tuning:
+
+| | Sebelum | Sesudah |
+|---|---|---|
+| Pohon XGBoost | 103 | 317 (skor Brier sama) |
+| Brier LightGBM terkalibrasi | 0,1636 | 0,1575 |
+| Galat kalibrasi LightGBM (ECE) | 0,078 | 0,034 |
+| Galat kalibrasi ensemble | 0,031 | 0,021 |
+
+## Kenapa tidak langsung dipasang
+
+Model yang lebih terkalibrasi adalah model yang kurang percaya diri, dan ambang entri bot disesuaikan dengan tingkat percaya diri model lama. Dalam uji dengan harga segar, model yang sudah diperbaiki sedikit lebih baik dalam probabilitas, tapi dengan aturan live ia mengambil 269 trade, bukan 466, dan menghasilkan +21, bukan +40. Model dan aturannya dirilis berpasangan, jadi perbaikan ini berlaku di pelatihan ulang berikutnya, dengan aturan yang dipilih untuk model baru.
+
+## Pelajarannya
+
+Baca bagaimana library-mu menafsirkan daftar metrik; urutan bisa punya arti. Dan ukur perubahannya pada keputusan yang benar-benar kamu ambil, bukan hanya pada metrik yang kamu perbaiki.`,
+    },
+  },
+  {
+    slug: 'longer-history-smoother-model',
+    date: '2026-12-16',
+    draft: false,
+    tags: ['machine learning', 'trading bots', 'evaluation'],
+    title: {
+      en: 'More training history gave better probabilities and worse trades',
+      id: 'Data latih yang lebih panjang memberi probabilitas lebih baik dan trade lebih buruk',
+    },
+    description: {
+      en: 'I retrained my Polymarket model on 60 to 287 days of history. Longer was better at forecasting and worse at trading. Why the 180-day window stayed.',
+      id: 'Saya melatih ulang model Polymarket saya dengan riwayat 60 sampai 287 hari. Yang lebih panjang lebih baik dalam meramal dan lebih buruk dalam trading. Kenapa jendela 180 hari tetap dipakai.',
+    },
+    body: {
+      en: `My [Polymarket bot](/work/polymarket-btc-15-minutes/) trains on 180 days of markets. That number came from an old lesson: older rows used simulated outcomes, so a longer window diluted the real ones. By late September 2026 every label was a real Polymarket result, 29,906 markets going back to October 2025, so the old reason was gone. Time to test it again.
+
+## The test
+
+Same pipeline, no tuning, windows of 60 to 287 days ending on 31 July 2026, scored on fresh prices from 31 July to 26 September.
+
+## Forecasting improves with length
+
+The 240- and 287-day models beat the 180-day one on Brier score by 0.0017 (95% interval 0.0012 to 0.0024). Against the market price, their skill improved from −2.5% to −1.4%. Weighting recent markets more heavily added nothing.
+
+## Trading gets worse with length
+
+Under the live entry rule, with the official fee:
+
+| Window | Profit |
+|---|---|
+| 60 days | +16 |
+| 90 days | +35 |
+| 120 days | +35 |
+| 180 days | +23 |
+| 240 days | +12 |
+| 287 days | +7 |
+| Deployed model (180 days, tuned) | +40 |
+
+## Why
+
+A longer window gives a smoother model that sits closer to the market price. The bot's rule earns from the moments the model disagrees with the market. A model that disagrees less is a better forecaster and gives the rule less to work with.
+
+## The decision
+
+The 180-day window stays for the current model and rule. A longer window only makes sense together with a rule chosen again for it.
+
+## The lesson
+
+The same pattern as training on cleaner prices: when the strategy profits from disagreement, improving the forecast in the direction of the market can cost money. Test the model and the rule together.`,
+      id: `[Bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya berlatih dengan 180 hari market. Angka itu berasal dari pelajaran lama: baris yang lebih tua memakai hasil simulasi, jadi jendela yang lebih panjang mengencerkan hasil yang asli. Pada akhir September 2026 semua label sudah hasil Polymarket yang sebenarnya, 29.906 market sejak Oktober 2025, jadi alasan lama itu sudah tidak berlaku. Saatnya diuji lagi.
+
+## Ujinya
+
+Pipeline yang sama, tanpa tuning, jendela 60 sampai 287 hari yang berakhir 31 Juli 2026, dinilai dengan harga segar dari 31 Juli sampai 26 September.
+
+## Ramalan membaik seiring panjangnya
+
+Model 240 dan 287 hari mengalahkan model 180 hari dalam skor Brier sebesar 0,0017 (interval 95% 0,0012 sampai 0,0024). Dibanding harga market, skill-nya membaik dari −2,5% ke −1,4%. Memberi bobot lebih pada market terbaru tidak menambah apa-apa.
+
+## Trading memburuk seiring panjangnya
+
+Dengan aturan entri live dan biaya resmi:
+
+| Jendela | Profit |
+|---|---|
+| 60 hari | +16 |
+| 90 hari | +35 |
+| 120 hari | +35 |
+| 180 hari | +23 |
+| 240 hari | +12 |
+| 287 hari | +7 |
+| Model terpasang (180 hari, dituning) | +40 |
+
+## Kenapa
+
+Jendela yang lebih panjang menghasilkan model yang lebih halus dan lebih dekat ke harga market. Aturan bot untung dari saat-saat model berbeda pendapat dengan market. Model yang lebih jarang berbeda pendapat adalah peramal yang lebih baik, tapi memberi aturan lebih sedikit bahan.
+
+## Keputusannya
+
+Jendela 180 hari tetap dipakai untuk model dan aturan saat ini. Jendela yang lebih panjang hanya masuk akal kalau aturannya juga dipilih ulang untuk itu.
+
+## Pelajarannya
+
+Polanya sama dengan melatih memakai harga yang lebih bersih: kalau strategi untung dari perbedaan pendapat, memperbaiki ramalan ke arah pasar bisa merugikan. Uji model dan aturannya bersama-sama.`,
+    },
+  },
+  {
+    slug: 'clob-v2-migration',
+    date: '2026-12-16',
+    draft: false,
+    tags: ['trading bots', 'Polymarket', 'migrations'],
+    title: {
+      en: 'Moving a trading bot to an exchange\'s new order format',
+      id: 'Memindahkan bot trading ke format order baru sebuah bursa',
+    },
+    description: {
+      en: 'Polymarket moved to CLOB V2 and orders signed the old way stopped being accepted. How my bot migrated, and why its live start-up now fails closed.',
+      id: 'Polymarket pindah ke CLOB V2 dan order yang ditandatangani dengan cara lama tidak diterima lagi. Cara bot saya bermigrasi, dan kenapa start-up live-nya sekarang gagal dengan aman.',
+    },
+    body: {
+      en: `My [Polymarket bot](/work/polymarket-btc-15-minutes/) ran in dry run for months, which hid a problem: the order library it used, \`@polymarket/clob-client\` 5.8.1, signed orders for the old EIP-712 domain version "1". Polymarket's production order book had stopped accepting those at its V2 cutover on 28 April 2026. A dry run never builds the order client, so nothing failed.
+
+## What changed in V2
+
+The bot now uses \`@polymarket/clob-client-v2\` 1.2.0, pinned to an exact version. Orders are signed for domain version "2" and the new exchange contract, the order fields changed, the fee is charged at match instead of being part of the order, and collateral is pUSD instead of USDC.e. API keys stayed the same.
+
+## A timeout that could report a fill as a failure
+
+The new library's order call can wait up to 30 seconds for settlement hashes. The bot gives an order 15 seconds. A fill-or-kill order that had filled could therefore be reported to the bot as a failure. That wait is disabled.
+
+## Fail closed at start-up
+
+Live mode now refuses to start unless:
+
+- the funding wallet holds pUSD;
+- pUSD is approved for the new exchange contract, and the outcome tokens are approved for it too;
+- the exchange reports version 2.
+
+The old start-up call that looked like an approval turned out to be only a cache sync on the exchange's side, never an on-chain approval. The new check only reads; it never wraps funds or sends an approval by itself. If the wallet holds USDC.e but no pUSD, it stops and explains how to wrap.
+
+## Orders are checked before they are signed
+
+Every order is rounded to the market's tick inward (a buy rounds down, a sell rounds up), refused if it is under the market's minimum size rather than quietly enlarged, and refused if it is a timed order with less than three minutes left.
+
+## The proof
+
+On 19 October 2026 the pre-flight passed on the server, and a 5-share post-only order at 0.01, far from the market, was placed live through the bot's own functions and cancelled. Signing, posting and cancelling were proven without risking a fill.
+
+## The lesson
+
+A dry run tests your strategy, not your integration. Check the exchange's version and your approvals at start-up, and refuse to run live when they are wrong.`,
+      id: `[Bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya berjalan dalam mode dry run selama berbulan-bulan, dan itu menyembunyikan masalah: library order yang dipakainya, \`@polymarket/clob-client\` 5.8.1, menandatangani order untuk versi domain EIP-712 lama, "1". Order book produksi Polymarket sudah berhenti menerima order seperti itu sejak peralihan ke V2 pada 28 April 2026. Dry run tidak pernah membangun klien order, jadi tidak ada yang gagal.
+
+## Yang berubah di V2
+
+Bot sekarang memakai \`@polymarket/clob-client-v2\` 1.2.0, dikunci ke versi persis. Order ditandatangani untuk versi domain "2" dan kontrak bursa yang baru, field order berubah, biaya ditagih saat order dicocokkan alih-alih menjadi bagian dari order, dan jaminannya pUSD, bukan USDC.e. Kunci API tetap sama.
+
+## Timeout yang bisa melaporkan order terisi sebagai gagal
+
+Pemanggilan order di library baru bisa menunggu sampai 30 detik untuk hash settlement. Bot memberi waktu 15 detik untuk sebuah order. Jadi order fill-or-kill yang sudah terisi bisa dilaporkan ke bot sebagai gagal. Penantian itu dimatikan.
+
+## Gagal dengan aman saat start-up
+
+Mode live sekarang menolak berjalan kecuali:
+
+- dompet pendana memegang pUSD;
+- pUSD sudah di-approve untuk kontrak bursa baru, dan token hasil juga sudah di-approve untuknya;
+- bursa melaporkan versi 2.
+
+Panggilan start-up lama yang terlihat seperti approval ternyata hanya sinkronisasi cache di sisi bursa, tidak pernah approval on-chain. Pengecekan baru hanya membaca; ia tidak pernah membungkus dana atau mengirim approval sendiri. Kalau dompet memegang USDC.e tapi tidak punya pUSD, pengecekan berhenti dan menjelaskan cara membungkusnya.
+
+## Order dicek sebelum ditandatangani
+
+Setiap order dibulatkan ke tick market ke arah dalam (beli dibulatkan ke bawah, jual ke atas), ditolak kalau di bawah ukuran minimum market alih-alih diam-diam diperbesar, dan ditolak kalau berupa order berbatas waktu dengan sisa kurang dari tiga menit.
+
+## Buktinya
+
+Pada 19 Oktober 2026 pengecekan awal lolos di server, dan order post-only 5 share di harga 0,01, jauh dari harga pasar, dipasang secara live lewat fungsi bot sendiri lalu dibatalkan. Penandatanganan, pengiriman, dan pembatalan terbukti tanpa risiko terisi.
+
+## Pelajarannya
+
+Dry run menguji strategimu, bukan integrasimu. Cek versi bursa dan approval-mu saat start-up, dan tolak berjalan live kalau ada yang salah.`,
+    },
+  },
+  {
+    slug: 'paused-bot-kept-restarting',
+    date: '2026-12-16',
+    draft: false,
+    tags: ['trading bots', 'reliability', 'operations'],
+    title: {
+      en: 'The watchdog restarted my paused bot, and it came back trading',
+      id: 'Watchdog me-restart bot saya yang sedang di-pause, dan bot kembali trading',
+    },
+    description: {
+      en: 'A paused bot stops polling, the liveness check saw no polls, and the restart erased the pause. How a paused bot now tells the watchdog it is idle on purpose.',
+      id: 'Bot yang di-pause berhenti polling, pengecek kehidupannya tidak melihat polling, dan restart menghapus status pause. Cara bot yang di-pause sekarang memberi tahu watchdog bahwa ia sengaja diam.',
+    },
+    body: {
+      en: `My [Polymarket bot](/work/polymarket-btc-15-minutes/) has two ways to be stopped without being shut down: an operator pause from the dashboard, and the circuit breaker that halts trading after too many losses. It also has watchdogs. The two did not know about each other.
+
+## How the watchdog decides
+
+A healthy bot completes a poll every fraction of a second, and each poll writes a heartbeat. An external watchdog runs every few minutes and restarts the service if no poll has completed for about 10 minutes. That catches a process that is up but frozen.
+
+## What went wrong
+
+A paused or halted bot does not run its trading poll, so it wrote no heartbeat. The watchdog saw a frozen bot and restarted it, about every 10 minutes. The pause and the halt cooldown only lived in memory, so after each restart the bot came back trading.
+
+So the safety stop was undone by the safety net, repeatedly.
+
+## The fix (29 September 2026)
+
+A paused or halted poll now does two things it skipped before:
+
+- beats the in-process liveness watch;
+- writes an idle heartbeat to the same file the external watchdog reads, marked as idle.
+
+The watchdog sees a process that is alive and deliberately not trading, and leaves it alone.
+
+## The lesson
+
+When you add a watchdog, list every state in which the program is supposed to look quiet. And a "stop" that lives only in memory is undone by any restart, including the ones your own tooling causes.`,
+      id: `[Bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya punya dua cara untuk dihentikan tanpa dimatikan: pause oleh operator dari dashboard, dan circuit breaker yang menghentikan trading setelah terlalu banyak kalah. Bot ini juga punya watchdog. Keduanya tidak saling tahu.
+
+## Cara watchdog memutuskan
+
+Bot yang sehat menyelesaikan satu putaran polling setiap sepersekian detik, dan setiap putaran menulis heartbeat. Watchdog eksternal berjalan setiap beberapa menit dan me-restart service kalau tidak ada putaran yang selesai selama sekitar 10 menit. Itu menangkap proses yang hidup tapi membeku.
+
+## Apa yang salah
+
+Bot yang di-pause atau dihentikan tidak menjalankan putaran trading-nya, jadi tidak menulis heartbeat. Watchdog melihat bot yang membeku lalu me-restart-nya, kira-kira setiap 10 menit. Status pause dan masa tunggu circuit breaker hanya tersimpan di memori, jadi setelah setiap restart bot kembali trading.
+
+Jadi rem pengaman dibatalkan oleh jaring pengaman, berulang kali.
+
+## Perbaikannya (29 September 2026)
+
+Putaran yang sedang di-pause atau dihentikan sekarang melakukan dua hal yang dulu dilewatinya:
+
+- memberi detak ke pengawas kehidupan di dalam proses;
+- menulis heartbeat idle ke file yang sama yang dibaca watchdog eksternal, ditandai sebagai idle.
+
+Watchdog melihat proses yang hidup dan sengaja tidak trading, lalu membiarkannya.
+
+## Pelajarannya
+
+Saat menambah watchdog, daftar setiap keadaan saat program memang seharusnya terlihat diam. Dan "berhenti" yang hanya hidup di memori dibatalkan oleh restart apa pun, termasuk restart yang disebabkan alatmu sendiri.`,
+    },
+  },
+  {
+    slug: 'nine-seconds-became-150-ms',
+    date: '2026-12-16',
+    draft: false,
+    tags: ['trading bots', 'bugs', 'configuration'],
+    title: {
+      en: 'A nine-second confirmation that lasted 150 milliseconds',
+      id: 'Konfirmasi sembilan detik yang hanya berlangsung 150 milidetik',
+    },
+    description: {
+      en: 'My bot waited a fixed number of polls to confirm a signal. The number was derived from the browser\'s poll interval, not the bot\'s, so "nine seconds" was 0.15 s.',
+      id: 'Bot saya menunggu sejumlah putaran polling untuk mengonfirmasi sinyal. Jumlahnya diturunkan dari interval polling browser, bukan milik bot, jadi "sembilan detik" hanya 0,15 detik.',
+    },
+    body: {
+      en: `Before my [Polymarket bot](/work/polymarket-btc-15-minutes/) enters, a signal has to stay the same for a while, so one noisy moment cannot trigger a trade. The comment in the code said about nine seconds.
+
+## How the number was made
+
+The confirmation was a count of polls: \`round(9 / 3) = 3\`, nine seconds divided by a three-second poll. Three seconds was the poll interval of the browser dashboard, from the shared config. The bot itself polls every 50 milliseconds. Three polls at 50 ms is about **150 milliseconds**, not nine seconds.
+
+It was spotted in an audit on 29 September 2026 and written down as a known issue instead of being fixed on the spot, because changing it changes which trades the bot takes, and that restarts the evaluation of the strategy.
+
+## The fix (19 October 2026)
+
+The count is now derived from the bot's own poll interval: \`max(2, round(9000 / POLL_INTERVAL_MS))\`, which is 180 polls at 50 ms, about nine seconds. The evaluation window was restarted from the deploy time, as the rule requires.
+
+## What it changed
+
+Less than feared. After the deploy, the logs showed signals holding for up to 535 polls against the 180 required. The confirmation was not what kept the bot from trading; the entry-price cap and other filters were. It was still worth fixing: a safeguard that does not do what its comment says is worse than none, because people rely on it.
+
+## The lesson
+
+When a value is computed from a shared constant, check which process that constant belongs to. A unit mismatch between a dashboard and a bot running 60 times faster is easy to miss and hard to see in the results.`,
+      id: `Sebelum [bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya masuk, sinyal harus tetap sama selama beberapa waktu, supaya satu momen yang berisik tidak memicu trade. Komentar di kodenya menyebut sekitar sembilan detik.
+
+## Cara angka itu dibuat
+
+Konfirmasinya berupa jumlah putaran polling: \`round(9 / 3) = 3\`, sembilan detik dibagi polling tiga detik. Tiga detik adalah interval polling dashboard di browser, dari konfigurasi bersama. Bot sendiri melakukan polling setiap 50 milidetik. Tiga putaran di 50 ms hanya sekitar **150 milidetik**, bukan sembilan detik.
+
+Hal ini ditemukan dalam audit pada 29 September 2026 dan dicatat sebagai masalah yang diketahui, tidak langsung diperbaiki, karena mengubahnya mengubah trade mana yang diambil bot, dan itu mengulang evaluasi strateginya.
+
+## Perbaikannya (19 Oktober 2026)
+
+Jumlahnya sekarang diturunkan dari interval polling bot sendiri: \`max(2, round(9000 / POLL_INTERVAL_MS))\`, yaitu 180 putaran di 50 ms, sekitar sembilan detik. Jendela evaluasi dimulai ulang dari waktu deploy, sesuai aturan.
+
+## Apa yang berubah
+
+Lebih sedikit dari yang dikhawatirkan. Setelah deploy, log menunjukkan sinyal bertahan sampai 535 putaran dari 180 yang dibutuhkan. Bukan konfirmasi yang membuat bot jarang trading; yang menahannya adalah batas harga entri dan filter lain. Tetap layak diperbaiki: pengaman yang tidak melakukan apa yang tertulis di komentarnya lebih buruk daripada tidak ada, karena orang mengandalkannya.
+
+## Pelajarannya
+
+Kalau sebuah nilai dihitung dari konstanta bersama, cek konstanta itu milik proses yang mana. Ketidakcocokan satuan antara dashboard dan bot yang berjalan 60 kali lebih cepat mudah terlewat dan sulit terlihat di hasilnya.`,
+    },
+  },
+  {
+    slug: 'settlement-audit-bugs',
+    date: '2026-12-16',
+    draft: false,
+    tags: ['trading bots', 'bugs', 'accounting'],
+    title: {
+      en: 'Four accounting bugs an audit found in my trading bot',
+      id: 'Empat bug pembukuan yang ditemukan audit di bot trading saya',
+    },
+    description: {
+      en: 'A token price compared with an $80,000 Bitcoin price, a guaranteed win booked as a loss, a sync that refunded a trade, and a field that was never set.',
+      id: 'Harga token dibandingkan dengan harga Bitcoin $80.000, kemenangan pasti yang dicatat kalah, sinkronisasi yang mengembalikan biaya trade, dan field yang tidak pernah diisi.',
+    },
+    body: {
+      en: `In late September 2026 I audited the accounting paths of my [Polymarket bot](/work/polymarket-btc-15-minutes/): settlement, early exits and balance sync. None of these bugs fired often. Each would have made the books wrong when it did.
+
+## 1. A token price compared with the Bitcoin price
+
+When neither the oracle nor Binance gave a BTC price at settlement, the code fell back to the position's price. That is the token price, a number between 0 and 1, and it was compared with a price to beat of around $80,000. Now the settlement price is empty in that case, and the row is booked as unknown and provisional, for the verifier to resolve later.
+
+## 2. A guaranteed win booked as a loss
+
+An arbitrage position holds both sides, so it wins whatever happens. Its side is recorded as \`ARB\`, which equals neither outcome, so a stale arbitrage position was booked as a loss. It is now settled as the win it is.
+
+## 3. A balance sync that refunded a trade
+
+The bot syncs its bankroll with the wallet balance in the background. A sync queued before a trade could land after it and hand the trade's cost back. A queued sync now remembers the bankroll it was queued against and is dropped if a trade has moved it since.
+
+## 4. A field that was never set
+
+At startup the bot reconciles fills, looking only at orders after the position's entry time. It read a field called \`entryTime\` that was never set, so the filter did nothing, and it could have unwound a real position older than 30 minutes. It now reads the field that is actually written.
+
+## Also fixed
+
+Every early exit (cut-loss, emergency, smart sell, take-profit, dashboard sell) now books the same profit as the bankroll does: proceeds minus cost minus the entry fee. The journal used to record proceeds minus cost.
+
+## The lesson
+
+Accounting bugs hide in fallbacks and rare paths. Look at every place a number can come from when the normal source is missing, and make sure the journal and the bankroll use the same formula.`,
+      id: `Pada akhir September 2026 saya mengaudit jalur pembukuan [bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya: settlement, keluar lebih awal, dan sinkronisasi saldo. Tidak ada bug ini yang sering terjadi. Tapi setiap kali terjadi, pembukuannya jadi salah.
+
+## 1. Harga token dibandingkan dengan harga Bitcoin
+
+Kalau oracle maupun Binance tidak memberi harga BTC saat settlement, kodenya beralih ke harga posisi. Itu adalah harga token, angka antara 0 dan 1, dan dibandingkan dengan harga acuan sekitar $80.000. Sekarang harga settlement dibiarkan kosong dalam kasus itu, dan barisnya dicatat sebagai tidak diketahui dan sementara, untuk diselesaikan verifier nanti.
+
+## 2. Kemenangan pasti dicatat sebagai kalah
+
+Posisi arbitrase memegang kedua sisi, jadi pasti menang apa pun hasilnya. Sisinya tercatat sebagai \`ARB\`, yang tidak sama dengan hasil mana pun, sehingga posisi arbitrase yang kedaluwarsa dicatat kalah. Sekarang dicatat sebagai kemenangan, sebagaimana mestinya.
+
+## 3. Sinkronisasi saldo yang mengembalikan biaya trade
+
+Bot menyinkronkan bankroll dengan saldo dompet di latar belakang. Sinkronisasi yang diantrekan sebelum trade bisa dijalankan sesudahnya dan mengembalikan biaya trade itu. Sinkronisasi yang diantrekan sekarang mengingat bankroll saat ia diantrekan, dan dibatalkan kalau ada trade yang mengubahnya sejak itu.
+
+## 4. Field yang tidak pernah diisi
+
+Saat dinyalakan, bot merekonsiliasi order yang terisi, hanya melihat order setelah waktu masuk posisi. Kodenya membaca field bernama \`entryTime\` yang tidak pernah diisi, jadi filternya tidak bekerja, dan bisa membatalkan posisi sungguhan yang berumur lebih dari 30 menit. Sekarang kodenya membaca field yang benar-benar ditulis.
+
+## Yang juga diperbaiki
+
+Setiap keluar lebih awal (cut-loss, darurat, smart sell, take-profit, jual dari dashboard) sekarang mencatat profit yang sama dengan bankroll: hasil penjualan dikurangi biaya dikurangi biaya masuk. Jurnal dulu mencatat hasil penjualan dikurangi biaya saja.
+
+## Pelajarannya
+
+Bug pembukuan bersembunyi di fallback dan jalur yang jarang dilewati. Periksa setiap tempat sebuah angka bisa berasal saat sumber normalnya tidak ada, dan pastikan jurnal dan bankroll memakai rumus yang sama.`,
+    },
+  },
+  {
     slug: 'market-tape-recorder',
     date: '2026-12-15',
     draft: false,
