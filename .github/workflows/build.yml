@@ -70,10 +70,15 @@ jobs:
           npx wrangler dev --port 8787 --ip 127.0.0.1 > wrangler.log 2>&1 &
           for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:8787/ && exit 0; sleep 2; done
           cat wrangler.log; exit 1
-      - run: node e2e/site.e2e.cjs
+      # The daily refresh installed Chromium only, so it skips the Firefox/WebKit smoke. (An expression
+      # `cond && '' || 'x'` cannot yield '': an empty string is falsy and the `||` branch wins.)
+      - name: Playwright suite
+        run: |
+          if [ "$DAILY" = true ]; then export SMOKE_BROWSERS=; fi
+          node e2e/site.e2e.cjs
         env:
           BASE: http://127.0.0.1:8787
-          SMOKE_BROWSERS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '' || 'firefox,webkit' }}
+          SMOKE_BROWSERS: firefox,webkit
 
   # Scheduled and manual runs only (a push to main already deploys through Workers Builds): once the build
   # and the Playwright suite have passed on today's GitHub data, ask Cloudflare to rebuild and deploy main.
