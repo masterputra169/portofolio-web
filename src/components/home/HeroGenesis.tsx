@@ -152,9 +152,17 @@ export function HeroGenesis({ lang }: { lang: Lang }) {
         tl.addLabel('ignite', 0.5)
         // the streams keep flowing (the mining); the genesis block lights up when the nonce is found, not before
         if (!mined) {
-          // just before the label: a pause at the same time as 'ignite' would still fire the flash set at it
-          tl.addPause(0.49)
-          minedNow.then(() => { if (!cancelled) tl.resume() })
+          // Just before the label: a pause at the same time as 'ignite' would still fire the flash set at it.
+          // Both orders must work. If the hash arrives first (a slow machine that used its whole budget, while
+          // the timeline is still before 0.49), resume() does nothing and the playhead would then stop at the
+          // pause for good, frozen with the ring at its start size. So the pause itself checks whether the hash
+          // is already in, and the promise only resumes a timeline that is actually waiting at the pause.
+          let waiting = false
+          tl.addPause(0.49, () => {
+            if (mined) gsap.delayedCall(0, () => { if (!cancelled) tl.resume() })
+            else waiting = true
+          })
+          minedNow.then(() => { if (!cancelled && waiting) tl.resume() })
         }
         const g = sc.blocks[0]
         tl.call(() => { bus.litInfo = `block #0 lit ${((performance.now() - t0) / 1000).toFixed(2)} s after the page started` }, undefined, 'ignite')
