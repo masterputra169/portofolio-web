@@ -179,6 +179,48 @@ export const CURATED: CuratedProject[] = [
       { value: 'v0.4.0', label: { en: 'Windows release', id: 'rilis Windows' } },
     ],
     stack: ['Rust', 'egui / eframe', 'SQLite', 'MCP (JSON-RPC 2.0)', 'OpenRouter', 'Obsidian'],
+    gallery: [
+      {
+        src: '/images/work/bookmarkmaster/dashboard.webp',
+        width: 1266,
+        height: 713,
+        alt: { en: 'BookmarkMaster dashboard: 2,824 bookmarks in 15 categories, 2,360 indexed, pipeline progress and AI spend', id: 'Dashboard BookmarkMaster: 2.824 bookmark dalam 15 kategori, 2.360 terindeks, progres pipeline, dan biaya AI' },
+        caption: {
+          en: 'The dashboard on my own library: 2,824 bookmarks, 15 categories, 2,360 indexed for search, and what the AI has cost so far.',
+          id: 'Dashboard pada perpustakaan saya sendiri: 2.824 bookmark, 15 kategori, 2.360 terindeks untuk pencarian, dan biaya AI sejauh ini.',
+        },
+      },
+      {
+        src: '/images/work/bookmarkmaster/bookmarks.webp',
+        width: 1266,
+        height: 713,
+        alt: { en: 'BookmarkMaster bookmark list with filters for needs review, suspected hoax, failed and archived, and a detail panel marking a post as an unverified claim', id: 'Daftar bookmark BookmarkMaster dengan filter perlu ditinjau, curiga hoaks, gagal, dan diarsipkan, serta panel detail yang menandai postingan sebagai klaim belum terverifikasi' },
+        caption: {
+          en: 'Every bookmark with its AI analysis. A post that only makes a claim is labelled "Social media claim, unverified", and 31 are flagged as suspected hoaxes.',
+          id: 'Setiap bookmark dengan analisis AI-nya. Postingan yang hanya berisi klaim diberi label "Social media claim, unverified", dan 31 ditandai curiga hoaks.',
+        },
+      },
+      {
+        src: '/images/work/bookmarkmaster/second-brain.webp',
+        width: 1266,
+        height: 713,
+        alt: { en: 'BookmarkMaster Second Brain and MCP page: deep extraction counts, legacy hoax screening and hybrid semantic search', id: 'Halaman Second Brain dan MCP BookmarkMaster: jumlah ekstraksi mendalam, penyaringan hoaks lama, dan pencarian semantik hibrida' },
+        caption: {
+          en: 'Second Brain and MCP: 2,361 items with takeaways, entities and OCR, hoax screening of older items, and the hybrid search that AI agents also use.',
+          id: 'Second Brain dan MCP: 2.361 item dengan poin penting, entitas, dan OCR, penyaringan hoaks untuk item lama, dan pencarian hibrida yang juga dipakai agen AI.',
+        },
+      },
+      {
+        src: '/images/work/bookmarkmaster/categories.webp',
+        width: 1266,
+        height: 713,
+        alt: { en: 'BookmarkMaster categories created by auto-clustering, such as AI coding tools, learning to program and crypto market news', id: 'Kategori BookmarkMaster hasil auto-clustering, misalnya alat AI coding, belajar pemrograman, dan berita pasar kripto' },
+        caption: {
+          en: 'Categories found by clustering the embeddings (spherical K-means++), each with an AI-written description and a count.',
+          id: 'Kategori yang ditemukan dengan clustering embedding (spherical K-means++), masing-masing dengan deskripsi buatan AI dan jumlah item.',
+        },
+      },
+    ],
     caseStudy: {
       overview: {
         en: 'Saved posts pile up in four apps and are never seen again. BookmarkMaster imports them into one local SQLite library, downloads the media, and has a multimodal model read the actual video, audio, images and captions, so a reel’s commands, recipe or claim become searchable notes.',
@@ -219,6 +261,18 @@ export const CURATED: CuratedProject[] = [
       { value: 'v0.8.0', label: { en: 'Windows release', id: 'rilis Windows' } },
     ],
     stack: ['Rust', 'egui / eframe', 'Tokio', 'SQLite', 'Media Foundation', 'NSIS'],
+    gallery: [
+      {
+        src: '/images/work/mediavault/main.webp',
+        width: 1180,
+        height: 742,
+        alt: { en: 'MediaVault main window: a URL box for YouTube, Instagram, TikTok, X, Threads, Facebook and Pinterest, and the downloads list', id: 'Jendela utama MediaVault: kotak URL untuk YouTube, Instagram, TikTok, X, Threads, Facebook, dan Pinterest, serta daftar unduhan' },
+        caption: {
+          en: 'The main window: paste a public URL from seven platforms, analyse it, and manage downloads with preview, folder and retry, all in pure Rust.',
+          id: 'Jendela utama: tempel URL publik dari tujuh platform, analisis, lalu kelola unduhan dengan pratinjau, folder, dan unduh ulang, semuanya dalam Rust murni.',
+        },
+      },
+    ],
     caseStudy: {
       overview: {
         en: 'Paste a public link from YouTube, TikTok, Instagram, X, Facebook, Threads or Pinterest, pick MP4, M4A, WAV or a photo album, and play it inside the app. Everything, from extraction to muxing to playback, is compiled Rust in one program.',
