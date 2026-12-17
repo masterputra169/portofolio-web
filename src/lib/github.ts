@@ -99,9 +99,10 @@ export async function getPublicRepoCount(): Promise<number> {
 type Release = { draft: boolean; assets: Array<{ name: string; download_count: number }> }
 
 /**
- * Downloads of a repo's release binaries (.zip, .exe, .msi, .7z), all releases summed. Checksum and text
- * files are left out, so one person fetching an installer and its .sha256 counts once. Read at build time;
- * the daily rebuild keeps it current. null when GitHub did not answer, so the stat is simply not shown.
+ * Downloads of every asset of every published release, summed: the same total as the shields.io
+ * "github/downloads/<repo>/total" badge in the repo's README (owner's choice, 17 Dec 2026, so the two never
+ * disagree; checksum files count too). Read at build time; the daily rebuild keeps it current. null when
+ * GitHub did not answer, so the stat is simply not shown.
  */
 async function releaseDownloads(fullName: string): Promise<number | null> {
   const rels = await getJson<Release[]>(`${API}/repos/${fullName}/releases?per_page=100`)
@@ -109,7 +110,6 @@ async function releaseDownloads(fullName: string): Promise<number | null> {
   return rels
     .filter((r) => !r.draft)
     .flatMap((r) => r.assets)
-    .filter((a) => /\.(zip|exe|msi|7z)$/i.test(a.name))
     .reduce((n, a) => n + a.download_count, 0)
 }
 
