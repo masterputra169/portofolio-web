@@ -179,6 +179,7 @@ export const CURATED: CuratedProject[] = [
       { value: 'v0.4.0', label: { en: 'Windows release', id: 'rilis Windows' } },
     ],
     stack: ['Rust', 'egui / eframe', 'SQLite', 'MCP (JSON-RPC 2.0)', 'OpenRouter', 'Obsidian'],
+    releaseDownloads: true,
     gallery: [
       {
         src: '/images/work/bookmarkmaster/dashboard.webp',
@@ -261,6 +262,7 @@ export const CURATED: CuratedProject[] = [
       { value: 'v0.8.0', label: { en: 'Windows release', id: 'rilis Windows' } },
     ],
     stack: ['Rust', 'egui / eframe', 'Tokio', 'SQLite', 'Media Foundation', 'NSIS'],
+    releaseDownloads: true,
     gallery: [
       {
         src: '/images/work/mediavault/main.webp',

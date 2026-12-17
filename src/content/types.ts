@@ -29,6 +29,8 @@ export type CuratedProject = {
   homepage?: string
   team?: L10n
   gallery?: Shot[]
+  /** prepend a live stat: downloads of the repo's GitHub release binaries, read at build time */
+  releaseDownloads?: boolean
   caseStudy: CaseStudy
 }
 

@@ -96,6 +96,23 @@ export async function getPublicRepoCount(): Promise<number> {
 }
 
 /** All projects: curated case studies merged with every public repo on GitHub. */
+type Release = { draft: boolean; assets: Array<{ name: string; download_count: number }> }
+
+/**
+ * Downloads of a repo's release binaries (.zip, .exe, .msi, .7z), all releases summed. Checksum and text
+ * files are left out, so one person fetching an installer and its .sha256 counts once. Read at build time;
+ * the daily rebuild keeps it current. null when GitHub did not answer, so the stat is simply not shown.
+ */
+async function releaseDownloads(fullName: string): Promise<number | null> {
+  const rels = await getJson<Release[]>(`${API}/repos/${fullName}/releases?per_page=100`)
+  if (!rels) return null
+  return rels
+    .filter((r) => !r.draft)
+    .flatMap((r) => r.assets)
+    .filter((a) => /\.(zip|exe|msi|7z)$/i.test(a.name))
+    .reduce((n, a) => n + a.download_count, 0)
+}
+
 export function getProjects(): Promise<Project[]> {
   if (!cache) cache = load()
   return cache
@@ -129,13 +146,18 @@ async function load(): Promise<Project[]> {
   const featured: Project[] = await Promise.all(
     CURATED.map(async (c) => {
       const repo = byName.get((c.repo ?? c.slug).toLowerCase())
+      const downloads = c.releaseDownloads && repo ? await releaseDownloads(repo.full_name) : null
+      if (c.releaseDownloads) console.log(`[github] ${c.slug}: ${downloads ?? 'unknown'} release downloads`)
+      const stats = downloads
+        ? [{ value: downloads.toLocaleString('en-US'), label: { en: 'downloads on GitHub', id: 'unduhan di GitHub' } }, ...c.stats]
+        : c.stats
       return {
         slug: c.slug,
         title: c.title,
         summary: c.summary,
         categories: c.categories,
         journeys: c.journeys,
-        stats: c.stats,
+        stats,
         stack: c.stack,
         featured: true,
         fork: false,
