@@ -25,6 +25,13 @@ The site is available in English (default) and Indonesian (under /id/).
 
 ## Notes
 
+- [Letting 2,800 bookmarks sort themselves into categories](https://masterputra.tech/notes/clustering-bookmarks-into-categories/): BookmarkMaster: spherical k-means++ on mean-centred embeddings, k chosen by cosine silhouette
+- [Retryable or permanent: sorting failures before retrying them](https://masterputra.tech/notes/retryable-or-permanent/): BookmarkMaster's deterministic failure triage, Smart Retry, auto-archive and grouped alerts
+- [Automating your own X account without asking for trouble](https://masterputra.tech/notes/automating-your-own-account-safely/): SapuX: rolling 24 h limit, stop on any error, simulation by default, no server, closed Shadow DOM
+- [Moving 49 magic numbers into config without changing one decision](https://masterputra.tech/notes/forty-nine-magic-numbers/): bounded, validated filter overrides and a 20,000-input golden test
+- [I lost a training set, so I built a model registry](https://masterputra.tech/notes/model-registry-after-losing-a-dataset/): an append-only journal, per-model manifests with hashes, model ids stamped on every trade
+- [My paper trades filled at prices a real order would not get](https://masterputra.tech/notes/paper-fills-too-good/): dry-run fills at the live order's limit, rejected when the book cannot fill, labelled per row
+- [Put the hard rules before the clever exceptions](https://masterputra.tech/notes/hard-gates-before-bypasses/): a blocked-session gate placed ahead of every signal bypass
 - [WebSockets have no same-origin policy](https://masterputra.tech/notes/websockets-have-no-same-origin-policy/): a localhost control server any open web page could command; Origin checks, a token, throttling
 - [Keeping secrets out of every log line and alert](https://masterputra.tech/notes/secrets-out-of-logs/): one redaction point for logs and Telegram/Discord alerts; refusing bad order numbers; corrupt state moved aside
 - [My models stopped training on the wrong metric](https://masterputra.tech/notes/early-stopping-wrong-metric/): XGBoost early-stops on the last metric listed; the A/B after switching to log loss

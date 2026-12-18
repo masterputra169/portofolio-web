@@ -18,6 +18,464 @@ export type Note = {
 
 export const NOTES: Note[] = [
   {
+    slug: 'clustering-bookmarks-into-categories',
+    date: '2026-12-18',
+    draft: false,
+    tags: ['Rust', 'machine learning', 'embeddings'],
+    title: {
+      en: 'Letting 2,800 bookmarks sort themselves into categories',
+      id: 'Membiarkan 2.800 bookmark menyusun kategorinya sendiri',
+    },
+    description: {
+      en: 'How BookmarkMaster finds its own categories: spherical k-means++ on embeddings, mean-centring to remove a shared bias, and a silhouette score that picks how many groups there are.',
+      id: 'Cara BookmarkMaster menemukan kategorinya sendiri: spherical k-means++ pada embedding, mean-centering untuk membuang bias bersama, dan skor silhouette yang memilih berapa banyak kelompok.',
+    },
+    body: {
+      en: `My own [BookmarkMaster](/work/bookmarkmaster/) library holds about 2,800 saved posts. Each one has an embedding, a vector that places similar posts near each other. Categories could be typed by hand, but the app can also find them: cluster the vectors and let an AI name each cluster. The clustering is plain Rust, in one file.
+
+## Spherical k-means++
+
+Embeddings are compared by direction, not length, so the vectors are normalised to unit length and clustered with **spherical** k-means: a post joins the centroid it points most closely towards (the highest dot product), and each centroid is the normalised average of its posts. Starting centroids are chosen k-means++ style, spread out instead of random, and every k is run three times with different seeds, keeping the run whose posts sit closest to their centroids.
+
+## Removing the shared bias first
+
+Embeddings from one model tend to point into the same narrow cone: every vector shares a common component, which makes everything look a little similar to everything else. Before clustering, the code subtracts the mean vector from all of them and normalises again (only with at least four vectors). What is left is what makes each post different.
+
+## Choosing how many categories
+
+The app does not ask for a number. It tries a range of k that grows with the library: 2 to 6 for under 20 posts, up to 8 to 18 for 800 or more. Each k is scored with the cosine **silhouette**, which measures how much closer a post is to its own cluster than to the nearest other one. Two small adjustments shape the choice:
+
+- a tiny bonus that grows with the logarithm of k, so a split that is nearly as clean is allowed to be finer;
+- a penalty when one cluster swallows more than 65% of the posts, which is usually one big bucket called "misc".
+
+A user can still force a number from 2 to 20.
+
+## Naming
+
+Each cluster then gets a name and a one-line description from the AI model, duplicate names are made unique, and the user can rename, merge or delete categories. In my library the result is 15 categories, such as AI coding tools, learning to program, financial market news, and airdrops and testnets.
+
+## The lesson
+
+Clustering text embeddings works much better once you remove what all the vectors have in common, and "how many groups" is a question the data can answer, as long as you tell it what a useless answer looks like.`,
+      id: `Perpustakaan [BookmarkMaster](/id/work/bookmarkmaster/) milik saya berisi sekitar 2.800 postingan yang disimpan. Masing-masing punya embedding, vektor yang menempatkan postingan serupa saling berdekatan. Kategori bisa diketik manual, tapi aplikasi ini juga bisa menemukannya sendiri: kelompokkan vektornya, lalu biarkan AI memberi nama tiap kelompok. Clustering-nya ditulis dalam Rust biasa, dalam satu file.
+
+## Spherical k-means++
+
+Embedding dibandingkan berdasarkan arah, bukan panjang, jadi vektornya dinormalkan ke panjang satu lalu dikelompokkan dengan k-means **spherical**: sebuah postingan masuk ke centroid yang paling searah dengannya (dot product tertinggi), dan setiap centroid adalah rata-rata postingannya yang dinormalkan. Centroid awal dipilih dengan gaya k-means++, saling berjauhan alih-alih acak, dan setiap nilai k dijalankan tiga kali dengan seed berbeda, lalu diambil yang postingannya paling dekat ke centroid-nya.
+
+## Membuang bias bersama lebih dulu
+
+Embedding dari satu model cenderung mengarah ke kerucut sempit yang sama: setiap vektor punya komponen bersama, sehingga semuanya terlihat sedikit mirip satu sama lain. Sebelum clustering, kode mengurangi semua vektor dengan vektor rata-ratanya lalu menormalkan lagi (hanya kalau ada minimal empat vektor). Yang tersisa adalah apa yang membuat tiap postingan berbeda.
+
+## Memilih berapa banyak kategori
+
+Aplikasi tidak meminta angka. Ia mencoba rentang k yang membesar seiring ukuran perpustakaan: 2 sampai 6 untuk kurang dari 20 postingan, sampai 8 hingga 18 untuk 800 postingan atau lebih. Setiap k dinilai dengan **silhouette** kosinus, yang mengukur seberapa dekat sebuah postingan ke kelompoknya sendiri dibanding ke kelompok lain yang terdekat. Dua penyesuaian kecil membentuk pilihannya:
+
+- bonus kecil yang naik mengikuti logaritma k, supaya pembagian yang hampir sama rapinya boleh lebih rinci;
+- penalti kalau satu kelompok menelan lebih dari 65% postingan, yang biasanya berarti satu wadah besar bernama "lain-lain".
+
+Pengguna tetap bisa memaksa angka antara 2 dan 20.
+
+## Penamaan
+
+Setiap kelompok lalu diberi nama dan deskripsi satu baris oleh model AI, nama yang kembar dibuat unik, dan pengguna bisa mengganti nama, menggabungkan, atau menghapus kategori. Di perpustakaan saya hasilnya 15 kategori, misalnya alat AI coding, belajar pemrograman, berita pasar finansial, serta airdrop dan testnet.
+
+## Pelajarannya
+
+Clustering embedding teks bekerja jauh lebih baik setelah kamu membuang apa yang dimiliki bersama oleh semua vektor, dan "berapa banyak kelompok" adalah pertanyaan yang bisa dijawab data, asalkan kamu memberi tahu seperti apa jawaban yang tidak berguna.`,
+    },
+  },
+  {
+    slug: 'retryable-or-permanent',
+    date: '2026-12-18',
+    draft: false,
+    tags: ['Rust', 'reliability', 'pipelines'],
+    title: {
+      en: 'Retryable or permanent: sorting failures before retrying them',
+      id: 'Bisa dicoba ulang atau permanen: memilah kegagalan sebelum mengulanginya',
+    },
+    description: {
+      en: 'A pipeline that downloads thousands of social posts will see deleted videos, geo-blocks and rate limits. How BookmarkMaster sorts failures so "retry all" only retries what can succeed.',
+      id: 'Pipeline yang mengunduh ribuan postingan media sosial pasti bertemu video terhapus, blokir wilayah, dan batas laju. Cara BookmarkMaster memilah kegagalan supaya "coba ulang semua" hanya mengulang yang bisa berhasil.',
+    },
+    body: {
+      en: `[BookmarkMaster](/work/bookmarkmaster/) downloads the media behind every saved post and sends it to an AI model. With thousands of posts from TikTok, Instagram and X, some always fail. A single "Retry all" button would spend time and AI credits on posts that can never succeed, and bury the few that can.
+
+## Two kinds of failure
+
+Every failed job is classified, deterministically, into one of a few categories:
+
+| Category | Kind |
+|---|---|
+| Network error | retryable |
+| Rate limit | retryable |
+| AI error | retryable |
+| Unavailable media (deleted) | permanent |
+| Geo-restricted | permanent, or fixable with a VPN |
+| Login required | permanent, or fixable by signing in |
+
+## What the user can do with that
+
+- **Smart Retry** retries every transient failure and skips the deleted and geo-blocked ones automatically.
+- **Auto-archive** moves unavailable or geo-restricted items to an Archived state, per item, per group or automatically, so they stop counting as failures.
+- **Roll back** an item or a whole group to Failed at any time, for example after deciding an archive was wrong.
+- **Retry geo/login** runs just those items again after switching on a VPN or signing in.
+- **Grouped alerts** collapse repeated log lines into one with a count, so a burst of identical errors does not hide the one different one.
+
+On my own library the dashboard showed 3 failed items and 454 archived: the 454 are posts whose media is unavailable or geo-restricted, and they no longer clutter the work queue.
+
+## The lesson
+
+Before you add a retry button, decide which failures a retry can fix. Sort them once, deterministically, and let people act on the groups.`,
+      id: `[BookmarkMaster](/id/work/bookmarkmaster/) mengunduh media di balik setiap postingan yang disimpan lalu mengirimnya ke model AI. Dengan ribuan postingan dari TikTok, Instagram, dan X, selalu ada yang gagal. Satu tombol "Coba ulang semua" akan menghabiskan waktu dan kredit AI untuk postingan yang tidak akan pernah berhasil, dan menenggelamkan sedikit yang bisa.
+
+## Dua jenis kegagalan
+
+Setiap job yang gagal diklasifikasikan secara deterministik ke salah satu dari beberapa kategori:
+
+| Kategori | Jenis |
+|---|---|
+| Error jaringan | bisa dicoba ulang |
+| Batas laju | bisa dicoba ulang |
+| Error AI | bisa dicoba ulang |
+| Media tidak tersedia (terhapus) | permanen |
+| Dibatasi wilayah | permanen, atau bisa diatasi dengan VPN |
+| Perlu login | permanen, atau bisa diatasi dengan login |
+
+## Yang bisa dilakukan pengguna
+
+- **Smart Retry** mengulang semua kegagalan sementara dan otomatis melewati yang terhapus atau diblokir wilayah.
+- **Arsip otomatis** memindahkan item yang tidak tersedia atau dibatasi wilayah ke status Archived, per item, per kelompok, atau otomatis, sehingga tidak lagi dihitung sebagai kegagalan.
+- **Kembalikan** satu item atau satu kelompok ke Failed kapan saja, misalnya setelah memutuskan bahwa arsipnya keliru.
+- **Retry geo/login** menjalankan ulang item-item itu saja setelah VPN dinyalakan atau setelah login.
+- **Peringatan berkelompok** menggabungkan baris log yang berulang menjadi satu dengan jumlahnya, jadi rentetan error yang sama tidak menyembunyikan satu error yang berbeda.
+
+Di perpustakaan saya, dashboard menunjukkan 3 item gagal dan 454 diarsipkan: 454 itu adalah postingan yang medianya tidak tersedia atau dibatasi wilayah, dan tidak lagi mengotori antrean kerja.
+
+## Pelajarannya
+
+Sebelum menambah tombol coba ulang, putuskan kegagalan mana yang bisa diperbaiki dengan mencoba ulang. Pilah sekali, secara deterministik, dan biarkan orang bertindak pada kelompoknya.`,
+    },
+  },
+  {
+    slug: 'automating-your-own-account-safely',
+    date: '2026-12-18',
+    draft: false,
+    tags: ['browser extensions', 'security', 'automation'],
+    title: {
+      en: 'Automating your own X account without asking for trouble',
+      id: 'Mengotomasi akun X sendiri tanpa cari masalah',
+    },
+    description: {
+      en: 'SapuX unfollows inactive accounts from your browser. The design choices that keep it slow, reversible and safe: a rolling limit, stop on any error, simulation by default, and no server.',
+      id: 'SapuX berhenti mengikuti akun yang tidak aktif langsung dari browser-mu. Pilihan desain yang membuatnya lambat, bisa dibatalkan, dan aman: batas bergulir, berhenti di error apa pun, simulasi sebagai default, dan tanpa server.',
+    },
+    body: {
+      en: `[SapuX](/work/sapux/) is a Chrome extension that scans the accounts you follow on X, sorts them by when they last posted, and unfollows the ones you pick. Automating an account is easy to get wrong: too fast and the account gets limited, too eager and you lose people you meant to keep. Most of the work went into saying no.
+
+## Slow on purpose
+
+- A random pause of 20 to 45 seconds between unfollows, a 3 to 6 minute break every 10, and a default limit of 80 per 24 hours (500 at most). The pause cannot go below 10 seconds.
+- The limit is **rolling**: only unfollows in the last 24 hours count, not "today", so it cannot double around midnight. When it is full, SapuX shows when the next slot opens.
+- If X answers with a rate limit, a 403, a locked account or an unknown error, SapuX **stops completely**. No retries.
+
+## Nothing irreversible by accident
+
+- **Simulation mode is on by default.** A run goes through the whole flow without sending one unfollow and writes the result to History.
+- Before every live run a confirmation shows how many accounts now, how many go to the queue, the estimated time and any warnings.
+- Accounts with no data are kept in their own group and are not pre-selected. Your keep list, mutuals and big accounts are never touched.
+- Every unfollow is logged, and anyone can be followed again with one click.
+- What is left when the limit is hit, Stop is pressed or the tab closes waits in a queue you can resume.
+
+## Nothing leaves the browser
+
+- There is no server and no account. Requests go only to \`x.com\` and \`api.x.com\`; the font and icons are bundled.
+- The session token lives in \`chrome.storage.session\`, which is memory only and gone when the browser closes. The \`auth_token\` cookie is never read.
+- The panel lives in a closed Shadow DOM and renders names and bios with \`textContent\`, never \`innerHTML\`, so a malicious bio cannot inject markup.
+- CSV cells starting with \`= + - @\` are escaped, so an export cannot run formulas in a spreadsheet.
+- An imported backup goes through the same validator as the settings form, so every number is clamped and unknown fields are dropped.
+
+## Telling quiet from inactive
+
+"Last post" misses people who read but never post. If an account's following count changed between two scans, it is still using X, so SapuX counts it as active.
+
+## The lesson
+
+When a tool acts on someone's account, the defaults are the product: slow, reversible, stop on doubt, and simulate first.`,
+      id: `[SapuX](/id/work/sapux/) adalah ekstensi Chrome yang memindai akun yang kamu ikuti di X, mengurutkannya berdasarkan kapan terakhir memposting, lalu berhenti mengikuti akun yang kamu pilih. Mengotomasi akun mudah salah: terlalu cepat, akunnya dibatasi; terlalu bersemangat, orang yang ingin kamu pertahankan ikut hilang. Sebagian besar kerjanya adalah berkata tidak.
+
+## Sengaja lambat
+
+- Jeda acak 20 sampai 45 detik antar-unfollow, istirahat 3 sampai 6 menit setiap 10 akun, dan batas default 80 per 24 jam (maksimal 500). Jedanya tidak bisa di bawah 10 detik.
+- Batasnya **bergulir**: hanya unfollow dalam 24 jam terakhir yang dihitung, bukan "hari ini", jadi tidak bisa berlipat dua di sekitar tengah malam. Kalau penuh, SapuX menunjukkan kapan slot berikutnya terbuka.
+- Kalau X menjawab dengan batas laju, 403, akun terkunci, atau error yang tidak dikenal, SapuX **berhenti total**. Tanpa percobaan ulang.
+
+## Tidak ada yang permanen secara tidak sengaja
+
+- **Mode simulasi aktif secara default.** Sebuah run menjalankan seluruh alur tanpa mengirim satu unfollow pun dan menulis hasilnya ke History.
+- Sebelum setiap run sungguhan, konfirmasi menunjukkan berapa akun sekarang, berapa yang masuk antrean, perkiraan waktu, dan peringatan.
+- Akun tanpa data disimpan di kelompoknya sendiri dan tidak dipilih otomatis. Daftar simpan, akun mutual, dan akun besar tidak pernah disentuh.
+- Setiap unfollow dicatat, dan siapa pun bisa diikuti lagi dengan satu klik.
+- Sisa akun saat batas tercapai, tombol Stop ditekan, atau tab tertutup menunggu di antrean yang bisa dilanjutkan.
+
+## Tidak ada yang keluar dari browser
+
+- Tidak ada server dan tidak ada akun. Request hanya ke \`x.com\` dan \`api.x.com\`; font dan ikon sudah dibundel.
+- Token sesi disimpan di \`chrome.storage.session\`, yang hanya di memori dan hilang saat browser ditutup. Cookie \`auth_token\` tidak pernah dibaca.
+- Panelnya ada di Shadow DOM tertutup dan menampilkan nama serta bio dengan \`textContent\`, tidak pernah \`innerHTML\`, jadi bio berbahaya tidak bisa menyisipkan markup.
+- Sel CSV yang diawali \`= + - @\` di-escape, jadi file ekspor tidak bisa menjalankan formula di spreadsheet.
+- Cadangan yang diimpor melewati validator yang sama dengan form pengaturan, jadi setiap angka dibatasi ke rentang aman dan field yang tidak dikenal dibuang.
+
+## Membedakan pendiam dari tidak aktif
+
+"Postingan terakhir" melewatkan orang yang membaca tapi tidak pernah memposting. Kalau jumlah following sebuah akun berubah di antara dua pemindaian, akun itu masih memakai X, jadi SapuX menghitungnya aktif.
+
+## Pelajarannya
+
+Kalau sebuah alat bertindak atas akun seseorang, pengaturan default-nya adalah produknya: lambat, bisa dibatalkan, berhenti saat ragu, dan simulasi lebih dulu.`,
+    },
+  },
+  {
+    slug: 'forty-nine-magic-numbers',
+    date: '2026-12-18',
+    draft: false,
+    tags: ['trading bots', 'testing', 'refactoring'],
+    title: {
+      en: 'Moving 49 magic numbers into config without changing one decision',
+      id: 'Memindahkan 49 angka ajaib ke konfigurasi tanpa mengubah satu keputusan pun',
+    },
+    description: {
+      en: 'My bot\'s trade filters compared against 49 hard-coded numbers. How they became bounded, validated settings, and the golden test that proved the refactor changed nothing.',
+      id: 'Filter trading bot saya membandingkan dengan 49 angka yang ditulis langsung di kode. Cara angka-angka itu menjadi pengaturan yang dibatasi dan divalidasi, dan golden test yang membuktikan refactor-nya tidak mengubah apa pun.',
+    },
+    body: {
+      en: `The entry filters of my [Polymarket bot](/work/polymarket-btc-15-minutes/) are about twenty numbered gates: minimum model confidence, price floor and ceiling, spreads, time windows and more. Behind them were 49 numbers written straight into the code. Testing a different threshold meant editing code and redeploying.
+
+## Every number gets a name, a default and bounds
+
+The 49 numbers moved to one module. Each has a default (the old literal), allowed bounds, and an environment override \`FILTER_<NAME>\`, read once at startup.
+
+## Refuse a bad override instead of ignoring it
+
+An override is **refused at startup with a warning** when it is not a number, falls outside its bounds, or turns an ordered pair upside down (a lower bound above its upper bound, a relaxed confidence stricter than the normal one). It is never silently replaced by the default, because a setting that quietly does nothing is worse than an error: you think you changed the strategy and you did not.
+
+## Proving nothing changed
+
+A refactor like this is only safe if every decision stays the same. Before moving anything, I recorded the output of the filter function for 20,000 seeded random inputs and stored a hash of the results. The golden test runs the same 20,000 inputs through the new code and compares hashes. It still passes, so with no override set, the bot filters exactly as before.
+
+## The rules around it
+
+- Changing an override changes which trades the bot takes, so during an evaluation it restarts the evaluation window.
+- The dashboard still reads the shared defaults and does not see overrides. That is written down, so nobody trusts the dashboard's numbers for a tuned bot.
+
+This is how the bot's rule was later softened from the environment alone, and how it can be reverted by deleting three variables.
+
+## The lesson
+
+Turning constants into config is easy. Making it safe takes bounds, loud failures, and a test that proves the defaults reproduce the old behaviour exactly.`,
+      id: `Filter entri [bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya terdiri dari sekitar dua puluh gate bernomor: keyakinan model minimum, batas bawah dan atas harga, spread, jendela waktu, dan lainnya. Di baliknya ada 49 angka yang ditulis langsung di kode. Menguji ambang yang berbeda berarti mengubah kode dan deploy ulang.
+
+## Setiap angka mendapat nama, default, dan batas
+
+Ke-49 angka itu dipindahkan ke satu modul. Masing-masing punya default (nilai lamanya), batas yang diizinkan, dan override lewat variabel lingkungan \`FILTER_<NAMA>\`, dibaca sekali saat bot dinyalakan.
+
+## Tolak override yang buruk, jangan abaikan
+
+Override **ditolak saat start-up dengan peringatan** kalau bukan angka, di luar batasnya, atau membalik pasangan yang berurutan (batas bawah di atas batas atasnya, keyakinan versi longgar yang lebih ketat dari versi normal). Override tidak pernah diam-diam diganti default, karena pengaturan yang diam-diam tidak berpengaruh lebih buruk daripada error: kamu mengira sudah mengubah strategi, padahal belum.
+
+## Membuktikan tidak ada yang berubah
+
+Refactor seperti ini hanya aman kalau setiap keputusan tetap sama. Sebelum memindahkan apa pun, saya merekam keluaran fungsi filter untuk 20.000 input acak yang di-seed dan menyimpan hash hasilnya. Golden test menjalankan 20.000 input yang sama melalui kode baru lalu membandingkan hash-nya. Tes itu tetap lolos, jadi tanpa override apa pun, bot menyaring persis seperti sebelumnya.
+
+## Aturan di sekitarnya
+
+- Mengubah override mengubah trade mana yang diambil bot, jadi selama evaluasi berjalan, jendela evaluasinya dimulai ulang.
+- Dashboard masih membaca default bersama dan tidak melihat override. Itu ditulis di dokumentasi, supaya tidak ada yang memercayai angka dashboard untuk bot yang sudah disetel.
+
+Dengan cara inilah aturan bot kemudian dilonggarkan hanya lewat variabel lingkungan, dan bisa dikembalikan dengan menghapus tiga variabel.
+
+## Pelajarannya
+
+Mengubah konstanta jadi konfigurasi itu mudah. Membuatnya aman butuh batas, kegagalan yang jelas, dan tes yang membuktikan nilai default menghasilkan perilaku lama dengan persis.`,
+    },
+  },
+  {
+    slug: 'model-registry-after-losing-a-dataset',
+    date: '2026-12-18',
+    draft: false,
+    tags: ['machine learning', 'MLOps', 'trading bots'],
+    title: {
+      en: 'I lost a training set, so I built a model registry',
+      id: 'Saya kehilangan data latih, jadi saya membuat registry model',
+    },
+    description: {
+      en: 'The training CSV of my live model was overwritten before anything kept a copy. The append-only registry that now records every model, its data, its gates and its deploys.',
+      id: 'CSV data latih model live saya tertimpa sebelum ada yang menyimpan salinannya. Registry append-only yang sekarang mencatat setiap model, datanya, gate-nya, dan deploy-nya.',
+    },
+    body: {
+      en: `On 24 September 2026 the training CSV of the model my [Polymarket bot](/work/polymarket-btc-15-minutes/) was running was overwritten by a new training run. The model files survived, but the exact data it learned from did not. Nobody could rebuild it or check a result against it any more.
+
+## What the registry keeps
+
+The registry is a folder in the repository:
+
+- **\`journal.jsonl\`**, append-only: every model that is registered, every deploy gate it passed or failed, every evaluation, deploy, retirement, rollback and note.
+- **\`models/<id>/\`**: the gzipped model files, a manifest with the source and a SHA-256 of every file, the metrics and the date range of the data, plus the training CSV, its metadata and the training report when they exist. A missing CSV is recorded together with the reason it is missing.
+- **\`MODELS.md\`**, generated from the journal and never edited by hand.
+
+## Every model has an id that tells you what it is
+
+Ids look like \`20260924-p2-0d88d4\`: the date, the feature pipeline version and the first six characters of the XGBoost file's hash. The bot logs that id when it loads a model and stamps it on every trade, so the paper-trading report can split win rate, profit and "model vs market" by model. A model swap can no longer blur two models' results together.
+
+## Backfilled from history
+
+The registry was filled in from git history: all 17 models ever deployed, with their real deploy dates. The oldest ones, from February to April, are stored as references to their git commit to keep the repository small. Four models that only ever existed as local backups are marked as archived.
+
+## Nothing trains around it
+
+The automatic retrain registers every model it trains and **fails closed** if it cannot. It also writes the gate result, the deploy and any rollback to the journal.
+
+## The lesson
+
+Keep the data with the model, write history to an append-only file, and put the model's id on every decision it makes. You only need a registry once, and then it is too late to build one.`,
+      id: `Pada 24 September 2026, CSV data latih model yang sedang dipakai [bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya tertimpa oleh pelatihan baru. File modelnya selamat, tapi data persis yang dipelajarinya tidak. Tidak ada lagi yang bisa membangunnya ulang atau mengecek hasil terhadapnya.
+
+## Isi registry
+
+Registry-nya berupa folder di repository:
+
+- **\`journal.jsonl\`**, append-only: setiap model yang didaftarkan, setiap gate deploy yang lolos atau gagal, setiap evaluasi, deploy, pensiun, rollback, dan catatan.
+- **\`models/<id>/\`**: file model yang di-gzip, manifest berisi sumber dan SHA-256 setiap file, metrik dan rentang tanggal datanya, ditambah CSV data latih, metadatanya, dan laporan pelatihan kalau ada. CSV yang hilang dicatat beserta alasannya.
+- **\`MODELS.md\`**, dihasilkan dari jurnal dan tidak pernah diedit manual.
+
+## Setiap model punya id yang menjelaskan dirinya
+
+Id-nya berbentuk \`20260924-p2-0d88d4\`: tanggal, versi pipeline fitur, dan enam karakter pertama hash file XGBoost. Bot mencatat id itu saat memuat model dan mencantumkannya di setiap trade, jadi laporan simulasi bisa memisahkan win rate, profit, dan "model vs pasar" per model. Pergantian model tidak bisa lagi mencampur hasil dua model.
+
+## Diisi dari riwayat
+
+Registry diisi dari riwayat git: ke-17 model yang pernah di-deploy, dengan tanggal deploy aslinya. Model paling lama, dari Februari sampai April, disimpan sebagai referensi ke commit git-nya supaya repository tetap kecil. Empat model yang hanya pernah ada sebagai cadangan lokal ditandai sebagai arsip.
+
+## Tidak ada pelatihan yang melewatinya
+
+Pelatihan ulang otomatis mendaftarkan setiap model yang dilatihnya dan **gagal dengan aman** kalau tidak bisa. Ia juga menulis hasil gate, deploy, dan rollback ke jurnal.
+
+## Pelajarannya
+
+Simpan data bersama modelnya, tulis riwayat ke file append-only, dan cantumkan id model di setiap keputusan yang diambilnya. Kamu hanya butuh registry sekali, dan saat itu sudah terlambat untuk membuatnya.`,
+    },
+  },
+  {
+    slug: 'paper-fills-too-good',
+    date: '2026-12-18',
+    draft: false,
+    tags: ['trading bots', 'backtesting', 'Polymarket'],
+    title: {
+      en: 'My paper trades filled at prices a real order would not get',
+      id: 'Trade simulasi saya terisi di harga yang tidak akan didapat order sungguhan',
+    },
+    description: {
+      en: 'For months my bot\'s dry run booked every entry at the quoted price with zero slippage. How simulated fills now use the same limit a live order sends, and reject what the book cannot fill.',
+      id: 'Selama berbulan-bulan dry run bot saya mencatat setiap entri di harga kutipan tanpa slippage. Cara fill simulasi sekarang memakai limit yang sama dengan order live, dan menolak apa yang tidak bisa diisi buku.',
+    },
+    body: {
+      en: `My [Polymarket bot](/work/polymarket-btc-15-minutes/) runs in dry run: it decides, books a position, settles it and writes the journal exactly as it would live, but no order reaches the exchange. Its results are what I judge the strategy by, so the simulated fill has to be honest.
+
+## The optimistic bound
+
+Until 20 September 2026 every simulated entry was booked at the quoted price, with zero slippage. All 378 dry-run rows from that period look like that. A real fill-or-kill buy cannot do better than the quote and often does worse, so those rows are the best case, not a measurement.
+
+## Fill like the live order
+
+Since then a dry-run entry is charged at the same limit price the live path would submit, which allows for the spread, not at the bare quote. And an order larger than the ask liquidity available near the top of the book is rejected, exactly as a real fill-or-kill order would be.
+
+## Keep old and new comparable
+
+Every new row records how it was filled (\`fillModel: 'fok_limit'\`), the quoted price and the price it was charged. Rows from before the change have neither, so the two groups can be told apart without a separate flag, and nothing old had to be rewritten.
+
+## Judge on the realistic rows
+
+The breakeven report now has two views: the whole history, and a "realistic" one that keeps only rows whose entry price is one a live order would have got, meaning live trades and dry-run rows with the new fill model. The window is defined by the data itself, not by a deploy date that someone has to remember to update.
+
+## The lesson
+
+A backtest or a paper trade is only as good as its fill model. Charge yourself what a real order would pay, refuse what the book could not fill, and label every row with how it was filled.`,
+      id: `[Bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya berjalan dalam dry run: ia memutuskan, mencatat posisi, menyelesaikannya, dan menulis jurnal persis seperti saat live, tapi tidak ada order yang sampai ke bursa. Hasilnya menjadi dasar saya menilai strategi, jadi fill simulasinya harus jujur.
+
+## Batas yang terlalu optimis
+
+Sampai 20 September 2026, setiap entri simulasi dicatat di harga kutipan, tanpa slippage. Ke-378 baris dry run dari periode itu semuanya begitu. Order beli fill-or-kill sungguhan tidak bisa lebih baik dari harga kutipan dan sering lebih buruk, jadi baris-baris itu adalah skenario terbaik, bukan hasil pengukuran.
+
+## Terisi seperti order live
+
+Sejak itu, entri dry run dikenai harga limit yang sama dengan yang akan dikirim jalur live, yang memperhitungkan spread, bukan harga kutipan mentah. Order yang lebih besar dari likuiditas ask yang tersedia di dekat puncak buku ditolak, persis seperti order fill-or-kill sungguhan.
+
+## Menjaga data lama dan baru tetap bisa dibandingkan
+
+Setiap baris baru mencatat cara pengisiannya (\`fillModel: 'fok_limit'\`), harga kutipan, dan harga yang dikenakan. Baris sebelum perubahan tidak punya keduanya, jadi dua kelompok itu bisa dibedakan tanpa penanda terpisah, dan tidak ada data lama yang perlu ditulis ulang.
+
+## Menilai dari baris yang realistis
+
+Laporan titik impas sekarang punya dua tampilan: seluruh riwayat, dan tampilan "realistis" yang hanya memuat baris dengan harga entri yang memang bisa didapat order live, yaitu trade live dan baris dry run dengan model fill baru. Jendelanya ditentukan oleh data itu sendiri, bukan oleh tanggal deploy yang harus diingat untuk diperbarui.
+
+## Pelajarannya
+
+Backtest atau trade simulasi hanya sebaik model fill-nya. Kenakan dirimu harga yang akan dibayar order sungguhan, tolak apa yang tidak bisa diisi buku, dan beri label pada setiap baris tentang cara pengisiannya.`,
+    },
+  },
+  {
+    slug: 'hard-gates-before-bypasses',
+    date: '2026-12-18',
+    draft: false,
+    tags: ['trading bots', 'risk', 'design'],
+    title: {
+      en: 'Put the hard rules before the clever exceptions',
+      id: 'Letakkan aturan keras sebelum pengecualian yang pintar',
+    },
+    description: {
+      en: 'My bot has bypasses that relax signal thresholds when the edge is big. A session I chose not to trade is not a signal threshold, so that gate now runs before every bypass.',
+      id: 'Bot saya punya bypass yang melonggarkan ambang sinyal saat edge-nya besar. Sesi yang sengaja tidak saya perdagangkan bukan ambang sinyal, jadi gate itu sekarang dijalankan sebelum semua bypass.',
+    },
+    body: {
+      en: `The trade filters in my [Polymarket bot](/work/polymarket-btc-15-minutes/) are a list of gates, and a few of them have exceptions. When the edge is unusually large, the oracle is lagging, or the model is very confident, some thresholds are relaxed. That is deliberate: a strong enough signal may clear a bar a weaker one cannot.
+
+## The problem with exceptions
+
+Those bypasses were written to relax **signal** thresholds. But the same list also held a different kind of rule: trading sessions I had decided not to trade at all. A rule like that is not about how strong a signal is. If a bypass ran first, a strong signal could carry a trade straight through a session I had blocked.
+
+## Filter 0
+
+The session block became filter 0, a hard gate placed ahead of every bypass in the module. It is read once from \`BLOCKED_SESSIONS\` when the bot starts. No signal, however strong, gets past it.
+
+## Two details from running it
+
+- Time-based gates are now off by default. The operator decision was that every hour and session trades, so \`BLOCKED_SESSIONS\` is empty.
+- The hosting platform at the time refused an empty environment variable, so "empty" was written as a single comma. A small thing, but the kind of thing that turns into a silent misconfiguration if nobody writes it down.
+
+## The lesson
+
+Sort your rules into two kinds: decisions about the world ("we do not trade here") and thresholds on a signal ("this is not strong enough"). Exceptions may bend the second kind. They should never reach the first, so put those first in the code.`,
+      id: `Filter trading di [bot Polymarket](/id/work/polymarket-btc-15-minutes/) saya adalah daftar gate, dan beberapa di antaranya punya pengecualian. Saat edge-nya sangat besar, oracle tertinggal, atau model sangat yakin, beberapa ambang dilonggarkan. Itu disengaja: sinyal yang cukup kuat boleh melewati batas yang tidak bisa dilewati sinyal lemah.
+
+## Masalahnya dengan pengecualian
+
+Bypass itu ditulis untuk melonggarkan ambang **sinyal**. Tapi daftar yang sama juga berisi jenis aturan yang berbeda: sesi trading yang sudah saya putuskan untuk tidak diperdagangkan sama sekali. Aturan seperti itu bukan soal seberapa kuat sinyalnya. Kalau bypass dijalankan lebih dulu, sinyal yang kuat bisa membawa trade menembus sesi yang sudah saya blokir.
+
+## Filter 0
+
+Blokir sesi menjadi filter 0, gate keras yang diletakkan sebelum semua bypass di modul itu. Nilainya dibaca sekali dari \`BLOCKED_SESSIONS\` saat bot dinyalakan. Tidak ada sinyal, sekuat apa pun, yang bisa melewatinya.
+
+## Dua detail dari menjalankannya
+
+- Gate berbasis waktu sekarang mati secara default. Keputusan operatornya: semua jam dan sesi boleh trading, jadi \`BLOCKED_SESSIONS\` kosong.
+- Platform hosting saat itu menolak variabel lingkungan yang kosong, jadi "kosong" ditulis sebagai satu koma. Hal kecil, tapi jenis hal yang bisa jadi salah konfigurasi diam-diam kalau tidak ada yang mencatatnya.
+
+## Pelajarannya
+
+Pilah aturanmu menjadi dua jenis: keputusan tentang dunia ("kita tidak trading di sini") dan ambang untuk sebuah sinyal ("ini belum cukup kuat"). Pengecualian boleh membengkokkan jenis kedua. Pengecualian tidak boleh menyentuh jenis pertama, jadi letakkan aturan jenis itu paling depan di kode.`,
+    },
+  },
+  {
     slug: 'websockets-have-no-same-origin-policy',
     date: '2026-12-16',
     draft: false,
