@@ -19,7 +19,7 @@ export type Note = {
 export const NOTES: Note[] = [
   {
     slug: 'clustering-bookmarks-into-categories',
-    date: '2026-12-18',
+    date: '2026-12-17',
     draft: false,
     tags: ['Rust', 'machine learning', 'embeddings'],
     title: {
@@ -87,7 +87,7 @@ Clustering embedding teks bekerja jauh lebih baik setelah kamu membuang apa yang
   },
   {
     slug: 'retryable-or-permanent',
-    date: '2026-12-18',
+    date: '2026-12-17',
     draft: false,
     tags: ['Rust', 'reliability', 'pipelines'],
     title: {
@@ -159,7 +159,7 @@ Sebelum menambah tombol coba ulang, putuskan kegagalan mana yang bisa diperbaiki
   },
   {
     slug: 'automating-your-own-account-safely',
-    date: '2026-12-18',
+    date: '2026-12-17',
     draft: false,
     tags: ['browser extensions', 'security', 'automation'],
     title: {
@@ -237,7 +237,7 @@ Kalau sebuah alat bertindak atas akun seseorang, pengaturan default-nya adalah p
   },
   {
     slug: 'forty-nine-magic-numbers',
-    date: '2026-12-18',
+    date: '2026-12-17',
     draft: false,
     tags: ['trading bots', 'testing', 'refactoring'],
     title: {
@@ -477,7 +477,7 @@ Pilah aturanmu menjadi dua jenis: keputusan tentang dunia ("kita tidak trading d
   },
   {
     slug: 'websockets-have-no-same-origin-policy',
-    date: '2026-12-16',
+    date: '2026-12-14',
     draft: false,
     tags: ['security', 'WebSockets', 'trading bots'],
     title: {
@@ -531,7 +531,7 @@ Ada satu bug lain yang ditemukan di jalan: respons perintah berbagi buffer denga
   },
   {
     slug: 'secrets-out-of-logs',
-    date: '2026-12-16',
+    date: '2026-12-14',
     draft: false,
     tags: ['security', 'logging', 'trading bots'],
     title: {
@@ -605,7 +605,7 @@ Anggap setiap baris log akan dibaca orang yang tidak kamu pilih. Samarkan rahasi
   },
   {
     slug: 'early-stopping-wrong-metric',
-    date: '2026-12-16',
+    date: '2026-12-15',
     draft: false,
     tags: ['machine learning', 'XGBoost', 'bugs'],
     title: {
@@ -685,7 +685,7 @@ Baca bagaimana library-mu menafsirkan daftar metrik; urutan bisa punya arti. Dan
   },
   {
     slug: 'longer-history-smoother-model',
-    date: '2026-12-16',
+    date: '2026-12-15',
     draft: false,
     tags: ['machine learning', 'trading bots', 'evaluation'],
     title: {
@@ -1033,7 +1033,7 @@ Bug pembukuan bersembunyi di fallback dan jalur yang jarang dilewati. Periksa se
   },
   {
     slug: 'market-tape-recorder',
-    date: '2026-12-15',
+    date: '2026-12-13',
     draft: false,
     tags: ['trading bots', 'data engineering', 'Polymarket'],
     title: {
@@ -1101,7 +1101,7 @@ Perekam baru berguna kalau bisa dibiarkan berjalan selamanya, dan itu hanya mung
   },
   {
     slug: 'provisional-settlement',
-    date: '2026-12-15',
+    date: '2026-12-13',
     draft: false,
     tags: ['trading bots', 'reliability', 'Polymarket'],
     title: {
@@ -1159,7 +1159,7 @@ Jalan pintas tidak masalah selama ada yang mengeceknya sesudahnya. Tapi pengecek
   },
   {
     slug: 'two-clock-bugs',
-    date: '2026-12-15',
+    date: '2026-12-13',
     draft: false,
     tags: ['trading bots', 'bugs', 'time'],
     title: {
@@ -1213,7 +1213,7 @@ Untuk setiap cap waktu, tanyakan dari jam siapa asalnya dan dengan jam siapa ia 
   },
   {
     slug: 'webhooks-first-polling-second',
-    date: '2026-12-15',
+    date: '2026-12-13',
     draft: false,
     tags: ['automation', 'APIs', 'Discord'],
     title: {
@@ -1275,7 +1275,7 @@ Pakai jalur push untuk kecepatan, jalur pull untuk kebenaran, dan atur jatah jal
   },
   {
     slug: 'atomic-arbitrage-or-nothing',
-    date: '2026-12-15',
+    date: '2026-12-14',
     draft: false,
     tags: ['DeFi', 'smart contracts', 'arbitrage'],
     title: {
@@ -1345,7 +1345,7 @@ Di blockchain, "hanya kalau menguntungkan" bisa dijadikan aturan yang ditegakkan
   },
   {
     slug: 'fresh-prices-removed-the-edge',
-    date: '2026-12-15',
+    date: '2026-12-14',
     draft: false,
     tags: ['machine learning', 'trading bots', 'evaluation'],
     title: {
@@ -1423,7 +1423,7 @@ Ramalan yang lebih baik belum tentu strategi yang lebih baik. Kalau aturanmu unt
   },
   {
     slug: 'mcp-server-in-rust',
-    date: '2026-12-15',
+    date: '2026-12-11',
     draft: false,
     tags: ['Rust', 'MCP', 'AI agents'],
     title: {
@@ -1527,7 +1527,7 @@ Server MCP sebagian besar hanyalah loop JSON-RPC yang rapi. Pekerjaan yang penti
   },
   {
     slug: 'taker-fee-booked-wrong',
-    date: '2026-12-15',
+    date: '2026-12-11',
     draft: false,
     tags: ['trading bots', 'fees', 'Polymarket'],
     title: {
@@ -1623,7 +1623,7 @@ Baca jadwal biaya sebelum memercayai backtest. Biaya yang hanya memotong trade y
   },
   {
     slug: 'quiet-book-is-not-stale',
-    date: '2026-12-15',
+    date: '2026-12-11',
     draft: false,
     tags: ['trading bots', 'WebSockets', 'market data'],
     title: {
@@ -1697,7 +1697,7 @@ Tautan bisa hidup padahal langganan di baliknya sudah mati. Satu-satunya cara ta
   },
   {
     slug: 'order-book-worst-first',
-    date: '2026-12-15',
+    date: '2026-12-12',
     draft: false,
     tags: ['trading bots', 'bugs', 'market data'],
     title: {
@@ -1765,7 +1765,7 @@ Kalau sebuah feed memberi daftar, cek urutannya dengan pesan sungguhan sebelum m
   },
   {
     slug: 'higher-win-rate-trap',
-    date: '2026-12-15',
+    date: '2026-12-12',
     draft: false,
     tags: ['trading bots', 'evaluation', 'Polymarket'],
     title: {
@@ -1845,7 +1845,7 @@ Win rate adalah angka yang paling mudah ditingkatkan dan paling mudah menipu. Ba
   },
   {
     slug: 'price-to-beat-twap',
-    date: '2026-12-15',
+    date: '2026-12-12',
     draft: false,
     tags: ['trading bots', 'market data', 'Polymarket'],
     title: {
