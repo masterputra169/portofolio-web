@@ -110,7 +110,7 @@ export function Terminal({ startOpen = false }: { startOpen?: boolean }) {
         const z = r.hash.match(/^0*/)?.[0].length ?? 0
         return print(`block found · nonce ${r.nonce.toLocaleString('en-US')} · ${(r.ms / 1000).toFixed(2)}s\nprev  ${shortHash(prev)}\nhash  <span class="c">${r.hash.slice(0, z)}</span>${r.hash.slice(z)}\n<span class="m">real SHA-256 work, done by your machine.</span>`)
       }
-      case 'gpu': return print(`3d scene  ${esc(bus.gl)}\n<span class="m">full = drawn in 3D on your GPU · off = drawn as a still SVG chain instead (no hardware GPU, Save-Data, low memory or reduced motion)</span>`)
+      case 'gpu': return print(`3d scene  ${esc(bus.gl)}\n<span class="m">full = drawn in 3D on your GPU · off = a still picture of the same scene instead (no hardware GPU, Save-Data, low memory or reduced motion)</span>`)
       case 'intro': {
         const fallback = document.documentElement.hasAttribute('data-js-fallback')
         return print([

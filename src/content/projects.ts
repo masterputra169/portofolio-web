@@ -79,6 +79,79 @@ export const CURATED: CuratedProject[] = [
     },
   },
   {
+    slug: 'mastermint',
+    repo: 'MasterMint',
+    title: 'MasterMint',
+    categories: ['web3', 'desktop', 'ai'],
+    journeys: ['crypto', 'dev', 'ai'],
+    summary: {
+      en: 'A pure-Rust desktop app, CLI and MCP server for NFT minting on EVM chains, Solana and Bitcoin Ordinals. It scores a contract’s risk and simulates every mint for free before anything is signed.',
+      id: 'Aplikasi desktop, CLI, dan server MCP dalam Rust murni untuk minting NFT di chain EVM, Solana, dan Bitcoin Ordinals. Risiko kontrak dinilai dan setiap mint disimulasikan gratis sebelum ada yang ditandatangani.',
+    },
+    stats: [
+      { value: '30', label: { en: 'MCP tools', id: 'tool MCP' } },
+      { value: '25', label: { en: 'built-in networks', id: 'jaringan bawaan' } },
+      { value: '21', label: { en: 'Rust crates', id: 'crate Rust' } },
+      { value: 'v0.2.3', label: { en: 'latest release', id: 'rilis terbaru' } },
+    ],
+    stack: ['Rust', 'iced', 'revm', 'SQLite', 'MCP (JSON-RPC 2.0)', 'Solidity'],
+    releaseDownloads: true,
+    gallery: [
+      {
+        src: '/images/work/mastermint/modes.webp',
+        width: 1600,
+        height: 648,
+        alt: { en: 'Diagram from the MasterMint guide: Simple Mode, the eight tabs of Pro Mode, and the CLI with 30 MCP tools', id: 'Diagram dari panduan MasterMint: Simple Mode, delapan tab Pro Mode, dan CLI dengan 30 tool MCP' },
+        caption: {
+          en: 'From the project’s own guide: a guided Simple Mode, an eight-tab Pro Mode, and a separate CLI binary for scripts and AI agents, all on the same Rust engine.',
+          id: 'Dari panduan proyeknya: Simple Mode yang dipandu, Pro Mode dengan delapan tab, dan binary CLI terpisah untuk skrip dan agen AI, semuanya di atas engine Rust yang sama.',
+        },
+      },
+      {
+        src: '/images/work/mastermint/four-steps.webp',
+        width: 1600,
+        height: 575,
+        alt: { en: 'Diagram of the four Simple Mode steps: prepare wallet, paste drop link, dry-run simulate, mint and verify', id: 'Diagram empat langkah Simple Mode: siapkan wallet, tempel link drop, simulasi dry-run, mint dan verifikasi' },
+        caption: {
+          en: 'The beginner path: unlock the encrypted wallet, paste a drop link, run the free simulation, and only then mint.',
+          id: 'Jalur pemula: buka wallet terenkripsi, tempel link drop, jalankan simulasi gratis, baru kemudian mint.',
+        },
+      },
+      {
+        src: '/images/work/mastermint/safety.webp',
+        width: 1600,
+        height: 635,
+        alt: { en: 'Diagram of the 0 to 100 contract risk score and the difference between a dry run and a live broadcast', id: 'Diagram skor risiko kontrak 0 sampai 100 dan perbedaan dry run dengan siaran live' },
+        caption: {
+          en: 'Every contract gets a risk score from 0 to 100. A dry run is the default; a live transaction needs an explicit switch and still obeys the spending caps.',
+          id: 'Setiap kontrak mendapat skor risiko 0 sampai 100. Dry run adalah default; transaksi live butuh saklar eksplisit dan tetap mengikuti batas pengeluaran.',
+        },
+      },
+    ],
+    caseStudy: {
+      overview: {
+        en: 'Minting an NFT means trusting a contract you have not read, often within seconds of a drop opening. MasterMint puts the checks first: paste a drop link or a contract address, see what the contract is and how risky it looks, simulate the mint, and only then send it. One Rust engine sits behind a native Windows app, a command-line tool and an MCP server that AI agents can drive.',
+        id: 'Minting NFT berarti memercayai kontrak yang belum kamu baca, sering kali hanya beberapa detik setelah drop dibuka. MasterMint mendahulukan pengecekan: tempel link drop atau alamat kontrak, lihat kontrak apa itu dan seberapa berisiko, simulasikan mint-nya, baru kirim. Satu engine Rust berada di balik aplikasi Windows native, alat command line, dan server MCP yang bisa dijalankan agen AI.',
+      },
+      problem: {
+        en: 'A failed mint still costs gas, and a malicious contract can cost far more. Each marketplace describes its drops differently, every chain has its own endpoints and explorers, and a tool that signs transactions has to be trusted with private keys.',
+        id: 'Mint yang gagal tetap memakan gas, dan kontrak berbahaya bisa jauh lebih mahal. Setiap marketplace menjelaskan drop-nya dengan cara berbeda, setiap chain punya endpoint dan explorer sendiri, dan alat yang menandatangani transaksi harus dipercaya memegang private key.',
+      },
+      approach: {
+        en: 'A workspace of 21 crates. Detection reads OpenSea SeaDrop, Zora, Manifold, Highlight, Magic Eden and Thirdweb drops and scans the contract for risky patterns. The simulator runs the mint through eth_call and a local revm and decodes the custom error if it would fail. Keys live in a vault encrypted with Argon2id and AES-256-GCM and are wiped from memory when it locks. Around that core: an EIP-1559 gas oracle, an RPC pool with failover, private transaction routing, Solana Candy Machine and Bitcoin Ordinals support, and listing through Seaport after a mint. The desktop app (iced) has a four-step Simple Mode and an eight-tab Pro Mode.',
+        id: 'Workspace berisi 21 crate. Bagian deteksi membaca drop OpenSea SeaDrop, Zora, Manifold, Highlight, Magic Eden, dan Thirdweb, lalu memindai kontraknya untuk pola berisiko. Simulator menjalankan mint lewat eth_call dan revm lokal, dan menerjemahkan custom error kalau mint itu akan gagal. Kunci disimpan di vault yang dienkripsi dengan Argon2id dan AES-256-GCM, dan dihapus dari memori saat vault dikunci. Di sekelilingnya: gas oracle EIP-1559, pool RPC dengan failover, rute transaksi privat, dukungan Solana Candy Machine dan Bitcoin Ordinals, serta listing lewat Seaport setelah mint. Aplikasi desktop-nya (iced) punya Simple Mode empat langkah dan Pro Mode delapan tab.',
+      },
+      broke: {
+        en: 'Small mapping mistakes matter when money moves. The first releases sent “monad” links to the testnet, collapsed a drop’s Team, GTD and Public stages into one, and could show one RPC provider’s API key under another. Each was fixed in its own release, and keys moved into the operating system’s credential store. Live execution stays off by default: a transaction needs a passed simulation, an explicit opt-in and spending caps, and one command (kill) disarms everything, including for AI agents.',
+        id: 'Kesalahan pemetaan kecil jadi penting saat uang bergerak. Rilis awal mengarahkan link “monad” ke testnet, menggabungkan tahap Team, GTD, dan Public sebuah drop menjadi satu, dan bisa menampilkan API key satu penyedia RPC di bawah penyedia lain. Masing-masing diperbaiki di rilisnya sendiri, dan key dipindahkan ke penyimpanan kredensial sistem operasi. Eksekusi live tetap mati secara default: transaksi butuh simulasi yang lolos, persetujuan eksplisit, dan batas pengeluaran, dan satu perintah (kill) mematikan semuanya, termasuk untuk agen AI.',
+      },
+      results: {
+        en: 'First released on 19 December 2026 and at v0.2.3 two days later: a Windows installer plus command-line builds for Windows, Linux and macOS, built in public GitHub Actions with SHA-256 checksums, open source under MIT. The binaries are not code-signed yet, so Windows shows a warning; the README says so and asks users to try testnets first.',
+        id: 'Pertama dirilis 19 Desember 2026 dan mencapai v0.2.3 dua hari kemudian: installer Windows ditambah build command line untuk Windows, Linux, dan macOS, dibangun di GitHub Actions publik dengan checksum SHA-256, open source dengan lisensi MIT. Binary-nya belum ditandatangani secara digital, jadi Windows menampilkan peringatan; README menyatakannya dan meminta pengguna mencoba di testnet dulu.',
+      },
+    },
+  },
+  {
     slug: 'dollarkilat',
     repo: 'dollarkilat',
     title: 'dollarkilat',

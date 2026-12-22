@@ -13,7 +13,7 @@ import { HeroStill } from './ChainStill'
 import { mineOffThread } from '@/lib/mineOffThread'
 import { bus } from '@/scene/bus'
 import { openXProfile } from '../XProfile'
-import type { GenesisScene } from '@/scene/genesis'
+import type { GenesisScene, SceneProject } from '@/scene/genesis'
 
 gsap.registerPlugin(useGSAP, ScrambleTextPlugin, ScrollTrigger)
 
@@ -54,7 +54,7 @@ const afterIdle = (fn: () => void) => {
   else window.addEventListener('load', go, { once: true })
 }
 
-export function HeroGenesis({ lang }: { lang: Lang }) {
+export function HeroGenesis({ lang, projects }: { lang: Lang; projects: SceneProject[] }) {
   const root = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
 
@@ -123,14 +123,15 @@ export function HeroGenesis({ lang }: { lang: Lang }) {
           try {
             const { GenesisScene } = await import('@/scene/genesis')
             if (cancelled || !canvas.current) return
-            scene = new GenesisScene(canvas.current, {
+            scene = new GenesisScene(canvas.current, projects, {
               mobile,
-              reduced,
-              onContextLost: () => {
+              onGiveUp: (why) => {
                 document.documentElement.classList.add('nogl')
-                bus.gl = 'off: the GPU dropped the WebGL context'
+                bus.gl = `off: ${why}`
               },
             })
+            await scene.ready()
+            if (cancelled || !scene) return
             scene.start()
             bus.gl = `full (${scene.gpu})`
             canvas.current.classList.add('on')
@@ -148,7 +149,10 @@ export function HeroGenesis({ lang }: { lang: Lang }) {
         const st = sc.state
         const tl = gsap.timeline({ defaults: { ease: EASE_OUT } })
         tl.to(st, { alpha: 1, duration: 1.2, ease: 'power2.out' }, 0)
-          .to(st, { spread: 1.9, flow: 0.55, duration: 1.4, ease: EASE_IN_OUT }, 0)
+          .to(st, { bloom: 0.45, duration: 1.2 }, 0)
+          .to(st, { spread: 1.9, flow: 0.9, duration: 1.4, ease: EASE_IN_OUT }, 0)
+          // the unlit genesis block is there from the start, waiting for its hash
+          .to(sc.blocks[0], { scale: 1, duration: 1.1 }, 0)
         tl.addLabel('ignite', 0.5)
         // the streams keep flowing (the mining); the genesis block lights up when the nonce is found, not before
         if (!mined) {
@@ -166,13 +170,16 @@ export function HeroGenesis({ lang }: { lang: Lang }) {
         }
         const g = sc.blocks[0]
         tl.call(() => { bus.litInfo = `block #0 lit ${((performance.now() - t0) / 1000).toFixed(2)} s after the page started` }, undefined, 'ignite')
-        tl.to(g, { on: 1, scale: 1, duration: 0.9 }, 'ignite')
-          .set(st, { bloom: 1.8, exposure: 1.35 }, 'ignite')
-          .to(st, { bloom: 0.9, exposure: 1, duration: 1.4, ease: 'expo.out' }, 'ignite')
+        tl.fromTo(g, { on: 0 }, { on: 1, duration: 0.9 }, 'ignite')
+          .set(st, { bloom: 1.1, exposure: 1.3 }, 'ignite')
+          .to(st, { bloom: 0.45, exposure: 1, duration: 1.4, ease: 'expo.out' }, 'ignite')
           .to(st, { spread: 1.25, flow: 0.4, duration: 1.8, ease: EASE_IN_OUT }, 'ignite')
-          .call(() => sc.faceRingToCamera(), undefined, 'ignite')
-          .fromTo(sc.ring.scale, { x: 0.5, y: 0.5, z: 0.5 }, { x: 10, y: 10, z: 10, duration: 1.6 }, 'ignite')
-          .fromTo(sc.ring.material as unknown as { opacity: number }, { opacity: 0.8 }, { opacity: 0, duration: 1.6, ease: 'power2.out' }, 'ignite')
+          // a pillar of light marks the mined block and a shockwave runs out along the ledger grid
+          .set(st, { pillar: 2.2 }, 'ignite')
+          .to(st, { pillar: 0.35, duration: 2.4, ease: 'expo.out' }, 'ignite')
+          .set(st, { ripple: 0, rippleA: 3 }, 'ignite')
+          .to(st, { ripple: 34, duration: 2.6, ease: 'power2.out' }, 'ignite')
+          .to(st, { rippleA: 0, duration: 2.6, ease: 'power1.in' }, 'ignite')
           // camera dollies back from the genesis block to the hero framing
           .to(st, { intro: 0, duration: 2.2, ease: EASE_IN_OUT }, 'ignite+=0.1')
         sc.links.forEach((l, i) => {

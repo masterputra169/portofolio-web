@@ -215,8 +215,11 @@ async function load(): Promise<Project[]> {
 
 /** the slim card data client components receive (see ProjectCard) */
 export function toCard(p: Project): ProjectCard {
-  const { readme, caseStudy, gallery: _gallery, team: _team, ...rest } = p
-  return { ...rest, hasCase: !!caseStudy, hasReadme: !!readme }
+  const { readme, caseStudy, gallery, team: _team, ...rest } = p
+  // a case study's card shows its first screenshot, or a render of its block when it has none
+  const g = gallery?.[0]
+  const cover = !caseStudy ? undefined : g ? { src: g.src, width: g.width, height: g.height } : { src: `/images/scene/${p.slug}.webp`, width: 960, height: 540 }
+  return { ...rest, hasCase: !!caseStudy, hasReadme: !!readme, cover }
 }
 
 export async function getProject(slug: string) {

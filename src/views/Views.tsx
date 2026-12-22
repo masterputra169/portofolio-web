@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import type { Lang, Project } from '@/content/types'
+import type { Category, Lang, Project } from '@/content/types'
 import { ABOUT, FAQ, SITE, SOCIALS } from '@/content/site'
 import { UI, href, t } from '@/content/i18n'
 import { getProjects, getPublicRepoCount, toCard } from '@/lib/github'
@@ -33,12 +33,17 @@ function Page({ lang, children, home = false }: { lang: Lang; children: ReactNod
   )
 }
 
+/** The lane a project's block is lit in: the same mapping as the category colour in its panel. */
+const laneOf = (c: Category) => (c === 'web3' ? 'crypto' : c === 'ml' || c === 'ai' || c === 'research' ? 'ai' : 'dev') as 'crypto' | 'ai' | 'dev'
+
 export async function HomeView({ lang }: { lang: Lang }) {
-  const projects = await getProjects()
+  const studies = (await getProjects()).filter((p) => p.caseStudy)
+  // what the 3D chain needs: a name, a lane and the project's own picture
+  const chain = studies.map((p) => ({ title: p.title, lane: laneOf(p.categories[0]), shot: p.gallery?.[0] && { src: p.gallery[0].src, width: p.gallery[0].width, height: p.gallery[0].height } }))
   return (
     <Page lang={lang} home>
-      <HeroGenesis lang={lang} />
-      <ChainSection lang={lang} projects={projects.filter((p) => p.caseStudy).map(toCard)} />
+      <HeroGenesis lang={lang} projects={chain} />
+      <ChainSection lang={lang} projects={studies.map(toCard)} />
       <div className="solid">
         <Journeys lang={lang} />
         <Expertise lang={lang} />

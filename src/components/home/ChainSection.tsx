@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -25,8 +25,8 @@ const txId = (slug: string) => {
 /** Pinned scroll narrative: the camera flies along the chain and each block opens into a project. */
 export function ChainSection({ lang, projects }: { lang: Lang; projects: ProjectCard[] }) {
   const root = useRef<HTMLElement>(null)
-  // every curated case study, in the order of CURATED; the 3D chain has room for nine
-  const featured = projects.filter((p) => p.hasCase).slice(0, 9)
+  // every curated case study, in the order of CURATED; the 3D chain has room for fourteen
+  const featured = projects.filter((p) => p.hasCase).slice(0, 14)
 
   useGSAP(
     (_ctx, contextSafe) => {
@@ -42,6 +42,7 @@ export function ChainSection({ lang, projects }: { lang: Lang; projects: Project
         const bars = q('.rail i b')
         const stillBlocks = q('.cs-p')
         const stillLinks = q('.cs-ln')
+        const stillShots = q('.cs-shot')
         const mm = gsap.matchMedia()
         // only the panel on screen takes clicks; the others sit transparent on top of it
         let last = -1
@@ -59,6 +60,14 @@ export function ChainSection({ lang, projects }: { lang: Lang; projects: Project
           last = i
           panels.forEach((p, k) => p.classList.toggle('on', k === i))
           stillBlocks.forEach((b, k) => b.classList.toggle('on', k === i))
+          const nogl = document.documentElement.classList.contains('nogl')
+          stillShots.forEach((l: HTMLElement, k) => {
+            l.classList.toggle('on', k === i)
+            if (nogl && i >= 0 && l.dataset.src && (k === i || k === i + 1)) {
+              l.style.backgroundImage = `url(${l.dataset.src})`
+              delete l.dataset.src
+            }
+          })
           stillLinks.forEach((l, k) => l.classList.toggle('on', k === i))
           if (root.current) root.current.dataset.active = String(i + 1)
         }
@@ -70,7 +79,8 @@ export function ChainSection({ lang, projects }: { lang: Lang; projects: Project
             scrollTrigger: {
               trigger: root.current,
               start: 'top top',
-              end: () => `+=${window.innerHeight * (featured.length + 0.6)}`,
+              // ten projects at a full screen each would be a long walk: 0.8 of a screen per block
+              end: () => `+=${window.innerHeight * 0.8 * (featured.length + 0.6)}`,
               pin: q('.chain-stage')[0],
               scrub: motion ? 1 : true,
               anticipatePin: 1,
@@ -135,14 +145,14 @@ export function ChainSection({ lang, projects }: { lang: Lang; projects: Project
   return (
     <section ref={root} className="chain" id="work" aria-label={lang === 'en' ? 'Selected work' : 'Karya pilihan'}>
       <div className="chain-stage">
-        <ChainStill count={featured.length} />
+        <ChainStill projects={featured} />
         <div className="rail" aria-hidden="true">
           {featured.map((p, i) => (
             <div key={p.slug}><i><b /></i><span>#{i + 1}</span></div>
           ))}
         </div>
         {featured.map((p, i) => (
-          <article key={p.slug} className="chain-panel" aria-labelledby={`cp-${p.slug}`}>
+          <article key={p.slug} className="chain-panel" aria-labelledby={`cp-${p.slug}`} style={{ '--lane': CAT_COLOR[p.categories[0]] } as CSSProperties}>
             <div className="cp-item cp-tx"><span>block #{i + 1} · tx {txId(p.slug)}</span><b>● {t(UI.confirmed, lang)}</b></div>
             <div className="cp-item cp-cat" style={{ color: CAT_COLOR[p.categories[0]] ?? 'var(--mut)' }}>
               {p.categories.map((c) => t(UI.categories[c], lang)).join(' · ')}

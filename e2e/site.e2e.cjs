@@ -128,7 +128,7 @@ const ok = (name, pass, info = '') => { results.push({ name, pass, info }); cons
   ok('internal links', bad.length === 0, bad.length ? bad.join(' | ') : `${internal.size} links, all < 400`)
 
   // ---------- 3. downloads and files ----------
-  for (const f of ['/cv-en.pdf', '/cv-id.pdf', '/og.jpg', '/llms.txt', '/robots.txt', '/images/mining-log.svg']) {
+  for (const f of ['/cv-en.pdf', '/cv-id.pdf', '/og.jpg', '/llms.txt', '/robots.txt', '/images/scene/hero.webp', '/images/scene/hero-phone.webp', '/images/scene/next.webp']) {
     const r = await ctx.request.get(BASE + f)
     ok('file ' + f, r.status() === 200 && (await r.body()).length > 100, `${r.status()} · ${r.headers()['content-type']}`)
   }
@@ -283,17 +283,21 @@ const ok = (name, pass, info = '') => { results.push({ name, pass, info }); cons
     const eyebrow = await p.locator('.g-hash').innerText()
     ok('genesis block is mined in the browser', /^0{4}/i.test(eyebrow.trim()), eyebrow)
     const nogl = await p.evaluate(() => document.documentElement.classList.contains('nogl'))
-    ok('no GPU here: the SVG chain is drawn', !nogl || (await p.locator('.still-hero').isVisible()), nogl ? 'nogl' : 'WebGL on')
+    ok('no GPU here: the still of the scene is shown', !nogl || (await p.locator('.still-hero').isVisible()), nogl ? 'nogl' : 'WebGL on')
+    const early = await p.evaluate(() => [...document.querySelectorAll('.cs-shot')].filter((d) => d.style.backgroundImage).length)
     const st = await p.evaluate(() => document.querySelector('#work').getBoundingClientRect().top + scrollY)
     const n = await p.locator('.chain-panel').count()
     const seen = []
     for (let i = 0; i < n; i++) {
-      await p.evaluate((y) => scrollTo(0, y), st + 800 * (0.3 + i + 0.45))
+      // one project is 0.8 of a screen (ChainSection)
+      await p.evaluate((y) => scrollTo(0, y), st + 800 * 0.8 * (0.3 + i + 0.45))
       await p.waitForTimeout(1400)
       seen.push(await p.evaluate(() => { const on = document.querySelector('.chain-panel.on'); return on ? on.querySelector('h2').textContent : '-' }))
     }
     ok('chain shows every featured project in turn', n >= 4 && new Set(seen).size === n && !seen.includes('-'), seen.join(' → '))
     ok('the open project lights its block', await p.evaluate((n) => document.querySelector('#work').dataset.active === String(n) && document.querySelectorAll('.cs-p.on').length === 1, n))
+    ok('without 3D the open project shows its picture', !nogl || (await p.evaluate(() => { const i = document.querySelector('.cs-shot.on'); return !!i && /url\(/.test(i.style.backgroundImage) && i.offsetHeight > 100 })))
+    ok('pictures of the chain load one step ahead, not with the page', !nogl || early === 0, `${early} loaded before scrolling`)
     await p.locator('.mq-ctl').scrollIntoViewIfNeeded()
     const before = await p.locator('.mq-ctl').innerText()
     await p.locator('.mq-ctl').click(); await p.waitForTimeout(200)
@@ -368,6 +372,29 @@ const ok = (name, pass, info = '') => { results.push({ name, pass, info }); cons
   }
 
   await b.close()
+
+  // ---------- 12b. the 3D scene itself: software WebGL posing as a GPU, so shaders compile and frames draw ----------
+  {
+    const g = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+    const p = await g.newPage({ viewport: { width: 800, height: 500 } })
+    const bad = []
+    p.on('pageerror', (e) => bad.push(e.message))
+    p.on('console', (m) => { if (/THREE\.|shader|GLSL/i.test(m.text()) && m.type() === 'error') bad.push(m.text().slice(0, 300)) })
+    await p.addInitScript(() => {
+      for (const C of [WebGLRenderingContext, WebGL2RenderingContext]) { const o = C.prototype.getParameter; C.prototype.getParameter = function (x) { return x === 37446 || x === 7937 ? 'ANGLE (test GPU)' : o.call(this, x) } }
+      const get = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function (k, o) { return get.call(this, k, o && o.failIfMajorPerformanceCaveat ? { ...o, failIfMajorPerformanceCaveat: false } : o) }
+      Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 })
+    })
+    const shots = []
+    p.on('request', (r) => { if (/\/images\/work\//.test(r.url())) shots.push(r.url()) })
+    await p.goto(BASE + '/', { waitUntil: 'load' })
+    const on = await p.waitForSelector('canvas.gl.on', { timeout: 45000 }).then(() => true, () => false)
+    await p.waitForTimeout(3000)
+    ok('the 3D scene starts and draws without errors', on && bad.length === 0, bad.join(' | '))
+    ok('screenshots for the 3D chain wait until the visitor scrolls', shots.length === 0, shots.join(' '))
+    await g.close()
+  }
 
   // ---------- 13. smoke run in other engines: SMOKE_BROWSERS=firefox,webkit ----------
   for (const name of (process.env.SMOKE_BROWSERS || '').split(',').map((x) => x.trim()).filter(Boolean)) {

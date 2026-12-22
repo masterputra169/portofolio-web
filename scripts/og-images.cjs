@@ -2,17 +2,19 @@
 // Reads titles, numbers and screenshots from the built pages, so the images always match them.
 //   npm run build && npx serve out -l 4173 &   (or wrangler dev)
 //   BASE=http://localhost:4173 node scripts/og-images.cjs
+// ONLY=work (or notes, or part of a path) draws just those.
 // Writes public/og/{work,notes}/<slug>.jpg (English) and public/og/id/{work,notes}/<slug>.jpg; commit them.
 const { chromium } = require('playwright')
 const fs = require('fs')
 const path = require('path')
 
 const BASE = process.env.BASE || 'http://localhost:4173'
+const ONLY = process.env.ONLY || ''
 const OUT = path.join(__dirname, '..', 'public', 'og')
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-function card({ eyebrow, title, lines, stats, shot, footer }) {
+function card({ eyebrow, title, lines, stats, shot, wide, footer }) {
   const size = title.length > 34 ? 64 : title.length > 22 ? 76 : 92
   const left = shot ? '640px' : '1072px'
   return `
@@ -21,7 +23,7 @@ function card({ eyebrow, title, lines, stats, shot, footer }) {
     radial-gradient(90% 85% at 0% 100%, rgba(255,106,31,.13), rgba(255,106,31,.06) 30%, rgba(255,106,31,.02) 55%, transparent 75%),
     linear-gradient(90deg, rgba(236,235,227,.05) 1px, transparent 1px) 64px 0/96px 96px,
     linear-gradient(rgba(236,235,227,.05) 1px, transparent 1px) 0 30px/96px 96px"></div>
-  ${shot ? `<div style="position:absolute;top:64px;right:-40px;width:520px;height:502px;border:1px solid #33343a;background:#0d0e11;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden"><img src="${shot}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:left top"></div>
+  ${shot ? `<div style="position:absolute;top:64px;right:-40px;width:520px;height:502px;border:1px solid #33343a;background:#0d0e11;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden"><img src="${shot}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:${wide ? '46% 40%' : 'left top'}"></div>
   <div style="position:absolute;top:0;bottom:0;left:560px;width:180px;background:linear-gradient(90deg,#07080a,rgba(7,8,10,0))"></div>` : ''}
   <div style="position:absolute;left:64px;top:56px;bottom:56px;width:${left};display:flex;flex-direction:column">
     <div style="font-family:var(--mono);font-size:17px;letter-spacing:.06em;color:#a19f97;white-space:nowrap;text-transform:uppercase">
@@ -49,7 +51,7 @@ async function collect(page, listPath, selector) {
     const pre = lang === 'en' ? '' : '/id'
     const work = await collect(page, `${pre}/work/`, 'a.wcard.case')
     const notes = await collect(page, `${pre}/notes/`, '.notes-list a')
-    for (const p of [...work, ...notes]) {
+    for (const p of [...work, ...notes].filter((x) => x.includes(ONLY))) {
       await page.goto(BASE + p, { waitUntil: 'networkidle' })
       const data = await page.evaluate(() => {
         const q = (s) => document.querySelector(s)
@@ -59,14 +61,19 @@ async function collect(page, listPath, selector) {
           eyebrow: (q('main .eyebrow')?.textContent || '').replace(/\s+/g, ' ').trim(),
           title: q('h1')?.textContent?.trim() || '',
           lead: q('.sec-lead')?.textContent?.trim() || '',
-          stats: [...document.querySelectorAll('.stats.big > div')].slice(0, 3).map((d) => ({ v: d.querySelector('b')?.textContent || '', l: d.querySelector('span')?.textContent || '' })),
+          stats: [...document.querySelectorAll('.stats.big > div')]
+            .map((d) => ({ v: d.querySelector('b')?.textContent || '', l: d.querySelector('span')?.textContent || '' }))
+            // the download count changes daily and an image cannot
+            .filter((s) => !/GitHub/.test(s.l)).slice(0, 3),
           shot: q('.gallery img')?.getAttribute('src') || '',
         }
       })
+      // no screenshot: the render of the project's own block
+      if (!data.isNote && !data.shot && fs.existsSync(path.join(__dirname, '..', 'public', 'images', 'scene', `${p.split('/').at(-2)}.webp`))) data.shot = `/images/scene/${p.split('/').at(-2)}.webp`, data.wide = true
       const footer = 'Timotius Kusuma Wardana Putra'
       const html = data.isNote
         ? card({ eyebrow: data.eyebrow.replace(/^\/notes · /, lang === 'en' ? 'Note · ' : 'Catatan · '), title: data.title, lines: data.lead, footer })
-        : card({ eyebrow: data.eyebrow, title: data.title, stats: data.stats, shot: data.shot, lines: data.shot ? '' : data.lead, footer })
+        : card({ eyebrow: data.eyebrow, title: data.title, stats: data.stats, shot: data.shot, wide: data.wide, lines: data.shot ? '' : data.lead, footer })
       await page.evaluate((h) => { document.documentElement.classList.add('nogl'); document.body.innerHTML = h }, html)
       await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]))
       await page.waitForTimeout(250)

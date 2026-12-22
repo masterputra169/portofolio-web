@@ -13,6 +13,7 @@ The site is available in English (default) and Indonesian (under /id/).
 ## Featured work
 
 - [Polymarket 15-min bot](https://masterputra.tech/work/polymarket-btc-15-minutes/): bots for Polymarket's 15-minute Bitcoin, Ether and Solana markets; 20 Hz TypeScript loop, calibrated XGBoost + LightGBM ensemble with 67 features, numbered trade gates, an LLM veto, Python training pipeline; 800+ simulated trades, a small live pilot in October 2026, public study portal at https://poly15-study.dollarkilat.xyz
+- [MasterMint](https://masterputra.tech/work/mastermint/): pure-Rust desktop app, CLI and MCP server (30 tools) for NFT minting on EVM chains, Solana and Bitcoin Ordinals: contract risk score, free dry-run simulation before signing, encrypted vault, live execution off by default
 - [dollarkilat](https://masterputra.tech/work/dollarkilat/): open-source MVP (MIT, live on Solana devnet): a Solana PWA for Indonesian freelancers: receive USDC, spend via QRIS (Superteam Indonesia’s National Campus Hackathon, also submitted to Colosseum Frontier 2026 as that hackathon required)
 - [SapuX](https://masterputra.tech/work/sapux/): free Chrome extension that unfollows inactive X accounts, filtered by follower count
 - [BookmarkMaster](https://masterputra.tech/work/bookmarkmaster/): local-first Windows app and stdio MCP server in pure Rust that turns saved social bookmarks into a searchable AI library

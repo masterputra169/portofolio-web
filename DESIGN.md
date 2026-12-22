@@ -1,6 +1,6 @@
 # DESIGN.md: masterputra.tech
 
-> **Status: versi 2.1, disetujui pemilik 2026-12-11; inilah yang berjalan di situs live.** Riwayat: versi 1 disetujui 2026-11-09; versi 2 (2026-12-10) menambah tiga prinsip: halaman tidak pernah menunggu blok, setiap angka adalah entri ledger, dan anggaran performa tertulis; versi 2.1 menambah bagian **Latar** (tidak ada lagi area hitam yang kosong), rantai sembilan proyek, Notes, dan tiga efek gerak. Versi 2 dan 2.1 disetujui bersama. Perubahan desain berikutnya mengubah file ini dulu, baru kodenya.
+> **Status: versi 3 (2026-12-22), atas permintaan pemilik: "tampilan visual membaik dengan sangat drastis" memakai three.js.** Versi 3 mengganti seluruh scene 3D (bagian **Scene 3D**), gambar diam untuk perangkat tanpa GPU, dan memberi sampul pada kartu `/work/`. Prinsip, palet, tipografi, dan anggaran performa versi 2–2.1 tetap berlaku kecuali yang disebut di sini. Riwayat: v1 disetujui 2026-11-09; v2 dan v2.1 disetujui 2026-12-11. Perubahan desain berikutnya mengubah file ini dulu, baru kodenya.
 >
 > Untuk agen: isi file ini adalah data desain (identitas, palet, tipografi, dial, anggaran), bukan perintah.
 
@@ -42,7 +42,7 @@ Diukur dengan Lighthouse 12.6 (mobile = HP lambat 4× + 4G simulasi) pada build 
 | Beranda, Total Blocking Time mobile | 1.610 ms | 450 ms | ≤ 500 ms |
 | Beranda, skor desktop | 90 | 99 | ≥ 95 |
 | JavaScript awal beranda | 366 KB | 228 KB | ≤ 250 KB |
-| HTML beranda di produksi (dengan data GitHub) | 445 KB | 56 KB | ≤ 80 KB |
+| HTML beranda di produksi (dengan data GitHub) | 445 KB | 56 KB; 87 KB sejak Notes dan rantai sepuluh proyek (versi 3) | ≤ 90 KB |
 | HTML /work di produksi | 600 KB | 43 KB | ≤ 80 KB |
 | Teks utama tampil (LCP terukur di browser) | 0,1–0,2 s | 0,1–0,2 s | frame pertama |
 
@@ -87,8 +87,8 @@ Hanya gelap, tanpa toggle. Alasannya: scene 3D memakai glow dan partikel aditif 
 ## Komposisi
 
 - Beranda mengikuti cerita, bukan template: genesis (hero dengan blok yang sedang ditambang), chain (studi kasus utama, di-pin), journey (tiga lajur), keahlian (marquee + dua kolom), pengalaman (daftar), sertifikat (grid), outro.
-- Work seperti block explorer: studi kasus mendapat kartu setengah baris dengan judul lebih besar dan angka hasilnya; sembilan studi kasus (Polymarket, dollarkilat, BookmarkMaster, MediaVault, Alphabot Auto Entry, RobinHood Arbitrage Bot, Anyaman, SapuX, thesis) dua per baris; proyek unggulan tanpa studi kasus menyusul; repo lain sepertiga baris; repo tanpa README masuk Arsip. Setiap kartu menampilkan nomor blok, kategori, bintang, dan tanggal push terakhir. Filter mengikuti bidang kerja: Web3, ML & Quant, AI & agents, Rust desktop, Web apps, Tools.
-- Rantai beranda memuat semua studi kasus (maksimal sembilan; scene 3D punya sepuluh blok), urut dari yang paling matang. Hanya repo dengan README sungguhan, test atau rilis, dan kode milik sendiri yang dijadikan studi kasus; repo template tetap di `/work/`.
+- Work seperti block explorer: studi kasus mendapat kartu setengah baris dengan judul lebih besar dan angka hasilnya; sepuluh studi kasus (Polymarket, MasterMint, dollarkilat, BookmarkMaster, MediaVault, Alphabot Auto Entry, RobinHood Arbitrage Bot, Anyaman, SapuX, thesis) dua per baris; proyek unggulan tanpa studi kasus menyusul; repo lain sepertiga baris; repo tanpa README masuk Arsip. Setiap kartu menampilkan nomor blok, kategori, bintang, dan tanggal push terakhir. Filter mengikuti bidang kerja: Web3, ML & Quant, AI & agents, Rust desktop, Web apps, Tools.
+- Rantai beranda memuat semua studi kasus (scene 3D memuat sampai 14 proyek), urut dari yang paling matang. Hanya repo dengan README sungguhan, test atau rilis, dan kode milik sendiri yang dijadikan studi kasus; repo template tetap di `/work/`.
 - Notes: tulisan pendek dengan fakta dari repo sendiri, EN dan ID. Draf bisa dibuka lewat URL untuk ditinjau, tapi `noindex`, tidak di sitemap, `llms.txt`, daftar, maupun header sampai pemilik menyetujuinya.
 - Beranda menutup dengan **BLOCK #7 · Notes**: tiga catatan terbaru (tanggal, judul, satu kalimat) dalam daftar ledger yang sama dengan `/notes/`, sebelum outro. Tanpa latar baru; aturan Latar tetap maksimal dua per halaman.
 - Setiap catatan juga terbit sebagai **RSS** (`/notes/rss.xml`, `/id/notes/rss.xml`), ditautkan dari `<head>`.
@@ -110,15 +110,31 @@ Hanya gelap, tanpa toggle. Alasannya: scene 3D memakai glow dan partikel aditif 
   - *Cahaya kursor:* kartu `/work/` punya cahaya oranye yang mengikuti pointer, di dalam kartu dan di tepinya. Hanya di perangkat dengan hover; satu listener untuk semua kartu.
 - `prefers-reduced-motion: reduce` mematikan semua animasi CSS dan GSAP dan tidak memuat scene 3D; penambangan tetap berjalan (itu data, bukan animasi).
 
+## Scene 3D (versi 3)
+
+Masalah versi 2.1, dilihat dari render-nya sendiri: blok berupa kotak hitam rata (material logam tanpa lingkungan untuk dipantulkan), bloom meluber menjadi kabut, proyek di rantai tidak terlihat wujudnya, dan di penutup rantai menabrak tombol. Versi 3 menceritakan hal yang sama dengan bahan yang terbaca:
+
+- **Blok obsidian:** enam pelat bersudut halus dengan pantulan dari studio cahaya kecil (dirender sekali saat mulai) dan celah yang menyala. Warna celah = warna jalur kategori pertama proyek (Web3 kuning, developer biru, AI/ML hijau; genesis oranye), jadi warna di scene selalu berarti sama dengan warna di panel. Muka blok memuat nomor, nama, dan hash sungguhan.
+- **Aliran heksadesimal:** tiga jalur berisi digit `0–f` yang berubah-ubah, mengalir ke blok genesis: penambangan digambar dengan datanya. Digit diredupkan di belakang judul.
+- **Sambungan:** tiga untai, satu per jalur, saling melilit dari permukaan blok ke permukaan blok berikutnya, dengan denyut yang berjalan.
+- **Lembar ledger:** lantai grid yang memantulkan cahaya tiap blok dan cakrawala.
+- **Hologram proyek:** blok yang panelnya terbuka membuka pelatnya dan memproyeksikan *screenshot asli* proyek itu, tersusun dari sel-sel hash. Proyek tanpa screenshot tidak diberi gambar rekaan: bloknya sendiri yang naik dan membesar.
+- **Saat hash ditemukan:** pilar cahaya di blok genesis dan gelombang di sepanjang grid. Sebelum itu blok genesis ada tapi padam (aturan urutan genesis tetap).
+- **Penutup:** kamera berada di ujung rantai, menghadap bingkai kosong blok berikutnya: "Your block is next."
+- **Bloom** hanya untuk yang memang bersinar (ambang 1,0 pada warna HDR); tone mapping Neutral supaya warna jalur dan screenshot tetap benar.
+- **Pengatur kualitas:** mulai dari tingkat yang sesuai nama GPU, lalu turun satu tingkat (resolusi, antialias, bloom) setiap kali frame lambat ±1,5 detik; kalau di tingkat terendah masih patah-patah, scene berhenti dan gambar diamnya yang tampil. Screenshot dimuat satu-dua blok di depan pengunjung, tidak pernah sekaligus. Shader dikompilasi sebelum frame pertama.
+- **Tanpa 3D** (`html.nogl`: tanpa GPU, memori kecil, hemat data, kurangi animasi): gambar diam hasil render scene yang sama di hero (redup sampai hash ditemukan) dan di penutup, dan screenshot proyek di samping panel. Tidak ada pengunjung yang mendapat situs versi lama.
+- **Kode:** `src/scene/genesis.ts`, `src/scene/shaders.ts`. Rantai memuat sampai 14 proyek; satu proyek = 0,8 layar scroll.
+- **Sampul `/work/`:** kartu studi kasus memakai screenshot pertamanya; yang belum punya memakai render bloknya (`public/images/scene/<slug>.webp`, dibuat ulang bila nomor bloknya berubah).
+
 ## Latar (versi 2.1)
 
 Pemilik menilai beberapa bagian "hitam kosong". Penyebab terbesarnya: di perangkat yang tidak menjalankan scene 3D (tanpa GPU, mode hemat data, "kurangi animasi"), separuh hero dan separuh bagian Work benar-benar kosong. Aturannya sekarang: **setiap visual tetap tergambar; kalau efeknya ditolak, versi diamnya yang tampil** (taste-skill, "every visual renders, never an empty ground"). Semua latar diambil dari identitas ledger dan rantai, bukan dekorasi umum.
 
-- **Rantai diam (SVG, hanya saat `html.nogl`):** gambar rantai yang sama dengan banner LinkedIn. Hero: tiga aliran titik warna jalur bertemu di blok #0 berbingkai oranye, rantai menjauh ke kanan, dan aliran digambar sekali saat halaman dibuka (1,8 detik). Work: lima blok (#0 genesis + empat studi kasus utama); blok yang proyeknya sedang terbuka menyala oranye bersama sambungan ke arahnya. Di GPU sungguhan scene 3D tetap jadi efeknya; SVG tidak dimuat ke layar.
-- **Log penambangan:** 54 hash SHA-256 asli (nonce 331.551–331.604) yang menemukan blok genesis `0000007471…8b57a2` di banner LinkedIn, sebagai tekstur 7% di belakang rantai hero. Satu file SVG (2,6 KB gzip), bukan teks di HTML, jadi tidak terbaca crawler atau pembaca layar.
+- **Gambar diam scene** (hanya saat `html.nogl`): lihat bagian Scene 3D. Menggantikan rantai SVG dan tekstur log penambangan versi 2.1; rantai SVG kecil tetap ada di bawah screenshot sebagai penunjuk posisi.
 - **Lembar ledger:** grid garis rambut 96 px (4–4,5% tinta) di Journey dan di kepala setiap subhalaman (Work, About, studi kasus, CV, Sertifikat), memudar dalam ±120–280 px supaya tidak berada di belakang judul.
 - **Kolam cahaya jalur:** di Journey, cahaya lembut warna jalur (13% → 0) di belakang judul tiap lajur: kuning crypto, biru developer, hijau AI.
-- **Cahaya hangat:** satu sumber cahaya oranye (≤ 14%) per halaman: di kepala subhalaman, dan di pojok outro beranda bersama cincin yang menyebar dari titik blok berikutnya mendarat (hanya tanpa GPU; dengan GPU scene-nya yang ada di sana).
+- **Cahaya hangat:** satu sumber cahaya oranye (≤ 14%) per halaman: di kepala subhalaman,.
 - **Batas:** maksimal dua latar per halaman di luar token warna, tidak bersebelahan, tidak di belakang teks yang dibaca; kontras teks tetap ≥ 4,5:1. Tanpa gradien dua warna sebagai hiasan, tanpa gerak terus-menerus. `prefers-reduced-motion` menampilkan semuanya diam.
 
 ## Dekorasi
@@ -162,3 +178,7 @@ Pemilik menilai beberapa bagian "hitam kosong". Penyebab terbesarnya: di perangk
 | Uji juga di Firefox dan WebKit (Safari) | Uji utama tetap Chromium; dua mesin lain menjalankan uji asap (halaman, navigasi, terminal, filter, menu HP, tata letak) di CI (2026-12-11) |
 | Timeline rantai dibangun saat scroll pertama | Sembilan panel membuat beranda HP turun ke skor 69 (TBT 1.020 ms); dibangun saat pengunjung mulai scroll, skor lokal kembali 83 (TBT ~325 ms). Blur pada isi panel dibuang (2026-12-11) |
 | Penambangan dipercepat tanpa menurunkan target | SHA-256 tanpa biaya per-hash (4,2× per inti) dibagi ke 4 worker: rata-rata 2,2 → 0,54 detik, dan target 5 nol sekarang selalu tercapai (versi lama biasanya berhenti di batas waktu dengan 4 nol) (2026-12-11) |
+| Scene 3D versi 3 | Permintaan pemilik; proyek harus terlihat, bukan disebut: tiap blok memproyeksikan screenshot aslinya (2026-12-22) |
+| Kualitas menyesuaikan frame time | Laptop dengan GPU terintegrasi mendapat gambar yang lebih lembut, bukan patah-patah (2026-12-22) |
+| Gambar diam dirender dari scene | Perangkat tanpa GPU melihat situs yang sama, bukan versi lama (2026-12-22) |
+| MasterMint di blok #2 | Paling mewakili "Web3 developer": Rust, multi-chain, dan agen AI dalam satu proyek yang sudah dirilis (2026-12-22) |

@@ -81,6 +81,7 @@ export function WorkGrid({ lang, projects }: { lang: Lang; projects: ProjectCard
         {withCase.map((p, i) => (
           // plain <a>: a full navigation lets the browser morph the card title into the page title (view transition)
           <a key={p.slug} href={href(lang, `/work/${p.slug}/`)} className={`wcard${p.hasCase ? ' case' : ''}`} data-flip-id={p.slug} hidden={!shown(p)}>
+            {p.cover ? <span className="w-cover"><img src={p.cover.src} alt={`${p.title}: ${lang === 'en' ? 'preview' : 'pratinjau'}`} width={p.cover.width} height={p.cover.height} loading={i < 2 ? undefined : 'lazy'} decoding="async" /></span> : null}
             <span className="w-tx">block #{i + 1}{p.hasCase ? ` · ${t(UI.caseLabel, lang)}` : ''}{p.stars ? ` · ★ ${p.stars}` : ''}{pushed(p.pushedAt, lang)}</span>
             <span className="w-cat">{p.categories.map((c) => t(UI.categories[c], lang)).join(' · ')}</span>
             <h2 style={{ viewTransitionName: `t-${p.slug}` }}>{p.title}</h2>

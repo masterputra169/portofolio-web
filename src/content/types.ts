@@ -60,4 +60,4 @@ export type Project = {
  * the README HTML and case-study text would otherwise be shipped inside every page's data (it was 445 KB of
  * HTML on the home page and 600 KB on /work).
  */
-export type ProjectCard = Omit<Project, 'readme' | 'caseStudy' | 'gallery' | 'team'> & { hasCase: boolean; hasReadme: boolean }
+export type ProjectCard = Omit<Project, 'readme' | 'caseStudy' | 'gallery' | 'team'> & { hasCase: boolean; hasReadme: boolean; cover?: { src: string; width: number; height: number } }
