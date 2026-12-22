@@ -133,7 +133,6 @@ export function HeroGenesis({ lang, projects }: { lang: Lang; projects: ScenePro
             await scene.ready()
             if (cancelled || !scene) return
             scene.start()
-            bus.gl = `full (${scene.gpu})`
             canvas.current.classList.add('on')
             playScene(scene)
             labelBlocks()
@@ -149,7 +148,7 @@ export function HeroGenesis({ lang, projects }: { lang: Lang; projects: ScenePro
         const st = sc.state
         const tl = gsap.timeline({ defaults: { ease: EASE_OUT } })
         tl.to(st, { alpha: 1, duration: 1.2, ease: 'power2.out' }, 0)
-          .to(st, { bloom: 0.45, duration: 1.2 }, 0)
+          .to(st, { bloom: 0.34, duration: 1.2 }, 0)
           .to(st, { spread: 1.9, flow: 0.9, duration: 1.4, ease: EASE_IN_OUT }, 0)
           // the unlit genesis block is there from the start, waiting for its hash
           .to(sc.blocks[0], { scale: 1, duration: 1.1 }, 0)
@@ -171,8 +170,8 @@ export function HeroGenesis({ lang, projects }: { lang: Lang; projects: ScenePro
         const g = sc.blocks[0]
         tl.call(() => { bus.litInfo = `block #0 lit ${((performance.now() - t0) / 1000).toFixed(2)} s after the page started` }, undefined, 'ignite')
         tl.fromTo(g, { on: 0 }, { on: 1, duration: 0.9 }, 'ignite')
-          .set(st, { bloom: 1.1, exposure: 1.3 }, 'ignite')
-          .to(st, { bloom: 0.45, exposure: 1, duration: 1.4, ease: 'expo.out' }, 'ignite')
+          .set(st, { bloom: 0.95, exposure: 1.25 }, 'ignite')
+          .to(st, { bloom: 0.34, exposure: 1, duration: 1.4, ease: 'expo.out' }, 'ignite')
           .to(st, { spread: 1.25, flow: 0.4, duration: 1.8, ease: EASE_IN_OUT }, 'ignite')
           // a pillar of light marks the mined block and a shockwave runs out along the ledger grid
           .set(st, { pillar: 2.2 }, 'ignite')

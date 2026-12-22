@@ -131,7 +131,7 @@ export const linkFrag = /* glsl */ `
     float p = fract(t * .5 + vI * .5 - uTime * .22); float pulse = exp(-p * 9.) * uPulse;
     float head = exp(-abs(t - vDraw) * 14.) * step(vDraw, .995);
     float f = .45 + .55 * max(dot(vN, vV), 0.);
-    gl_FragColor = vec4(vC * f * (.55 + pulse * 5. + head * 7.), 1.);
+    gl_FragColor = vec4(vC * f * (.6 + pulse * 3. + head * 4.), 1.);
   }`
 
 /** The energy inside a block, seen through the seams between its slabs. */
@@ -160,10 +160,10 @@ export const holoFrag = /* glsl */ `
     float fresh = exp(-k * 16.) * step(uReveal, .999);
     vec2 px = vec2(fwidth(vUv.x), fwidth(vUv.y)); vec2 b = min(vUv, 1. - vUv) / px;
     float border = 1. - smoothstep(1., 2.2, min(b.x, b.y));
-    vec3 img = texture2D(uMap, vUv).rgb;
-    img = img * 1.18 * (.97 + .03 * sin(vUv.y * 700.));
+    vec3 img = texture2D(uMap, vUv, -.7).rgb;
+    img = min(img * 1.2, vec3(.96)); // just under the glow threshold: white areas of a screenshot must not bloom
     float sweep = exp(-pow((vUv.y - fract(uTime * .12) * 1.4 + .2) * 22., 2.)) * .025;
-    vec3 col = mix(img, uTint * 1.7, clamp(fresh, 0., 1.)) + uTint * (border * 1.1 + sweep);
+    vec3 col = mix(img, uTint * 1.7, clamp(fresh, 0., 1.)) + uTint * (border * .9 + sweep);
     gl_FragColor = vec4(col, smoothstep(0., .02, k));
   }`
 

@@ -45,6 +45,36 @@ type Holo = {
   h: number
 }
 
+/** GPU milliseconds per frame, where EXT_disjoint_timer_query_webgl2 exists (Chrome and Edge); null elsewhere. */
+class GpuTimer {
+  ms: number | null = null
+  private ext: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null
+  private query: WebGLQuery | null = null
+  private open = false
+  constructor(private gl: WebGL2RenderingContext) {
+    this.ext = gl.getExtension('EXT_disjoint_timer_query_webgl2')
+  }
+  reset() { this.ms = null }
+  begin() {
+    const { gl, ext } = this
+    if (!ext) return
+    if (this.query) {
+      if (!gl.getQueryParameter(this.query, gl.QUERY_RESULT_AVAILABLE)) return
+      const v = gl.getQueryParameter(this.query, gl.QUERY_RESULT) / 1e6
+      if (!gl.getParameter(ext.GPU_DISJOINT_EXT) && v > 0) this.ms = this.ms === null ? v : this.ms * 0.9 + v * 0.1
+      gl.deleteQuery(this.query)
+    }
+    this.query = gl.createQuery()
+    if (!this.query) return
+    gl.beginQuery(ext.TIME_ELAPSED_EXT, this.query)
+    this.open = true
+  }
+  end() {
+    if (this.open && this.ext) this.gl.endQuery(this.ext.TIME_ELAPSED_EXT)
+    this.open = false
+  }
+}
+
 /** Where the camera stands: `target` is held at (nx, ny) in screen space, `d` away, looking along yaw/pitch. */
 type Shot = { target: THREE.Vector3; d: number; yaw: number; pitch: number; nx: number; ny: number }
 
@@ -65,15 +95,17 @@ const css = (name: string, fallback: string) => {
 }
 
 /**
- * Quality steps. The scene starts at the one the GPU's name suggests and moves down when frames take too long,
- * so an integrated laptop GPU gets a smooth, slightly softer picture instead of a slideshow.
+ * Quality steps, sharpest first. `scale` is rendered pixels per CSS pixel: above 1 on an ordinary laptop screen the
+ * scene is supersampled, which is what keeps thin glowing edges and the text on the blocks crisp. Effects go before
+ * resolution: a picture below the screen's own resolution is the last resort.
  */
 const LEVELS = [
-  { dpr: 1.75, samples: 4, bloom: 0.5, post: true },
-  { dpr: 1.25, samples: 4, bloom: 0.5, post: true },
-  { dpr: 1, samples: 2, bloom: 0.4, post: true },
-  { dpr: 0.8, samples: 0, bloom: 0.35, post: true },
-  { dpr: 0.75, samples: 0, bloom: 0, post: false },
+  { scale: 2, samples: 4, bloom: 0.5, points: 1 },
+  { scale: 1.5, samples: 4, bloom: 0.5, points: 1 },
+  { scale: 1.25, samples: 4, bloom: 0.45, points: 1 },
+  { scale: 1, samples: 4, bloom: 0.4, points: 0.7 },
+  { scale: 1, samples: 2, bloom: 0.3, points: 0.5 },
+  { scale: 0.85, samples: 2, bloom: 0, points: 0.4 },
 ]
 
 export class GenesisScene {
@@ -103,6 +135,10 @@ export class GenesisScene {
   private bloomPass!: UnrealBloomPass
   private rgbPass!: ShaderPass
   private level = 1
+  /** the sharpest step this GPU is still allowed to try; rises when a step proved too slow */
+  private ceiling = 0
+  private timer: GpuTimer
+  private points!: THREE.Points
   private slow = 0
   private seen = 0
   private last = 0
@@ -151,7 +187,9 @@ export class GenesisScene {
     const dbg = gl.getExtension('WEBGL_debug_renderer_info')
     this.gpu = String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '')
     const strong = /nvidia|geforce|rtx|radeon (rx|pro)|apple m\d|apple gpu/i.test(this.gpu)
-    this.level = opts.mobile ? 1 : strong ? 0 : 2
+    this.level = opts.mobile ? 2 : strong ? 0 : 2
+    this.ceiling = opts.mobile ? 1 : 0
+    this.timer = new GpuTimer(gl as WebGL2RenderingContext)
     this.renderer.setClearColor(0x050609, 1)
     this.renderer.toneMapping = THREE.NeutralToneMapping
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 220)
@@ -178,6 +216,8 @@ export class GenesisScene {
       const front = this.keep(shell.clone())
       front.emissive.set(0xffffff)
       front.emissiveMap = label
+      // sample the label one mip sharper than the default, so the text stays readable at a distance
+      front.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= texture2D( emissiveMap, vEmissiveMapUv, -0.5 ).rgb;') }
       const slabs = N.map((normal, k) => {
         const mesh = new THREE.Mesh(slab, k === 0 ? front : shell)
         mesh.lookAt(normal)
@@ -349,7 +389,7 @@ export class GenesisScene {
     const names = ['aStream', 'aT0', 'aSp', 'aR', 'aPh', 'aTw', 'aSize'] as const
     const a = Object.fromEntries(names.map((n) => [n, new Float32Array(total)])) as Record<(typeof names)[number], Float32Array>
     for (let k = 0; k < total; k++) {
-      a.aStream[k] = Math.floor(k / per)
+      a.aStream[k] = k % 3
       a.aT0[k] = Math.random()
       a.aSp[k] = 0.7 + Math.random() * 0.6
       a.aR[k] = Math.pow(Math.random(), 0.7)
@@ -389,7 +429,7 @@ export class GenesisScene {
       uCc: { value: [v(-4.5, 4.4, -2.6), v(-6, 0.6, -2.4), v(-5.5, -0.95, 0.9)] },
       uLane: { value: [this.colors.crypto, this.colors.dev, this.colors.ai] },
     }
-    const pts = new THREE.Points(geo, this.additive(S.streamVert, S.streamFrag, u))
+    const pts = (this.points = new THREE.Points(geo, this.additive(S.streamVert, S.streamFrag, u)))
     pts.frustumCulled = false
     this.scene.add(pts)
     return u
@@ -446,12 +486,19 @@ export class GenesisScene {
     this.bloomPass?.dispose()
     const L = LEVELS[this.level]
     const w = window.innerWidth, h = window.innerHeight
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, L.dpr))
+    // phones already have more pixels than the eye resolves; there the screen's own density is the cap
+    const dpr = window.devicePixelRatio || 1
+    this.renderer.setPixelRatio(dpr > 1.5 ? Math.min(dpr, L.scale) : L.scale)
+    // points are stored in random order, so a shorter range thins every stream evenly
+    this.points.geometry.setDrawRange(0, Math.floor(this.points.geometry.attributes.position.count * L.points))
     this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: L.samples }))
     this.composer.addPass(new RenderPass(this.scene, this.camera))
-    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0, 0.5, 1)
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0, 0.5, 0.98)
+    // judge brightness by the strongest channel: by luminance only the green blocks glowed and orange never did
+    this.bloomPass.materialHighPassFilter.fragmentShader = this.bloomPass.materialHighPassFilter.fragmentShader.replace('luminance( texel.xyz )', 'max( texel.r, max( texel.g, texel.b ) )')
+    this.bloomPass.enabled = L.bloom > 0
     const size = this.bloomPass.setSize.bind(this.bloomPass)
-    this.bloomPass.setSize = (bw, bh) => size(bw * L.bloom * 1.4, bh * L.bloom * 1.4)
+    this.bloomPass.setSize = (bw, bh) => size((bw / L.scale) * L.bloom * 1.6, (bh / L.scale) * L.bloom * 1.6)
     this.composer.addPass(this.bloomPass)
     this.rgbPass = new ShaderPass(RGBShiftShader)
     this.composer.addPass(this.rgbPass)
@@ -551,6 +598,7 @@ export class GenesisScene {
   }
 
   start() {
+    this.report()
     this.last = performance.now()
     this.raf = requestAnimationFrame(this.frame)
   }
@@ -561,28 +609,50 @@ export class GenesisScene {
     this.last = now
     if (!this.visible || bus.covered || document.hidden) return
     this.govern(ms)
+    this.timer.begin()
     this.step(Math.min(ms / 1000, 0.05))
+    this.timer.end()
   }
 
   /**
-   * Watch the frame time: about a second and a half of slow frames drops one quality step. A device that is
-   * still a slideshow at the last step gets the still picture of the same scene instead.
+   * Pick the sharpest step this GPU can hold. Where the browser exposes GPU timers the real cost of a frame is
+   * known, so the scene can also move up when there is room; otherwise the time between frames has to do.
+   * 30 sharp frames a second are preferred to 60 blurred ones. A device that is a slideshow even at the last step
+   * gets the still picture of the same scene.
    */
   private govern(ms: number) {
     if (ms > 1200) return // the tab was hidden or the machine slept
     if (++this.seen < 30) return
     this.slow = this.slow ? this.slow * 0.95 + Math.min(ms, 250) * 0.05 : ms
-    if (this.seen < 90 || this.slow < 25) return
-    const next = this.level + 1
-    if (next < LEVELS.length) {
-      this.level = next
-      this.seen = 0
-      this.slow = 0
-      this.buildPost()
-    } else if (this.slow > 80) {
-      cancelAnimationFrame(this.raf)
-      this.opts.onGiveUp?.('the scene ran too slowly on this GPU')
+    if (this.seen < 100) return
+    const gpu = this.timer.ms
+    const last = LEVELS.length - 1
+    const tooSlow = this.level === last - 1 ? this.slow > 48 : this.slow > 36 || (gpu !== null && gpu > 30)
+    if (tooSlow && this.level < last) {
+      this.ceiling = Math.max(this.ceiling, this.level + 1)
+      return this.setLevel(this.level + 1)
     }
+    if (this.level === last && this.slow > 90) {
+      cancelAnimationFrame(this.raf)
+      return this.opts.onGiveUp?.('the scene ran too slowly on this GPU')
+    }
+    // room for the next step up: it costs up to twice as much, and must still fit in a 60 Hz frame
+    if (gpu !== null && gpu < 7 && this.slow < 21 && this.level > this.ceiling) this.setLevel(this.level - 1)
+  }
+
+  private setLevel(n: number) {
+    this.level = n
+    this.seen = 0
+    this.slow = 0
+    this.timer.reset()
+    this.buildPost()
+    this.report()
+  }
+
+  /** for the terminal's `gpu` command */
+  private report() {
+    const L = LEVELS[this.level]
+    bus.gl = `full (${this.gpu}) · quality ${LEVELS.length - this.level}/${LEVELS.length}, ${Math.round(this.renderer.getPixelRatio() * window.innerWidth)} px wide${L.bloom ? '' : ', no glow'}`
   }
 
   step(dt: number) {
@@ -626,7 +696,6 @@ export class GenesisScene {
     this.dust.position.y = Math.sin(t * 0.15) * 0.3
 
     this.renderer.toneMappingExposure = st.exposure
-    if (!LEVELS[this.level].post) return this.renderer.render(this.scene, this.camera)
     this.bloomPass.strength = st.bloom + this.velS * 0.2
     const shift = this.velS * 0.0022
     this.rgbPass.enabled = shift > 0.0002
@@ -705,11 +774,12 @@ export class GenesisScene {
       const cu = b.core.material.uniforms
       cu.uTime.value = t + i * 7
       cu.uOpen.value = lit
-      cu.uI.value = b.on * ((i === 0 ? 1.8 : 1.5) + lit * 0.9) * (1 + Math.sin(t * 1.4 + i * 2) * 0.12)
+      // seams stay just above 1: MSAA averages samples before tone mapping, so much brighter edges stay jagged
+      cu.uI.value = b.on * ((i === 0 ? 1.3 : 1.12) + lit * 0.9) * (1 + Math.sin(t * 1.4 + i * 2) * 0.06)
       b.core.scale.setScalar((SIZE - 0.2) * (1 - lit * 0.4))
       b.core.rotation.set(lit * t * 0.5, lit * t * 0.7, 0)
       const front = b.slabs[0].mesh.material as THREE.MeshPhysicalMaterial
-      front.emissiveIntensity = b.on * (i === 0 ? 1.15 : 0.8 + lit * 0.4)
+      front.emissiveIntensity = b.on * (0.86 + lit * 0.1)
       L[i].set(b.base.x, g.position.y, b.base.z, b.on * ((i === 0 ? 0.85 : 0.42) + lit * 0.75))
       P[i].copy(g.position)
       draw[i] = this.links[i].draw
@@ -742,7 +812,7 @@ export class GenesisScene {
     this.next.rotation.set(0, -0.55 + Math.sin(t * 0.3) * 0.12, 0)
     this.next.children[1].rotation.set(t * 0.35, t * 0.5, 0)
     this.nextMat.opacity = born
-    this.nextMat.color.copy(this.colors.acc).multiplyScalar(1.1 + beat * 1.6)
+    this.nextMat.color.copy(this.colors.acc).multiplyScalar(1 + beat * 0.45)
     L[n + 1].set(this.next.position.x, 0, this.next.position.z, born * (0.4 + beat * 0.35))
   }
 
@@ -754,19 +824,18 @@ export class GenesisScene {
     c.fillStyle = '#000'
     c.fillRect(0, 0, 512, 512)
     c.fillStyle = col
-    c.font = '500 30px "IBM Plex Mono", ui-monospace, monospace'
-    c.fillText(index === 0 ? 'GENESIS' : 'BLOCK', 62, 98)
+    c.font = '500 40px "IBM Plex Mono", ui-monospace, monospace'
+    c.fillText(index === 0 ? 'GENESIS' : 'BLOCK', 50, 92)
     c.fillStyle = '#f4f2ea'
-    c.font = '400 190px "Instrument Serif", Georgia, serif'
-    c.fillText(`#${index}`, 54, 290)
+    c.font = '400 216px "Instrument Serif", Georgia, serif'
+    c.fillText(`#${index}`, 40, 292)
     const title = index === 0 ? '' : this.projects[index - 1]?.title ?? ''
-    let px = 46
-    do { c.font = `400 ${px}px "Instrument Serif", Georgia, serif` } while (c.measureText(title).width > 390 && (px -= 2) > 20)
-    c.fillText(title, 62, 352)
-    c.fillStyle = '#8f8d86'
-    c.font = '400 25px "IBM Plex Mono", ui-monospace, monospace'
-    c.fillText(hash.slice(0, 24), 62, 410)
-    c.fillText(hash.slice(24, 48), 62, 444)
+    let px = 66
+    do { c.font = `400 ${px}px "Instrument Serif", Georgia, serif` } while (c.measureText(title).width > 416 && (px -= 2) > 20)
+    c.fillText(title, 50, 376)
+    c.fillStyle = '#a9a69d'
+    c.font = '500 38px "IBM Plex Mono", ui-monospace, monospace'
+    c.fillText(hash.slice(0, 18), 50, 458)
     rig.label.needsUpdate = true
   }
 
