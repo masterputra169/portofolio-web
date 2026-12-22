@@ -393,6 +393,19 @@ const ok = (name, pass, info = '') => { results.push({ name, pass, info }); cons
     await p.waitForTimeout(3000)
     ok('the 3D scene starts and draws without errors', on && bad.length === 0, bad.join(' | '))
     ok('screenshots for the 3D chain wait until the visitor scrolls', shots.length === 0, shots.join(' '))
+    // a project on screen: the hologram plays, and the picture is not a black rectangle
+    await p.evaluate(() => scrollTo(0, 40)); await p.waitForTimeout(500)
+    await p.evaluate(() => scrollTo(0, document.querySelector('#work').getBoundingClientRect().top + scrollY + innerHeight * 0.8 * 1.75))
+    await p.waitForTimeout(6000)
+    const png = (await p.screenshot({ timeout: 60000 })).toString('base64')
+    const lit = await p.evaluate(async (d) => {
+      const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode()
+      const c = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }).getContext('2d'); c.drawImage(i, 0, 0)
+      const a = c.getImageData(0, 80, i.width * 0.35, i.height - 80).data; let n = 0
+      for (let k = 0; k < a.length; k += 4) if (a[k] + a[k + 1] + a[k + 2] > 6) n++
+      return n / (a.length / 4)
+    }, png)
+    ok('the 3D chain draws a project, not a black screen', lit > 0.3 && bad.length === 0, `${Math.round(lit * 100)}% of the picture is drawn`)
     await g.close()
   }
 

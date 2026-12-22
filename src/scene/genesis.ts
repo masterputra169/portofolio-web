@@ -492,10 +492,14 @@ export class GenesisScene {
     // points are stored in random order, so a shorter range thins every stream evenly
     this.points.geometry.setDrawRange(0, Math.floor(this.points.geometry.attributes.position.count * L.points))
     this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: L.samples }))
+    // only the scene itself needs multisampling; the other buffer holds finished pictures (see step)
+    this.composer.renderTarget1.samples = 0
     this.composer.addPass(new RenderPass(this.scene, this.camera))
     this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0, 0.5, 0.98)
-    // judge brightness by the strongest channel: by luminance only the green blocks glowed and orange never did
-    this.bloomPass.materialHighPassFilter.fragmentShader = this.bloomPass.materialHighPassFilter.fragmentShader.replace('luminance( texel.xyz )', 'max( texel.r, max( texel.g, texel.b ) )')
+    // judge brightness by the strongest channel: by luminance only the green blocks glowed and orange never did.
+    // And stop invalid pixels here: blurred, a single NaN turns the whole picture black.
+    this.bloomPass.materialHighPassFilter.fragmentShader = this.bloomPass.materialHighPassFilter.fragmentShader.replace('float v = luminance( texel.xyz );', 'float v = max( texel.r, max( texel.g, texel.b ) );\nif ( isnan( v ) || isinf( v ) || v > 64. ) { texel = vec4( 0. ); v = 0.; }')
+    this.bloomPass.materialHighPassFilter.needsUpdate = true
     this.bloomPass.enabled = L.bloom > 0
     const size = this.bloomPass.setSize.bind(this.bloomPass)
     this.bloomPass.setSize = (bw, bh) => size((bw / L.scale) * L.bloom * 1.6, (bh / L.scale) * L.bloom * 1.6)
@@ -640,6 +644,33 @@ export class GenesisScene {
     if (gpu !== null && gpu < 7 && this.slow < 21 && this.level > this.ceiling) this.setLevel(this.level - 1)
   }
 
+  /**
+   * The sky and the floor are never pure black, so a picture that is means this GPU could not draw it (an invalid
+   * value, or buffers it had no memory for). Looked at every two seconds: first drop to the plainest step, then
+   * hand over to the still picture. A visitor must never be left with an empty screen.
+   */
+  private checkPicture() {
+    if (this.state.alpha < 0.95 || ++this.sinceCheck < 100) return
+    this.sinceCheck = 0
+    const gl = this.renderer.getContext()
+    const px = new Uint8Array(4)
+    let sum = 0
+    for (const [x, y] of [[0.5, 0.5], [0.25, 0.6], [0.75, 0.62], [0.4, 0.3], [0.7, 0.35], [0.6, 0.75]]) {
+      gl.readPixels(Math.floor(gl.drawingBufferWidth * x), Math.floor(gl.drawingBufferHeight * y), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px)
+      sum += px[0] + px[1] + px[2]
+    }
+    if (sum > 0) return
+    const last = LEVELS.length - 1
+    if (this.level < last) {
+      this.ceiling = last
+      this.setLevel(last)
+    } else {
+      cancelAnimationFrame(this.raf)
+      this.opts.onGiveUp?.('this GPU returned an empty picture')
+    }
+  }
+  private sinceCheck = 0
+
   private setLevel(n: number) {
     this.level = n
     this.seen = 0
@@ -700,7 +731,10 @@ export class GenesisScene {
     const shift = this.velS * 0.0022
     this.rgbPass.enabled = shift > 0.0002
     this.rgbPass.uniforms['amount'].value = shift
+    this.composer.readBuffer = this.composer.renderTarget2
+    this.composer.writeBuffer = this.composer.renderTarget1
     this.composer.render(dt)
+    this.checkPicture()
   }
 
   private goal: Shot = { target: new THREE.Vector3(), d: 1, yaw: 0, pitch: 0, nx: 0, ny: 0 }
