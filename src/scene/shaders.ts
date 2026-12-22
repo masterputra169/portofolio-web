@@ -19,7 +19,11 @@ const HASH = /* glsl */ `
                mix(mix(h11(n + 113.), h11(n + 114.), f.x), mix(h11(n + 170.), h11(n + 171.), f.x), f.y), f.z);
   }`
 
-/** Sky, baked once into a texture: near-black, a warm horizon where the chain goes, a cold one opposite. */
+/**
+ * Sky, baked once into a texture: near-black, a warm horizon where the chain goes, a cold one opposite. Below the
+ * horizon it holds its own reflection, so sky and ground are one gradient; when the floor mesh added that reflection
+ * itself, the far edge of the mesh drew a line across the picture.
+ */
 export const skyFrag = /* glsl */ `
   varying vec2 vUv; uniform vec3 uWarm, uCold;
   ${HASH}
@@ -27,7 +31,9 @@ export const skyFrag = /* glsl */ `
   void main(){
     float az = (vUv.x - .5) * 6.28318, el = (vUv.y - .5) * 3.14159;
     vec3 d = vec3(cos(el) * sin(az), sin(el), -cos(el) * cos(az));
-    float up = max(d.y, 0.);
+    float up = sqrt(d.y * d.y + .0016) - .04; // |height|, rounded at the horizon so it has no crease
+    d.y = up;
+    float down = smoothstep(0., .55, -el);
     vec3 col = mix(vec3(.0052, .0058, .0082), vec3(.0022, .0024, .0032), smoothstep(0., .7, up));
     float toW = max(dot(normalize(d.xz), normalize(vec2(.918, -.396))), 0.);
     float toC = max(dot(normalize(d.xz), normalize(vec2(-.8, .6))), 0.);
@@ -36,7 +42,7 @@ export const skyFrag = /* glsl */ `
     col += uWarm * (pow(toW, 14.) * band * .1 + pow(toW, 6.) * tall * .012 * smoothstep(.3, .75, neb) * 2.);
     col += uCold * (pow(toC, 5.) * band * .05 + pow(toC, 3.) * tall * .014 * smoothstep(.35, .8, neb) * 2.);
     col += uCold * .012 * smoothstep(.5, .85, fbm(d * 5. + 11.)) * tall;
-    col *= smoothstep(-.05, .012, d.y);
+    col *= 1. - .85 * down;
     gl_FragColor = vec4(col, 1.);
   }`
 export const quadVert = /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`
@@ -44,7 +50,7 @@ export const quadVert = /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_
 /** The ledger sheet the chain stands on: hairline grid, light pools, and glossy reflections of every lit block. */
 export const floorVert = /* glsl */ `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`
 export const floorFrag = /* glsl */ `
-  varying vec3 vW; uniform float uFloorY, uAlpha, uRipple, uRippleA; uniform vec3 uAcc; uniform int uN; uniform sampler2D uSky;
+  varying vec3 vW; uniform float uFloorY, uAlpha, uRipple, uRippleA; uniform vec3 uAcc; uniform int uN;
   uniform vec4 uL[${MAX + 1}]; uniform vec3 uC[${MAX + 1}];
   ${HASH}
   float grid(vec2 p, float w){ vec2 g = abs(fract(p - .5) - .5) / fwidth(p); return 1. - min(min(g.x, g.y) / w, 1.); }
@@ -70,10 +76,7 @@ export const floorFrag = /* glsl */ `
     float rr = length(vW.xz); float ring = exp(-sq((rr - uRipple) * 1.6)) * uRippleA;
     vec3 lum = pool + uAcc * ring * 1.6;
     vec3 col = vec3(.55, .56, .62) * g * .05 + g * lum * .85 + pool * .1 + refl * fres * .8 + uAcc * ring * .16;
-    // the horizon mirrored in the sheet, so the ground never ends in a black wall
-    vec2 suv = vec2(atan(rd.x, -rd.z) / 6.28318 + .5, asin(clamp(-rd.y, 0., 1.)) / 3.14159 + .502);
-    vec3 sky = textureLod(uSky, suv, 0.).rgb * pow(max(1. - abs(d.y), 0.), 3.) * .75 * min(uAlpha, 1.);
-    gl_FragColor = vec4(col * fade + sky, 1.);
+    gl_FragColor = vec4(col * fade, 1.);
   }`
 
 /** Hex digits flowing into the genesis block. Small ones are dots, near ones are readable digits. */

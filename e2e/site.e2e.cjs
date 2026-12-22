@@ -406,6 +406,20 @@ const ok = (name, pass, info = '') => { results.push({ name, pass, info }); cons
       return n / (a.length / 4)
     }, png)
     ok('the 3D chain draws a project, not a black screen', lit > 0.3 && bad.length === 0, `${Math.round(lit * 100)}% of the picture is drawn`)
+    // jump to the end of the page and straight back: the camera must not linger on the end of the chain
+    const view = () => p.evaluate(() => document.querySelector('canvas[data-view]')?.dataset.view)
+    const back = await p.evaluate(() => scrollY)
+    await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
+    await p.waitForFunction(() => document.querySelector('canvas[data-view]')?.dataset.view === 'end', null, { timeout: 30000 }).catch(() => {})
+    const atEnd = await view()
+    // count drawn frames, not time: software WebGL is slow. The old glide took 35 frames or more.
+    const frames = await p.evaluate(async (y) => {
+      scrollTo(0, y)
+      let n = 0
+      while (n < 60 && document.querySelector('canvas[data-view]').dataset.view !== 'chain') { await new Promise((r) => requestAnimationFrame(r)); n++ }
+      return n
+    }, back)
+    ok('jumping back from the end shows the project at once', atEnd === 'end' && frames <= 8, `end view: ${atEnd} · ${frames} frames`)
     await g.close()
   }
 

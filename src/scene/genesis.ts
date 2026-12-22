@@ -152,7 +152,6 @@ export class GenesisScene {
   private link: Record<string, THREE.IUniform>
   private pillar: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>
   private sky: THREE.Mesh
-  private skyTex!: THREE.Texture
   private next = new THREE.Group()
   private nextMat: THREE.MeshBasicMaterial
   private dust: THREE.Points
@@ -334,13 +333,12 @@ export class GenesisScene {
     this.renderer.setRenderTarget(null)
     quad.geometry.dispose()
     mat.dispose()
-    this.skyTex = rt.texture
     const dome = new THREE.Mesh(
       this.keep(new THREE.SphereGeometry(100, 48, 24)),
       this.keep(new THREE.ShaderMaterial({
         uniforms: { uSky: { value: rt.texture } }, side: THREE.BackSide, depthWrite: false,
         vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-        fragmentShader: 'varying vec3 vD; uniform sampler2D uSky; void main(){ vec3 d = normalize(vD); vec2 uv = vec2(atan(d.x, -d.z) / 6.28318 + .5, asin(clamp(d.y, -1., 1.)) / 3.14159 + .5); gl_FragColor = vec4(textureLod(uSky, uv, 0.).rgb, 1.); }',
+        fragmentShader: 'varying vec3 vD; uniform sampler2D uSky; void main(){ vec3 d = normalize(vD); vec2 uv = vec2(atan(d.x, -d.z) / 6.28318 + .5, asin(clamp(d.y, -1., 1.)) / 3.14159 + .5); vec3 c = textureLod(uSky, uv, 0.).rgb; c *= 1. + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) * .05; gl_FragColor = vec4(c, 1.); }',
       })),
     )
     dome.renderOrder = -10
@@ -352,7 +350,7 @@ export class GenesisScene {
   private buildFloor() {
     const lights = Array.from({ length: S.MAX + 1 }, () => new THREE.Vector4(0, 0, 0, 0))
     const cols = Array.from({ length: S.MAX + 1 }, () => new THREE.Color())
-    const u = { uFloorY: { value: FLOOR }, uAlpha: { value: 0 }, uRipple: { value: 0 }, uRippleA: { value: 0 }, uAcc: { value: this.colors.acc }, uSky: { value: this.skyTex }, uN: { value: this.blocks.length + 2 }, uL: { value: lights }, uC: { value: cols } }
+    const u = { uFloorY: { value: FLOOR }, uAlpha: { value: 0 }, uRipple: { value: 0 }, uRippleA: { value: 0 }, uAcc: { value: this.colors.acc }, uN: { value: this.blocks.length + 2 }, uL: { value: lights }, uC: { value: cols } }
     this.blocks.forEach((b, i) => cols[i].copy(b.color))
     cols[this.blocks.length + 1].copy(this.colors.acc)
     const mesh = new THREE.Mesh(this.keep(new THREE.PlaneGeometry(190, 190)), this.additive(S.floorVert, S.floorFrag, u))
@@ -611,7 +609,10 @@ export class GenesisScene {
     this.raf = requestAnimationFrame(this.frame)
     const ms = now - this.last
     this.last = now
-    if (!this.visible || bus.covered || document.hidden) return
+    if (!this.visible || bus.covered || document.hidden) {
+      this.away = true
+      return
+    }
     this.govern(ms)
     this.timer.begin()
     this.step(Math.min(ms / 1000, 0.05))
@@ -690,6 +691,17 @@ export class GenesisScene {
     this.time += dt
     const t = this.time
     const st = this.state
+    // The camera may glide only between places the visitor scrolls through. The end of the chain and the chain itself
+    // are never on screen together, and nothing is drawn while other sections cover the canvas; after such a jump,
+    // cut to where the page is now instead of showing the old place first.
+    const jumped = this.outroS > 0.001 && bus.outro === 0
+    if (this.away || jumped) {
+      this.away = false
+      this.scrollS = bus.scroll
+      this.focusS = bus.focus
+      this.outroS = bus.outro
+      this.camReady = false
+    }
     this.scrollS = damp(this.scrollS, bus.scroll, 7, dt)
     this.focusS = damp(this.focusS, bus.focus, 5, dt)
     this.outroS = damp(this.outroS, bus.outro, 4, dt)
@@ -776,8 +788,13 @@ export class GenesisScene {
       if (this.cam.yaw > -1) this.camReady = false
     } else if (this.cam.yaw < -1) this.camReady = false
     this.place(g, dt)
+    const view = this.outroS > 0.001 ? 'end' : this.scrollS > 0.02 ? 'chain' : 'hero'
+    if (view !== this.view) this.renderer.domElement.dataset.view = this.view = view // read by the e2e tests
   }
+  private view = ''
   private tmp = new THREE.Vector3()
+  /** true while the canvas was hidden, so the next frame cuts instead of gliding */
+  private away = false
 
   private moveBlocks(dt: number, t: number) {
     const active = bus.active >= 0 ? bus.active + 1 : -1
